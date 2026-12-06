@@ -64,9 +64,11 @@ class _FynnExperienceState extends State<_FynnExperience> with SingleTickerProvi
               child: const _HomeScreen(),
             ),
           ),
-          FadeTransition(
-            opacity: Tween<double>(begin: 1, end: 0).animate(CurvedAnimation(parent: _controller, curve: const Interval(.78, .98, curve: Curves.easeInOut))),
-            child: _SplashScreen(controller: _controller),
+        IgnorePointer(
+          child: FadeTransition(
+              opacity: Tween<double>(begin: 1, end: 0).animate(CurvedAnimation(parent: _controller, curve: const Interval(.78, .98, curve: Curves.easeInOut))),
+              child: _SplashScreen(controller: _controller),
+            ),
           ),
         ]),
       );

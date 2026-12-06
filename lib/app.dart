@@ -363,7 +363,7 @@ class _MockInterviewScreenState extends State<_MockInterviewScreen> {
           const SizedBox(height: 24),
           const Text('RATE YOUR ANSWER', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
           const SizedBox(height: 11),
-          Row(children: List.generate(5, (i) => Expanded(child: Padding(padding: EdgeInsets.only(right: i == 4 ? 0 : 8), child: _RatingButton(value: i + 1, onTap: () => _saveRating(i + 1)))))),
+          Row(children: List.generate(5, (i) => Expanded(child: Padding(padding: EdgeInsets.only(right: i == 4 ? 0 : 8), child: _RatingButton(value: i + 1, onTap: _saveRating))))),
           const SizedBox(height: 8),
           const Text('1 = needs work     ·     5 = interview ready', style: TextStyle(color: _muted, fontSize: 10)),
         ],
@@ -411,7 +411,7 @@ class _MockScorecardScreen extends StatelessWidget {
       const SizedBox(height: 24),
       const Text('SESSION REVIEW', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
-      ...List.generate(questions.length, (i) => Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: _border)), child: Row(children: [Expanded(child: Text(questions[i].question, style: const TextStyle(color: _white, fontSize: 12.5, height: 1.35))), const SizedBox(width: 10), Text('${ratings[i]}/5', style: const TextStyle(color: _silver, fontSize: 13, fontWeight: FontWeight.w700))])),
+      ...List.generate(questions.length, (i) => Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: _border)), child: Row(children: [Expanded(child: Text(questions[i].question, style: const TextStyle(color: _white, fontSize: 12.5, height: 1.35))), const SizedBox(width: 10), Text('${ratings[i]}/5', style: const TextStyle(color: _silver, fontSize: 13, fontWeight: FontWeight.w700))]))),
       const SizedBox(height: 12),
       SizedBox(height: 49, child: FilledButton(onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst), style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Back to home'))),
     ]));

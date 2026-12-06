@@ -20,3 +20,10 @@ jobs:
         run: flutter analyze lib --no-pub --no-fatal-infos
       - name: Build debug APK
         run: flutter build apk --debug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynn-placement-prep-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

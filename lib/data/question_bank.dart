@@ -473,9 +473,6 @@ const _questionRows = '''
 14¦easy¦What do you enjoy most about working here?¦This invites the interviewer to share a personal view of the team and culture.¦Isse interviewer team aur culture par apna personal perspective share kar sakta hai.
 14¦easy¦What are the next steps in the hiring process?¦Close by confirming remaining stages and the expected timeline for a decision.¦Aakhir mein remaining interview stages aur decision ki expected timeline confirm karein.
 ''';
-''';
-''';
-''';
 
 List<PlacementQuestion> _decodeRows() {
   final lines = _questionRows.trim().split('\n');

@@ -97,8 +97,9 @@ In progress, not in the APK yet: Company tab, XP & levels, Question of the Day, 
 Install Flutter and the Android toolchain, then:
 
 ```sh
-flutter analyze lib
-flutter test
+flutter create --platforms=android .
+flutter pub get
+flutter run
 ```
 
 Tests and static analysis:

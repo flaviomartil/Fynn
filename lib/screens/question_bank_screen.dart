@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../data/diagrams.dart';
 import '../data/question_bank.dart';
 import '../state/practice_store.dart';
 
@@ -101,7 +103,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
             builder: (context, _) => Padding(
               padding: const EdgeInsets.only(right: 18),
               child: Center(
-                child: Text('${_questions.length} QUESTIONS', style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2)),
+                child: Text(_showSectionsBlock ? '${placementSections.length} SECTIONS' : '${_questions.length} QUESTIONS', style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2)),
               ),
             ),
           ),
@@ -132,16 +134,18 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: _silverMuted)),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(children: [
-                        _FilterChip(label: 'All levels', value: 'all', selected: _difficulty, onSelected: _selectDifficulty),
-                        _FilterChip(label: 'Easy', value: 'easy', selected: _difficulty, onSelected: _selectDifficulty),
-                        _FilterChip(label: 'Medium', value: 'medium', selected: _difficulty, onSelected: _selectDifficulty),
-                        _FilterChip(label: 'Hard', value: 'hard', selected: _difficulty, onSelected: _selectDifficulty),
-                      ]),
-                    ),
+                    if (!_showSectionsBlock) ...[
+                      const SizedBox(height: 12),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(children: [
+                          _FilterChip(label: 'All levels', value: 'all', selected: _difficulty, onSelected: _selectDifficulty),
+                          _FilterChip(label: 'Easy', value: 'easy', selected: _difficulty, onSelected: _selectDifficulty),
+                          _FilterChip(label: 'Medium', value: 'medium', selected: _difficulty, onSelected: _selectDifficulty),
+                          _FilterChip(label: 'Hard', value: 'hard', selected: _difficulty, onSelected: _selectDifficulty),
+                        ]),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -383,6 +387,21 @@ class _QuestionDetailScreenState extends State<QuestionDetailScreen> {
                     child: Text(_hinglish ? question.answerHinglish : question.answerEnglish, style: const TextStyle(color: _silver, fontSize: 14, height: 1.65)),
                   ),
                 ),
+                if (questionDiagrams.containsKey(question.id)) ...[
+                  const SizedBox(height: 16),
+                  const Text('DIAGRAM', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.55, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 11),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: _border)),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 230,
+                      child: SvgPicture.string(questionDiagrams[question.id]!, fit: BoxFit.contain),
+                    ),
+                  ),
+                ],
                 if (question.section == '0' || question.section == '1' || question.section == '13') ...[
                   const SizedBox(height: 12),
                   const Text('Use this as a structure. Adapt sample answers to your own real experience.', style: TextStyle(color: _muted, fontSize: 11, height: 1.45)),

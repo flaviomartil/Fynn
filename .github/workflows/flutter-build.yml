@@ -17,6 +17,20 @@ jobs:
           channel: stable
       - name: Generate Android platform files
         run: flutter create --platforms=android .
+      - name: Pin androidx.core for compileSdk 36
+        run: |
+          cat >> android/app/build.gradle.kts <<'EOF'
+
+          // androidx.core 1.19+ needs compileSdk 37, but the Flutter
+          // template compiles against 36, so force the last
+          // 36-compatible release. Remove this when compileSdk moves to 37.
+          configurations.all {
+              resolutionStrategy {
+                  force("androidx.core:core:1.18.0")
+                  force("androidx.core:core-ktx:1.18.0")
+              }
+          }
+          EOF
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze Dart source

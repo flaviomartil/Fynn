@@ -1,44 +1,124 @@
 # Fynn
 
-Placement interview prep for B.Tech freshers — offline-first, no login.
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=28&pause=1000&color=22C55E&center=true&vCenter=true&width=600&lines=464+placement+questions.;English+%2B+Hinglish+answers.;100%25+offline.+No+login.;Built+for+B.Tech+placements." alt="Fynn — 464 placement questions. English + Hinglish answers. 100% offline. No login. Built for B.Tech placements." />
+</p>
 
-464 questions across 15 sections (HR, DSA, DBMS, OS, CN, Web, System Design,
-Aptitude and more), with English + Hinglish answers and hand-drawn diagrams.
+<p align="center">
+  <a href="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml"><img src="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml/badge.svg" alt="Build status" /></a>
+  <img src="https://img.shields.io/badge/Flutter-3.50.2-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50.2" />
+  <img src="https://img.shields.io/badge/questions-464-22C55E" alt="464 questions" />
+  <img src="https://img.shields.io/badge/sections-15-E8E8EC" alt="15 sections" />
+  <img src="https://img.shields.io/badge/diagrams-126-22C55E" alt="126 diagrams" />
+</p>
 
-## What is inside
+<p align="center">
+  <b>Fynn</b> is an offline-first Flutter app for B.Tech placement interview practice.
+  464 questions across 15 sections, with full sample answers in English and Hinglish.
+  No login, no account, no internet needed — open the app and start preparing.
+</p>
 
-- **Questions** — search the full bank, filter by section and difficulty,
-  bookmark questions, keep a revise list.
-- **Company** — company-wise prep sets for TCS, Infosys, Wipro, Accenture
-  and Cognizant (15 curated questions each), plus interview-round guides.
-- **Tools** — full timed mock interview (10 questions, 90 seconds each),
-  aptitude quizzes (quants, logical, verbal), company test patterns, resume
-  checklist with a score, interview experiences, and a shareable progress card.
-- **Your level** — XP, 5 levels (Beginner to Interview Ready) and 6 badges,
-  earned from questions done, quizzes finished and mocks completed.
-- **Question of the day** — one interview question every morning at 09:00,
-  also as a notification.
-- **Daily activity** — GitHub-style calendar of days the app was opened,
-  plus a streak counter and a reminder notification.
+<p align="center">
+  <a href="https://github.com/r1shabhsharma05/Fynn/releases/download/apk-1/app-arm64-v8a-release.apk"><b>⬇ Download the APK (Android)</b></a>
+  ·
+  <a href="https://github.com/r1shabhsharma05/Fynn/releases/tag/apk-1">Releases</a>
+  ·
+  <a href="https://fynn-vercal-app.pages.dev/">Landing page</a>
+</p>
 
-## Build
+---
 
-Flutter 3.50.2. The GitHub Actions workflow (`.github/workflows/flutter-build.yml`)
-runs `flutter analyze`, `flutter test`, then builds the release APK
-(`app-arm64-v8a-release.apk`) on every push to main and updates the
-`apk-1` release.
+## Take a look
 
-Local check:
+<p align="center">
+  <img src="docs/screenshots/fynn-tour.gif" width="250" alt="Fynn app tour — Home, question list, answer, diagram, company prep, mock interview" />
+</p>
+
+| Home | Question list | Bilingual answers |
+| --- | --- | --- |
+| <img src="docs/screenshots/01-home.png" width="250" alt="Fynn Home screen — preparation progress, bookmarks, revise, quick mock, tools" /> | <img src="docs/screenshots/02-questions.png" width="250" alt="Data Structures & Algorithms question list with search and difficulty filters" /> | <img src="docs/screenshots/03-answer.png" width="250" alt="Question detail — expanded sample answer with English / Hinglish toggle" /> |
+
+| Hand-drawn diagrams | Prepare by company | Full mock interview |
+| --- | --- | --- |
+| <img src="docs/screenshots/04-diagram.png" width="250" alt="Hand-drawn Floyd's cycle detection diagram with Mark complete and Revise later" /> | <img src="docs/screenshots/05-companies.png" width="250" alt="Prepare by company — TCS, Infosys, Wipro, Accenture, Cognizant, 15 questions each" /> | <img src="docs/screenshots/06-mock.png" width="250" alt="Full mock interview setup — 10 questions, 90 seconds each, mixed or by section" /> |
+
+All screenshots are real captures of the app — no mockups.
+
+## What's inside
+
+- **464 questions, 15 sections** — HR, projects, programming, OOP, DSA, coding, DBMS/SQL, operating systems, networks, web, cybersecurity, system design, aptitude, behavioral, and questions to ask the interviewer.
+- **Full answers in English and Hinglish** — every answer explains the idea first (definition → how/why → example → what to say in the interview), then switches to Hinglish with one tap.
+- **126 hand-drawn diagrams** — pen-style sketches for the questions that need a picture, drawn for the app and rendered inside the answer.
+- **Search and filters** — search the whole bank, filter by Easy, Medium, or Hard.
+- **Bookmarks, Done, Revise** — bookmark questions, mark them complete, and keep a revise list. Your preparation % and streak live on the Home screen.
+- **Daily activity** — a GitHub-style activity calendar shows the days you opened the app, with your current streak.
+- **Practice reminders** — if you don't open the app for 2 days, a reminder nudges you at 10:00.
+- **Quick mock interview** — 5 random questions, answer out loud, rate yourself.
+- **Full timed mock interview** — 10 questions, 90 seconds each, mixed or from one section. Timeout or skip counts as Skipped. Rate each answer 1–5 and get a scorecard, with your last 5 results saved on the device.
+- **Aptitude quizzes** — 45 questions across Quants, Logical Reasoning, and Verbal (15 each). 10 questions per quiz, 60 seconds each, with English and Hinglish explanations and your best score saved per category.
+- **Prepare by company** — 75 curated questions (15 each) for TCS, Infosys, Wipro, Accenture, and Cognizant, picked for how each company actually interviews freshers.
+- **Interview experiences** — how the hiring process usually works at those 5 companies, 17 rounds in total, linked to 62 questions from the bank so you can prepare round by round.
+- **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
+- **100% offline** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync.
+
+## The question bank
+
+| Section | Questions |
+| --- | --- |
+| HR & Introduction | 20 |
+| Projects & Resume | 23 |
+| Programming Basics | 17 |
+| Programming Languages & OOP | 71 |
+| Data Structures & Algorithms | 43 |
+| Coding Problems | 60 |
+| DBMS & SQL | 33 |
+| Operating Systems | 28 |
+| Computer Networks | 31 |
+| Web Development & APIs | 26 |
+| Cybersecurity Basics | 23 |
+| System Design | 17 |
+| Aptitude & Puzzles | 8 |
+| Behavioral & Situational | 53 |
+| Questions for the Interviewer | 11 |
+| **Total** | **464** |
+
+## Honest notes
+
+- Sample answers are frameworks, not scripts — adapt them to your own truthful experience before using them in an interview. Behavioral and HR answers are anonymized sample frameworks.
+- Company rounds and interview experiences describe how the process *usually* works. Round order and counts can change from one hiring drive to the next — always check the official test invite.
+- The app is Android-only, distributed as an APK from this repo's releases. It is not on the Play Store.
+
+## Coming soon 🚧
+
+In progress, not in the APK yet: Company tab, XP & levels, Question of the Day, resume checklist, and company test patterns.
+
+## Run from source
+
+Install Flutter and the Android toolchain, then:
 
 ```sh
 flutter analyze lib
 flutter test
 ```
 
-## Notes
+Tests and static analysis:
 
-- The app works fully offline. Progress (bookmarks, done, streaks, XP) stays
-  on the device in SharedPreferences.
-- Question counts and company rounds are kept current from public hiring
-  information; patterns change by drive and role, so treat them as typical,
-  not guaranteed.
+```sh
+flutter test
+flutter analyze
+```
+
+The project is organized under `lib/`:
+
+- `main.dart` — initializes local progress, reminders, and launches the app.
+- `app.dart` — splash, home screen, and bottom navigation.
+- `data/` — the offline question bank (`question_bank.dart`), diagrams (`diagrams.dart`), company sets (`companies.dart`), aptitude bank (`aptitude_bank.dart`), and interview experiences (`experiences.dart`).
+- `screens/` — question bank, company prep, mock interview, aptitude, experiences, and share screens.
+- `state/` — local progress, activity, and mock results (SharedPreferences).
+- `share/` — the shareable progress card.
+
+CI builds the Android APK on every push and pull request (Flutter 3.50.2) and refreshes the `apk-1` release asset on main.
+
+---
+
+Built by Rishabh. Got an interview experience to share? It can be added to the app — the Experiences screen says how.

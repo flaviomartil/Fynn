@@ -226,6 +226,8 @@ class _AptitudeQuizScreenState extends State<_AptitudeQuizScreen> {
       if (_answers[i] == _questions[i].correctIndex) score++;
     }
     await _saveBest(score);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('fynn_quiz_done_v1', (prefs.getInt('fynn_quiz_done_v1') ?? 0) + 1);
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
       builder: (_) => _AptitudeScoreScreen(category: widget.category, questions: _questions, answers: _answers, score: score),

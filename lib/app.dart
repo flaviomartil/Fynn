@@ -3,13 +3,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'data/question_bank.dart';
-import 'screens/aptitude_screen.dart';
 import 'screens/companies_screen.dart';
-import 'screens/experiences_screen.dart';
-import 'screens/mock_interview_screen.dart';
+import 'screens/gamification_screen.dart';
 import 'screens/question_bank_screen.dart';
-import 'screens/share_progress_screen.dart';
+import 'screens/tools_screen.dart';
+import 'state/gamification.dart';
 import 'state/practice_store.dart';
+import 'widgets/question_of_day_card.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -154,6 +154,8 @@ class _MainShellState extends State<_MainShell> {
           children: const [
             _HomeScreen(),
             QuestionBankScreen(title: 'Questions', showBackButton: false, showSections: true),
+            CompaniesScreen(),
+            ToolsScreen(),
           ],
         ),
         bottomNavigationBar: BottomNavigationBar(
@@ -168,6 +170,8 @@ class _MainShellState extends State<_MainShell> {
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
             BottomNavigationBarItem(icon: Icon(Icons.quiz_rounded), label: 'Questions'),
+            BottomNavigationBarItem(icon: Icon(Icons.business_rounded), label: 'Company'),
+            BottomNavigationBarItem(icon: Icon(Icons.grid_view_rounded), label: 'Tools'),
           ],
         ),
       );
@@ -210,19 +214,9 @@ class _HomeScreenState extends State<_HomeScreen> {
                         Expanded(child: _ShortcutCard(icon: Icons.replay_rounded, title: 'Revise', count: _store.revise.length, onTap: () => _openSaved(revise: true))),
                       ]),
                       const SizedBox(height: 10),
+                      const QuestionOfDayCard(),
+                      const SizedBox(height: 10),
                       _MockPracticeCard(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _MockInterviewScreen()))),
-                      const SizedBox(height: 26),
-                      const Align(alignment: Alignment.centerLeft, child: Text('MORE TOOLS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w600))),
-                      const SizedBox(height: 12),
-                      _ToolCard(icon: Icons.timer_outlined, title: 'Full mock interview', subtitle: '10 timed questions · 90 seconds each', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FullMockInterviewScreen()))),
-                      const SizedBox(height: 10),
-                      _ToolCard(icon: Icons.business_outlined, title: 'Prepare by company', subtitle: 'TCS · Infosys · Wipro · Accenture · Cognizant', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CompaniesScreen()))),
-                      const SizedBox(height: 10),
-                      _ToolCard(icon: Icons.calculate_outlined, title: 'Aptitude quiz', subtitle: '10 timed questions · quants, logical, verbal', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AptitudeScreen()))),
-                      const SizedBox(height: 10),
-                      _ToolCard(icon: Icons.work_outline_rounded, title: 'Interview experiences', subtitle: 'How hiring rounds actually work', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ExperiencesScreen()))),
-                      const SizedBox(height: 10),
-                      _ToolCard(icon: Icons.share_outlined, title: 'Share progress', subtitle: 'Your streak card, ready to post', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShareProgressScreen()))),
                       const SizedBox(height: 26),
                       const _ActivityCard(),
                       const SizedBox(height: 14),
@@ -270,7 +264,43 @@ class _ProgressCard extends StatelessWidget {
           ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress.clamp(0, 1).toDouble(), minHeight: 5, backgroundColor: const Color(0xFF343438), valueColor: const AlwaysStoppedAnimation<Color>(_silver))),
           const SizedBox(height: 10),
           const Text('A little practice, every day.', style: TextStyle(color: _silver, fontSize: 11)),
+          const SizedBox(height: 12),
+          const Divider(color: _border, height: 1),
+          const SizedBox(height: 8),
+          const _LevelSummaryRow(),
         ]),
+      );
+}
+
+/// Your level, as a small summary inside the Preparation card: level, XP,
+/// tap to open the full level screen.
+class _LevelSummaryRow extends StatelessWidget {
+  const _LevelSummaryRow();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int>(
+        future: Gamification.totalXp(),
+        builder: (context, snapshot) {
+          final xp = snapshot.data ?? 0;
+          final level = Gamification.levelForXp(xp);
+          return Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GamificationScreen())),
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [
+                  const Icon(Icons.emoji_events_outlined, color: _green, size: 15),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text('Level $level · ${Gamification.levelName(level)} · $xp XP', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _silver, fontSize: 11))),
+                  const Spacer(),
+                  const Icon(Icons.chevron_right_rounded, color: _muted, size: 16),
+                ]),
+              ),
+            ),
+          );
+        },
       );
 }
 
@@ -425,24 +455,6 @@ class _MockPracticeCard extends StatelessWidget {
       );
 }
 
-class _ToolCard extends StatelessWidget {
-  const _ToolCard({required this.icon, required this.title, required this.subtitle, required this.onTap});
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-        color: _raised,
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17), child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: _border)), child: Row(children: [
-          Container(width: 40, height: 40, decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: _silver)),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(color: _white, fontSize: 13, fontWeight: FontWeight.w600)), const SizedBox(height: 4), Text(subtitle, style: const TextStyle(color: _muted, fontSize: 10))])),
-          const Icon(Icons.arrow_forward_rounded, color: _silver, size: 17),
-        ]))),
-      );
-}
 
 class _MockInterviewScreen extends StatefulWidget {
   const _MockInterviewScreen();

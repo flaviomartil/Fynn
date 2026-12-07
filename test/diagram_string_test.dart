@@ -5,8 +5,8 @@ import 'package:fynn_placement_prep/data/diagrams.dart';
 
 void main() {
   testWidgets('all diagram strings parse and render', (tester) async {
-    expect(questionDiagrams.length, 125);
-    for (final id in ['q140', 'q1', 'q228', 'q101', 'q395']) {
+    expect(questionDiagrams.length, 126);
+    for (final id in ['q140', 'q1', 'q228', 'q101', 'q395', 'q436']) {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(body: SvgPicture.string(questionDiagrams[id]!)),
       ));

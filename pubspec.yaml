@@ -1,7 +1,7 @@
 name: fynn_placement_prep
 description: Offline-first placement interview practice with bilingual answers.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -19,6 +19,14 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.0
 
 flutter:
   uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/fynn-logo.png"
+  adaptive_icon_background: "#070707"
+  adaptive_icon_foreground: "assets/icon/fynn-logo.png"

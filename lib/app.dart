@@ -562,7 +562,7 @@ class _SettingsScreen extends StatelessWidget {
     const SizedBox(height: 13),
     Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.dark_mode_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Black & silver theme', style: TextStyle(color: _white, fontSize: 14))), Text('ON', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2))])),
     const SizedBox(height: 11),
-    Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.cloud_off_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Questions available offline', style: TextStyle(color: _white, fontSize: 14))])),
+    Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.cloud_off_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Questions available offline', style: TextStyle(color: _white, fontSize: 14)))])),
     const SizedBox(height: 24),
     const Text('PROGRESS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
     const SizedBox(height: 10),

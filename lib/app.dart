@@ -3,7 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'data/question_bank.dart';
+import 'screens/aptitude_screen.dart';
+import 'screens/companies_screen.dart';
+import 'screens/experiences_screen.dart';
+import 'screens/mock_interview_screen.dart';
 import 'screens/question_bank_screen.dart';
+import 'screens/share_progress_screen.dart';
 import 'state/practice_store.dart';
 
 const _background = Color(0xFF050505);
@@ -207,6 +212,18 @@ class _HomeScreenState extends State<_HomeScreen> {
                       const SizedBox(height: 10),
                       _MockPracticeCard(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _MockInterviewScreen()))),
                       const SizedBox(height: 26),
+                      const Align(alignment: Alignment.centerLeft, child: Text('MORE TOOLS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w600))),
+                      const SizedBox(height: 12),
+                      _ToolCard(icon: Icons.timer_outlined, title: 'Full mock interview', subtitle: '10 timed questions · 90 seconds each', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FullMockInterviewScreen()))),
+                      const SizedBox(height: 10),
+                      _ToolCard(icon: Icons.business_outlined, title: 'Prepare by company', subtitle: 'TCS · Infosys · Wipro · Accenture · Cognizant', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CompaniesScreen()))),
+                      const SizedBox(height: 10),
+                      _ToolCard(icon: Icons.calculate_outlined, title: 'Aptitude quiz', subtitle: '10 timed questions · quants, logical, verbal', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AptitudeScreen()))),
+                      const SizedBox(height: 10),
+                      _ToolCard(icon: Icons.work_outline_rounded, title: 'Interview experiences', subtitle: 'How hiring rounds actually work', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ExperiencesScreen()))),
+                      const SizedBox(height: 10),
+                      _ToolCard(icon: Icons.share_outlined, title: 'Share progress', subtitle: 'Your streak card, ready to post', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShareProgressScreen()))),
+                      const SizedBox(height: 26),
                       const _ActivityCard(),
                       const SizedBox(height: 14),
                       _OfflineNote(),
@@ -248,7 +265,7 @@ class _ProgressCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Expanded(child: Text('YOUR PREPARATION', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w600))), const Icon(Icons.north_east_rounded, color: _muted, size: 17)]),
           const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${(progress * 100).round()}%', style: const TextStyle(color: _white, fontSize: 31, height: 1, fontWeight: FontWeight.w600, letterSpacing: -1)), const SizedBox(width: 9), Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('$completed of $total questions completed', style: const TextStyle(color: _muted, fontSize: 11)))]),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${(progress * 100).round()}%', style: const TextStyle(color: _white, fontSize: 31, height: 1, fontWeight: FontWeight.w600, letterSpacing: -1)), const SizedBox(width: 9), Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('$completed of $total questions completed', style: const TextStyle(color: _muted, fontSize: 11))))]),
           const SizedBox(height: 15),
           ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress.clamp(0, 1).toDouble(), minHeight: 5, backgroundColor: const Color(0xFF343438), valueColor: const AlwaysStoppedAnimation<Color>(_silver))),
           const SizedBox(height: 10),
@@ -403,6 +420,25 @@ class _MockPracticeCard extends StatelessWidget {
           Container(width: 40, height: 40, decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.play_arrow_rounded, color: _silver)),
           const SizedBox(width: 12),
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Quick mock interview', style: TextStyle(color: _white, fontSize: 13, fontWeight: FontWeight.w600)), SizedBox(height: 4), Text('5 random questions · rate your answers', style: TextStyle(color: _muted, fontSize: 10))])),
+          const Icon(Icons.arrow_forward_rounded, color: _silver, size: 17),
+        ]))),
+      );
+}
+
+class _ToolCard extends StatelessWidget {
+  const _ToolCard({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+        color: _raised,
+        borderRadius: BorderRadius.circular(17),
+        child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17), child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: _border)), child: Row(children: [
+          Container(width: 40, height: 40, decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: _silver)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(color: _white, fontSize: 13, fontWeight: FontWeight.w600)), const SizedBox(height: 4), Text(subtitle, style: const TextStyle(color: _muted, fontSize: 10))])),
           const Icon(Icons.arrow_forward_rounded, color: _silver, size: 17),
         ]))),
       );

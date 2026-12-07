@@ -39,6 +39,19 @@ jobs:
           p.write_text(s)
           print("patched android/app/build.gradle.kts")
           PYEOF
+      - name: Set app label to Fynn
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          # The generated label is the project name (fynn_placement_prep);
+          # the launcher must show just "Fynn".
+          assert 'android:label="fynn_placement_prep"' in s, "label line not found"
+          s = s.replace('android:label="fynn_placement_prep"', 'android:label="Fynn"')
+          p.write_text(s)
+          print("patched AndroidManifest label to Fynn")
+          PYEOF
       - name: Resolve dependencies
         run: flutter pub get
       - name: Generate app launcher icon
@@ -59,5 +72,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-1
-          name: Fynn Placement Prep apk-1
+          name: Fynn apk-1
           files: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

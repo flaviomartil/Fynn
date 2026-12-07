@@ -38,7 +38,6 @@ class QuestionBankScreen extends StatefulWidget {
 class _QuestionBankScreenState extends State<QuestionBankScreen> {
   late final TextEditingController _searchController;
   String _difficulty = 'all';
-  String? _sectionId;
   final _store = PracticeStore.instance;
 
   @override
@@ -46,7 +45,6 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
     super.initState();
     _searchController = TextEditingController(text: widget.initialSearch);
     _searchController.addListener(() => setState(() {}));
-    _sectionId = widget.sectionId;
   }
 
   @override
@@ -58,7 +56,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   List<PlacementQuestion> get _questions {
     final query = _searchController.text.trim().toLowerCase();
     return placementQuestions.where((question) {
-      if (_sectionId != null && question.section != _sectionId) {
+      if (widget.sectionId != null && question.section != widget.sectionId) {
         return false;
       }
       if (_difficulty != 'all' && question.difficulty != _difficulty) {
@@ -78,7 +76,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   // section is picked or the user starts searching.
   bool get _showSectionsBlock =>
       widget.showSections &&
-      _sectionId == null &&
+      widget.sectionId == null &&
       _searchController.text.trim().isEmpty &&
       _difficulty == 'all';
 
@@ -144,38 +142,26 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                         _FilterChip(label: 'Hard', value: 'hard', selected: _difficulty, onSelected: _selectDifficulty),
                       ]),
                     ),
-                    if (_sectionId != null) ...[
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        InputChip(
-                          label: Text(placementSections[int.parse(_sectionId!)].name),
-                          onDeleted: () => setState(() => _sectionId = null),
-                          deleteIcon: const Icon(Icons.close_rounded, size: 15),
-                          backgroundColor: _raised,
-                          side: const BorderSide(color: _border),
-                          labelStyle: const TextStyle(color: _silver, fontSize: 12, fontWeight: FontWeight.w600),
-                        ),
-                      ]),
-                    ],
                   ],
                 ),
               ),
               Expanded(
-                child: _questions.isEmpty
-                    ? const _EmptyState()
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
-                        itemCount: _questions.length + (_showSectionsBlock ? 1 : 0),
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          if (_showSectionsBlock && index == 0) return _SectionsBlock(onSelect: (id) => setState(() => _sectionId = id));
-                          final question = _questions[index - (_showSectionsBlock ? 1 : 0)];
-                          return _QuestionTile(
-                            question: question,
-                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))),
-                          );
-                        },
-                      ),
+                child: _showSectionsBlock
+                    ? _SectionsBlock(onSelect: _openSection)
+                    : _questions.isEmpty
+                        ? const _EmptyState()
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+                            itemCount: _questions.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final question = _questions[index];
+                              return _QuestionTile(
+                                question: question,
+                                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))),
+                              );
+                            },
+                          ),
               ),
             ],
           ),
@@ -185,6 +171,8 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   }
 
   void _selectDifficulty(String value) => setState(() => _difficulty = value);
+
+  void _openSection(String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionBankScreen(sectionId: id, title: placementSections[int.parse(id)].name)));
 }
 
 class _SectionsBlock extends StatelessWidget {
@@ -192,7 +180,8 @@ class _SectionsBlock extends StatelessWidget {
   final ValueChanged<String> onSelect;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
         children: [
           Row(children: [
             const Expanded(child: Text('Explore sections', style: TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w600))),
@@ -206,8 +195,6 @@ class _SectionsBlock extends StatelessWidget {
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.2),
             itemBuilder: (context, index) => _SectionCard(section: placementSections[index], index: index, onTap: () => onSelect('$index')),
           ),
-          const SizedBox(height: 16),
-          Row(children: [const Expanded(child: Text('All questions', style: TextStyle(color: _white, fontSize: 17, fontWeight: FontWeight.w600)))]),
         ],
       );
 }

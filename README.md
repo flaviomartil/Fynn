@@ -58,6 +58,12 @@ All screenshots are real captures of the app — no mockups.
 - **Aptitude quizzes** — 45 questions across Quants, Logical Reasoning, and Verbal (15 each). 10 questions per quiz, 60 seconds each, with English and Hinglish explanations and your best score saved per category.
 - **Prepare by company** — 75 curated questions (15 each) for TCS, Infosys, Wipro, Accenture, and Cognizant, picked for how each company actually interviews freshers.
 - **Interview experiences** — how the hiring process usually works at those 5 companies, 17 rounds in total, linked to 62 questions from the bank so you can prepare round by round.
+- **Company tab** — company prep in its own bottom-nav tab, instead of a Home card.
+- **Question of the Day** — a new question every day, with a daily 09:00 reminder and a Home card.
+- **XP, levels, and badges** — earn XP, level up, and unlock badges as you prepare.
+- **Resume checklist** — a checklist to get your resume interview-ready.
+- **Company test patterns** — test patterns for the companies you prepare for.
+- **Tools tab** — a dedicated tab in the bottom navigation for the app's tools.
 - **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
 - **100% offline** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync.
 
@@ -87,10 +93,6 @@ All screenshots are real captures of the app — no mockups.
 - Sample answers are frameworks, not scripts — adapt them to your own truthful experience before using them in an interview. Behavioral and HR answers are anonymized sample frameworks.
 - Company rounds and interview experiences describe how the process *usually* works. Round order and counts can change from one hiring drive to the next — always check the official test invite.
 - The app is Android-only, distributed as an APK from this repo's releases. It is not on the Play Store.
-
-## Coming soon 🚧
-
-In progress, not in the APK yet: Company tab, XP & levels, Question of the Day, resume checklist, and company test patterns.
 
 ## Run from source
 

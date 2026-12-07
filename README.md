@@ -1,39 +1,44 @@
-# Fynn Placement Prep
+# Fynn
 
-An offline-first Flutter app for B.Tech placement interview practice. Fynn opens directly to the home screen after a short black-and-silver logo animation; it has no login flow.
+Placement interview prep for B.Tech freshers — offline-first, no login.
 
-## Features
+464 questions across 15 sections (HR, DSA, DBMS, OS, CN, Web, System Design,
+Aptitude and more), with English + Hinglish answers and hand-drawn diagrams.
 
-- 15 placement sections covering HR, projects, programming, OOP, DSA, coding, DBMS/SQL, operating systems, networks, web development, cybersecurity, system design, aptitude, behavioral questions, and questions to ask interviewers.
-- 426 question prompts transcribed and organized from the supplied question-bank photos, with concise English and Hinglish sample answers.
-- Search across the full question bank and filter by Easy, Medium, or Hard.
-- Reveal/hide answers, switch answer language, bookmark questions, mark questions complete, and add questions to a revise list.
-- Local progress storage; the bundled question bank works offline without an account or network connection.
-- Black, graphite, and silver interface with animated splash, smooth screen transitions, and responsive layouts.
-- Aptitude topics-to-revise list included with the puzzle questions.
+## What is inside
 
-Behavioral, HR, and project answers are anonymized sample frameworks. Adapt them to truthful personal experience before using them in an interview.
+- **Questions** — search the full bank, filter by section and difficulty,
+  bookmark questions, keep a revise list.
+- **Company** — company-wise prep sets for TCS, Infosys, Wipro, Accenture
+  and Cognizant (15 curated questions each), plus interview-round guides.
+- **Tools** — full timed mock interview (10 questions, 90 seconds each),
+  aptitude quizzes (quants, logical, verbal), company test patterns, resume
+  checklist with a score, interview experiences, and a shareable progress card.
+- **Your level** — XP, 5 levels (Beginner to Interview Ready) and 6 badges,
+  earned from questions done, quizzes finished and mocks completed.
+- **Question of the day** — one interview question every morning at 09:00,
+  also as a notification.
+- **Daily activity** — GitHub-style calendar of days the app was opened,
+  plus a streak counter and a reminder notification.
 
-## Run
+## Build
 
-Install Flutter and the Android toolchain, then run:
+Flutter 3.50.2. The GitHub Actions workflow (`.github/workflows/flutter-build.yml`)
+runs `flutter analyze`, `flutter test`, then builds the release APK
+(`app-arm64-v8a-release.apk`) on every push to main and updates the
+`apk-1` release.
+
+Local check:
 
 ```sh
-flutter create --platforms=android .
-flutter pub get
-flutter run
+flutter analyze lib
+flutter test
 ```
-
-The source is organized under `lib/`:
-
-- `main.dart` initializes local progress and launches the app.
-- `app.dart` contains the splash animation, home screen, sections, and settings.
-- `data/question_bank.dart` contains the offline bilingual question bank.
-- `screens/question_bank_screen.dart` contains search, filters, question details, and answer controls.
-- `state/practice_store.dart` stores bookmarks and progress locally.
 
 ## Notes
 
-- Login, cloud sync, and resume/project-based AI question generation are intentionally not included in this first app version.
-- Progress is stored on the current device and is not synced between devices.
-
+- The app works fully offline. Progress (bookmarks, done, streaks, XP) stays
+  on the device in SharedPreferences.
+- Question counts and company rounds are kept current from public hiring
+  information; patterns change by drive and role, so treat them as typical,
+  not guaranteed.

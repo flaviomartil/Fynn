@@ -13,6 +13,7 @@ const _border = Color(0xFF303034);
 const _silver = Color(0xFFD8D8DC);
 const _muted = Color(0xFF99999F);
 const _white = Color(0xFFF6F6F7);
+const _green = Color(0xFF3FB950);
 
 class PlacementPrepApp extends StatelessWidget {
   const PlacementPrepApp({super.key});
@@ -61,7 +62,7 @@ class _FynnExperienceState extends State<_FynnExperience> with SingleTickerProvi
             opacity: CurvedAnimation(parent: _controller, curve: const Interval(.82, 1, curve: Curves.easeOut)),
             child: SlideTransition(
               position: Tween<Offset>(begin: const Offset(0, .035), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: const Interval(.82, 1, curve: Curves.easeOutCubic))),
-              child: const _HomeScreen(),
+              child: const _MainShell(),
             ),
           ),
         IgnorePointer(
@@ -89,8 +90,6 @@ class _SplashScreen extends StatelessWidget {
           SizedBox(width: 132, height: 132, child: AnimatedBuilder(animation: mark, builder: (_, __) => CustomPaint(painter: _FynnMarkPainter(mark.value)))),
           const SizedBox(height: 17),
           FadeTransition(opacity: word, child: const Text('Fynn', style: TextStyle(color: _white, fontSize: 27, letterSpacing: 4, fontWeight: FontWeight.w500))),
-          const SizedBox(height: 9),
-          FadeTransition(opacity: word, child: const Text('PLACEMENT PREP', style: TextStyle(color: _muted, fontSize: 9, letterSpacing: 3.3, fontWeight: FontWeight.w600))),
         ]),
       ),
     );
@@ -134,6 +133,41 @@ class _FynnMarkPainter extends CustomPainter {
   bool shouldRepaint(covariant _FynnMarkPainter oldDelegate) => oldDelegate.progress != progress;
 }
 
+class _MainShell extends StatefulWidget {
+  const _MainShell();
+  @override
+  State<_MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<_MainShell> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: IndexedStack(
+          index: _tab,
+          children: const [
+            _HomeScreen(),
+            QuestionBankScreen(title: 'Questions', showBackButton: false, showSections: true),
+          ],
+        ),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _tab,
+          onTap: (index) => setState(() => _tab = index),
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: _background,
+          selectedItemColor: _white,
+          unselectedItemColor: _muted,
+          selectedFontSize: 11,
+          unselectedFontSize: 11,
+          items: const [
+            BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
+            BottomNavigationBarItem(icon: Icon(Icons.quiz_rounded), label: 'Questions'),
+          ],
+        ),
+      );
+}
+
 class _HomeScreen extends StatefulWidget {
   const _HomeScreen();
   @override
@@ -142,13 +176,6 @@ class _HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<_HomeScreen> {
   final _store = PracticeStore.instance;
-  final _search = TextEditingController();
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -158,8 +185,6 @@ class _HomeScreenState extends State<_HomeScreen> {
             child: AnimatedBuilder(
               animation: _store,
               builder: (context, _) {
-                final query = _search.text.trim().toLowerCase();
-                final matchingQuestions = query.isEmpty ? <PlacementQuestion>[] : placementQuestions.where((q) => q.question.toLowerCase().contains(query)).take(40).toList();
                 final finished = _store.done.length;
                 final progress = placementQuestions.isEmpty ? 0.0 : finished / placementQuestions.length;
                 return CustomScrollView(slivers: [
@@ -173,49 +198,18 @@ class _HomeScreenState extends State<_HomeScreen> {
                       const Text('Short answers. Clear thinking. Better interviews.', style: TextStyle(color: _muted, fontSize: 13, height: 1.4)),
                       const SizedBox(height: 22),
                       _ProgressCard(completed: finished, total: placementQuestions.length, progress: progress),
+                      const SizedBox(height: 15),
+                      Row(children: [
+                        Expanded(child: _ShortcutCard(icon: Icons.bookmarks_outlined, title: 'Bookmarks', count: _store.bookmarks.length, onTap: () => _openSaved(bookmarks: true))),
+                        const SizedBox(width: 10),
+                        Expanded(child: _ShortcutCard(icon: Icons.replay_rounded, title: 'Revise', count: _store.revise.length, onTap: () => _openSaved(revise: true))),
+                      ]),
+                      const SizedBox(height: 10),
+                      _MockPracticeCard(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _MockInterviewScreen()))),
+                      const SizedBox(height: 26),
+                      const _ActivityCard(),
                       const SizedBox(height: 14),
-                      TextField(
-                        controller: _search,
-                        onChanged: (_) => setState(() {}),
-                        style: const TextStyle(color: _white, fontSize: 14),
-                        cursorColor: _silver,
-                        decoration: InputDecoration(
-                          hintText: 'Search any placement question', hintStyle: const TextStyle(color: _muted), prefixIcon: const Icon(Icons.search_rounded, color: _muted),
-                          suffixIcon: query.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded), onPressed: () { _search.clear(); setState(() {}); }),
-                          filled: true, fillColor: _surface, contentPadding: const EdgeInsets.symmetric(vertical: 15),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: _border)),
-                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: _muted)),
-                        ),
-                      ),
-                      if (query.isEmpty) ...[
-                        const SizedBox(height: 15),
-                        Row(children: [
-                          Expanded(child: _ShortcutCard(icon: Icons.bookmarks_outlined, title: 'Bookmarks', count: _store.bookmarks.length, onTap: () => _openSaved(bookmarks: true))),
-                          const SizedBox(width: 10),
-                          Expanded(child: _ShortcutCard(icon: Icons.replay_rounded, title: 'Revise', count: _store.revise.length, onTap: () => _openSaved(revise: true))),
-                        ]),
-                        const SizedBox(height: 10),
-                        _MockPracticeCard(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _MockInterviewScreen()))),
-                        const SizedBox(height: 26),
-                        Row(children: [
-                          const Expanded(child: Text('Explore sections', style: TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w600))),
-                          Text('${placementSections.length} SECTIONS', style: const TextStyle(color: _muted, fontSize: 9, letterSpacing: 1.35, fontWeight: FontWeight.w600)),
-                        ]),
-                        const SizedBox(height: 14),
-                        GridView.builder(
-                          shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: placementSections.length,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.2),
-                          itemBuilder: (context, index) => _SectionCard(section: placementSections[index], index: index, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionBankScreen(sectionId: '$index', title: placementSections[index].name)))),
-                        ),
-                        const SizedBox(height: 14),
-                        _OfflineNote(),
-                      ] else ...[
-                        const SizedBox(height: 21),
-                        Row(children: [const Expanded(child: Text('Matching questions', style: TextStyle(color: _white, fontSize: 17, fontWeight: FontWeight.w600))), Text('${matchingQuestions.length} FOUND', style: const TextStyle(color: _muted, fontSize: 9, letterSpacing: 1.2))]),
-                        const SizedBox(height: 11),
-                        if (matchingQuestions.isEmpty) const _EmptySearch()
-                        else ...matchingQuestions.map((question) => Padding(padding: const EdgeInsets.only(bottom: 9), child: _SearchResult(question: question))),
-                      ],
+                      _OfflineNote(),
                     ])),
                   ),
                 ]);
@@ -273,37 +267,129 @@ class _ShortcutCard extends StatelessWidget {
   Widget build(BuildContext context) => Material(color: _surface, borderRadius: BorderRadius.circular(15), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(15), child: Container(padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13), decoration: BoxDecoration(border: Border.all(color: _border), borderRadius: BorderRadius.circular(15)), child: Row(children: [Icon(icon, color: _silver, size: 19), const SizedBox(width: 9), Expanded(child: Text(title, style: const TextStyle(color: _white, fontSize: 12, fontWeight: FontWeight.w500))), Text('$count', style: const TextStyle(color: _muted, fontSize: 11))]))));
 }
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.section, required this.index, required this.onTap});
-  final PlacementSection section;
-  final int index;
-  final VoidCallback onTap;
+const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+class _ActivityCard extends StatefulWidget {
+  const _ActivityCard();
   @override
-  Widget build(BuildContext context) {
-    final count = placementQuestions.where((q) => q.section == '$index').length;
-    return Material(color: _surface, borderRadius: BorderRadius.circular(18), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18), child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: _border)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Container(width: 37, height: 37, decoration: BoxDecoration(color: _raised, borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)), child: Icon(section.icon, color: _silver, size: 19)),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(section.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _white, fontSize: 12.5, height: 1.18, fontWeight: FontWeight.w600)), const SizedBox(height: 5), Row(children: [Text('$count questions', style: const TextStyle(color: _muted, fontSize: 10)), const Spacer(), const Icon(Icons.arrow_outward_rounded, color: _muted, size: 14)])]),
-    ]))));
-  }
+  State<_ActivityCard> createState() => _ActivityCardState();
 }
 
-class _SearchResult extends StatelessWidget {
-  const _SearchResult({required this.question});
-  final PlacementQuestion question;
+class _ActivityCardState extends State<_ActivityCard> {
+  final _store = PracticeStore.instance;
+  String _range = 'this';
+
   @override
-  Widget build(BuildContext context) => Material(color: _surface, borderRadius: BorderRadius.circular(15), child: InkWell(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))), borderRadius: BorderRadius.circular(15), child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), border: Border.all(color: _border)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(question.question, style: const TextStyle(color: _white, fontSize: 13, height: 1.35, fontWeight: FontWeight.w500)), const SizedBox(height: 7), Text('${placementSections[int.parse(question.section)].name.toUpperCase()}  ·  ${question.difficulty.toUpperCase()}', style: const TextStyle(color: _muted, fontSize: 9, letterSpacing: .6))])), const Icon(Icons.chevron_right_rounded, color: _muted)]))));
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: _border)),
+        child: AnimatedBuilder(
+          animation: _store,
+          builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Expanded(child: Text('DAILY ACTIVITY', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w600))),
+              DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _range,
+                  dropdownColor: _surface,
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: _muted, size: 16),
+                  style: const TextStyle(color: _silver, fontSize: 11, fontWeight: FontWeight.w600),
+                  items: const [
+                    DropdownMenuItem(value: 'this', child: Text('This month')),
+                    DropdownMenuItem(value: 'last', child: Text('Last month')),
+                    DropdownMenuItem(value: '6', child: Text('Last 6 months')),
+                    DropdownMenuItem(value: '12', child: Text('Last 12 months')),
+                  ],
+                  onChanged: (value) => setState(() => _range = value ?? 'this'),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            if (_range == 'this' || _range == 'last') _monthGrid(_range == 'this' ? DateTime.now() : DateTime(DateTime.now().year, DateTime.now().month - 1, 1))
+            else _monthTotals(int.parse(_range)),
+          ]),
+        ),
+      );
+
+  Widget _monthGrid(DateTime month) {
+    final year = month.year;
+    final monthValue = month.month;
+    final totalDays = PracticeStore.daysInMonth(year, monthValue);
+    final opened = _store.openedCountInMonth(year, monthValue);
+    final now = DateTime.now();
+    final isCurrentMonth = year == now.year && monthValue == now.month;
+    final leadingBlanks = (DateTime(year, monthValue, 1).weekday - 1) % 7;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text('${_monthNames[monthValue - 1]} $year', style: const TextStyle(color: _white, fontSize: 15, fontWeight: FontWeight.w600)),
+        const Spacer(),
+        Text('$opened of $totalDays days', style: const TextStyle(color: _muted, fontSize: 11)),
+      ]),
+      const SizedBox(height: 12),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: const ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => SizedBox(width: 30, child: Center(child: Text(d, style: TextStyle(color: _muted, fontSize: 9, fontWeight: FontWeight.w600))))).toList()),
+      const SizedBox(height: 6),
+      GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, crossAxisSpacing: 6, mainAxisSpacing: 6),
+        itemCount: leadingBlanks + totalDays,
+        itemBuilder: (context, index) {
+          if (index < leadingBlanks) return const SizedBox.shrink();
+          final day = index - leadingBlanks + 1;
+          final date = DateTime(year, monthValue, day);
+          final isFuture = isCurrentMonth && day > now.day;
+          final isToday = isCurrentMonth && day == now.day;
+          final wasOpened = _store.openedOn(date);
+          return Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: wasOpened ? _green : (isFuture ? Colors.transparent : const Color(0xFF1E1E21)),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: isToday && !wasOpened ? _silver : Colors.transparent),
+            ),
+            child: Text('$day', style: TextStyle(color: wasOpened ? const Color(0xFF06210F) : _muted, fontSize: 9, fontWeight: FontWeight.w600)),
+          );
+        },
+      ),
+      const SizedBox(height: 12),
+      Row(children: [
+        const Icon(Icons.local_fire_department_rounded, color: _green, size: 15),
+        const SizedBox(width: 6),
+        Text(isCurrentMonth ? '${_store.currentStreak}-day streak' : 'Green day = app opened that day', style: const TextStyle(color: _silver, fontSize: 11)),
+      ]),
+    ]);
+  }
+
+  Widget _monthTotals(int months) {
+    final now = DateTime.now();
+    final rows = <Widget>[];
+    var totalOpened = 0;
+    for (var i = 0; i < months; i++) {
+      final month = DateTime(now.year, now.month - i, 1);
+      final days = PracticeStore.daysInMonth(month.year, month.month);
+      final opened = _store.openedCountInMonth(month.year, month.month);
+      totalOpened += opened;
+      rows.add(Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [Text('${_monthNames[month.month - 1]} ${month.year}', style: const TextStyle(color: _white, fontSize: 12, fontWeight: FontWeight.w600)), const Spacer(), Text('$opened/$days days', style: const TextStyle(color: _muted, fontSize: 11))]),
+          const SizedBox(height: 7),
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: days == 0 ? 0 : opened / days, minHeight: 5, backgroundColor: const Color(0xFF343438), valueColor: const AlwaysStoppedAnimation<Color>(_green))),
+        ]),
+      ));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('$totalOpened days opened in the last $months months', style: const TextStyle(color: _silver, fontSize: 12, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 14),
+      ...rows,
+    ]);
+  }
 }
 
 class _OfflineNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(15), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.offline_bolt_outlined, color: _silver, size: 19), SizedBox(width: 10), Expanded(child: Text('Question bank works offline. Your saved progress stays on this device.', style: TextStyle(color: _muted, fontSize: 11, height: 1.4)))]));
-}
-
-class _EmptySearch extends StatelessWidget {
-  const _EmptySearch();
-  @override
-  Widget build(BuildContext context) => const Padding(padding: EdgeInsets.symmetric(vertical: 28), child: Center(child: Text('No matching question found', style: TextStyle(color: _muted, fontSize: 13))));
 }
 
 class _MockPracticeCard extends StatelessWidget {
@@ -434,7 +520,7 @@ class _SettingsScreen extends StatelessWidget {
     const SizedBox(height: 10),
     OutlinedButton.icon(onPressed: () => _confirmReset(context), icon: const Icon(Icons.restart_alt_rounded), label: const Text('Reset completed and revise marks'), style: OutlinedButton.styleFrom(foregroundColor: _silver, side: const BorderSide(color: _border), minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
     const SizedBox(height: 25),
-    const Text('Fynn  ·  Placement Prep', style: TextStyle(color: _muted, fontSize: 12)),
+    const Text('Fynn', style: TextStyle(color: _muted, fontSize: 12)),
   ])));
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -442,4 +528,3 @@ class _SettingsScreen extends StatelessWidget {
     if (confirm == true) await PracticeStore.instance.resetProgress();
   }
 }
-

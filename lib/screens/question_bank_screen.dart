@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../data/diagrams.dart';
 import '../data/question_bank.dart';
 import '../state/practice_store.dart';
 
@@ -19,6 +21,8 @@ class QuestionBankScreen extends StatefulWidget {
     this.onlyBookmarks = false,
     this.onlyRevise = false,
     this.initialSearch = '',
+    this.showBackButton = true,
+    this.showSections = false,
   });
 
   final String? sectionId;
@@ -26,6 +30,8 @@ class QuestionBankScreen extends StatefulWidget {
   final bool onlyBookmarks;
   final bool onlyRevise;
   final String initialSearch;
+  final bool showBackButton;
+  final bool showSections;
 
   @override
   State<QuestionBankScreen> createState() => _QuestionBankScreenState();
@@ -68,6 +74,14 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
     }).toList(growable: false);
   }
 
+  // Explore sections grid shows at the top of the Questions tab until a
+  // section is picked or the user starts searching.
+  bool get _showSectionsBlock =>
+      widget.showSections &&
+      widget.sectionId == null &&
+      _searchController.text.trim().isEmpty &&
+      _difficulty == 'all';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,10 +89,13 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
       appBar: AppBar(
         backgroundColor: _bg,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+        automaticallyImplyLeading: widget.showBackButton,
+        leading: widget.showBackButton
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => Navigator.of(context).maybePop(),
+              )
+            : null,
         title: Text(widget.title, style: const TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w600)),
         actions: [
           AnimatedBuilder(
@@ -86,7 +103,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
             builder: (context, _) => Padding(
               padding: const EdgeInsets.only(right: 18),
               child: Center(
-                child: Text('${_questions.length} QUESTIONS', style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2)),
+                child: Text(_showSectionsBlock ? '${placementSections.length} SECTIONS' : '${_questions.length} QUESTIONS', style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2)),
               ),
             ),
           ),
@@ -117,31 +134,38 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: _silverMuted)),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(children: [
-                        _FilterChip(label: 'All levels', value: 'all', selected: _difficulty, onSelected: _selectDifficulty),
-                        _FilterChip(label: 'Easy', value: 'easy', selected: _difficulty, onSelected: _selectDifficulty),
-                        _FilterChip(label: 'Medium', value: 'medium', selected: _difficulty, onSelected: _selectDifficulty),
-                        _FilterChip(label: 'Hard', value: 'hard', selected: _difficulty, onSelected: _selectDifficulty),
-                      ]),
-                    ),
+                    if (!_showSectionsBlock) ...[
+                      const SizedBox(height: 12),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(children: [
+                          _FilterChip(label: 'All levels', value: 'all', selected: _difficulty, onSelected: _selectDifficulty),
+                          _FilterChip(label: 'Easy', value: 'easy', selected: _difficulty, onSelected: _selectDifficulty),
+                          _FilterChip(label: 'Medium', value: 'medium', selected: _difficulty, onSelected: _selectDifficulty),
+                          _FilterChip(label: 'Hard', value: 'hard', selected: _difficulty, onSelected: _selectDifficulty),
+                        ]),
+                      ),
+                    ],
                   ],
                 ),
               ),
               Expanded(
-                child: _questions.isEmpty
-                    ? const _EmptyState()
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
-                        itemCount: _questions.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) => _QuestionTile(
-                          question: _questions[index],
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: _questions[index]))),
-                        ),
-                      ),
+                child: _showSectionsBlock
+                    ? _SectionsBlock(onSelect: _openSection)
+                    : _questions.isEmpty
+                        ? const _EmptyState()
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+                            itemCount: _questions.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final question = _questions[index];
+                              return _QuestionTile(
+                                question: question,
+                                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))),
+                              );
+                            },
+                          ),
               ),
             ],
           ),
@@ -151,6 +175,47 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   }
 
   void _selectDifficulty(String value) => setState(() => _difficulty = value);
+
+  void _openSection(String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionBankScreen(sectionId: id, title: placementSections[int.parse(id)].name)));
+}
+
+class _SectionsBlock extends StatelessWidget {
+  const _SectionsBlock({required this.onSelect});
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+        children: [
+          Row(children: [
+            const Expanded(child: Text('Explore sections', style: TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w600))),
+            Text('${placementSections.length} SECTIONS', style: const TextStyle(color: _muted, fontSize: 9, letterSpacing: 1.35, fontWeight: FontWeight.w600)),
+          ]),
+          const SizedBox(height: 14),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: placementSections.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.2),
+            itemBuilder: (context, index) => _SectionCard(section: placementSections[index], index: index, onTap: () => onSelect('$index')),
+          ),
+        ],
+      );
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.section, required this.index, required this.onTap});
+  final PlacementSection section;
+  final int index;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final count = placementQuestions.where((q) => q.section == '$index').length;
+    return Material(color: _surface, borderRadius: BorderRadius.circular(18), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18), child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: _border)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Container(width: 37, height: 37, decoration: BoxDecoration(color: _raised, borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)), child: Icon(section.icon, color: _silver, size: 19)),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(section.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _white, fontSize: 12.5, height: 1.18, fontWeight: FontWeight.w600)), const SizedBox(height: 5), Row(children: [Text('$count questions', style: const TextStyle(color: _muted, fontSize: 10)), const Spacer(), const Icon(Icons.arrow_outward_rounded, color: _muted, size: 14)])]),
+    ]))));
+  }
 }
 
 class _FilterChip extends StatelessWidget {
@@ -322,6 +387,21 @@ class _QuestionDetailScreenState extends State<QuestionDetailScreen> {
                     child: Text(_hinglish ? question.answerHinglish : question.answerEnglish, style: const TextStyle(color: _silver, fontSize: 14, height: 1.65)),
                   ),
                 ),
+                if (questionDiagrams.containsKey(question.id)) ...[
+                  const SizedBox(height: 16),
+                  const Text('DIAGRAM', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.55, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 11),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: _border)),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 230,
+                      child: SvgPicture.string(questionDiagrams[question.id]!, fit: BoxFit.contain),
+                    ),
+                  ),
+                ],
                 if (question.section == '0' || question.section == '1' || question.section == '13') ...[
                   const SizedBox(height: 12),
                   const Text('Use this as a structure. Adapt sample answers to your own real experience.', style: TextStyle(color: _muted, fontSize: 11, height: 1.45)),

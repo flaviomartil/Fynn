@@ -1,0 +1,8 @@
+# Fynn — robots.txt
+# All crawlers welcome, including AI search crawlers (OAI-SearchBot,
+# Claude-SearchBot, PerplexityBot). Training-only crawlers are not blocked
+# here; blocking them is a separate policy decision for the site owner.
+User-agent: *
+Allow: /
+
+Sitemap: https://fynn-vercal-app.pages.dev/sitemap.xml

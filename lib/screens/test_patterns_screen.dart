@@ -42,7 +42,7 @@ class TestPatternsScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: _PatternTile(
                       pattern: pattern,
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _PatternDetailScreen(pattern: pattern))),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'test_pattern_detail'), builder: (_) => _PatternDetailScreen(pattern: pattern))),
                     ),
                   )),
               const SizedBox(height: 8),

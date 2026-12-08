@@ -92,7 +92,7 @@ class _AptitudeScreenState extends State<AptitudeScreen> {
                       count: _countFor(category.id),
                       best: _best[category.id],
                       onTap: () async {
-                        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _AptitudeQuizScreen(category: category)));
+                        await Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'aptitude_quiz'), builder: (_) => _AptitudeQuizScreen(category: category)));
                         _loadBest();
                       },
                     ),
@@ -230,6 +230,7 @@ class _AptitudeQuizScreenState extends State<_AptitudeQuizScreen> {
     await prefs.setInt('fynn_quiz_done_v1', (prefs.getInt('fynn_quiz_done_v1') ?? 0) + 1);
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'aptitude_score'),
       builder: (_) => _AptitudeScoreScreen(category: widget.category, questions: _questions, answers: _answers, score: score),
     ));
   }
@@ -461,7 +462,7 @@ class _AptitudeScoreScreen extends StatelessWidget {
             SizedBox(
               height: 49,
               child: FilledButton(
-                onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => _AptitudeQuizScreen(category: category))),
+                onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(settings: const RouteSettings(name: 'aptitude_quiz'), builder: (_) => _AptitudeQuizScreen(category: category))),
                 style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 child: const Text('Retry quiz'),
               ),

@@ -43,7 +43,7 @@ class ExperiencesScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _CompanyCard(
                     company: company,
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _CompanyDetailScreen(company: company))),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'experience_detail'), builder: (_) => _CompanyDetailScreen(company: company))),
                   ),
                 )),
             const SizedBox(height: 8),
@@ -222,7 +222,7 @@ class _LinkedQuestionRow extends StatelessWidget {
       color: _raised,
       borderRadius: BorderRadius.circular(13),
       child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'question_detail'), builder: (_) => QuestionDetailScreen(question: question))),
         borderRadius: BorderRadius.circular(13),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),

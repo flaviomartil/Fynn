@@ -162,7 +162,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                               final question = _questions[index];
                               return _QuestionTile(
                                 question: question,
-                                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))),
+                                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'question_detail'), builder: (_) => QuestionDetailScreen(question: question))),
                               );
                             },
                           ),
@@ -176,7 +176,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
 
   void _selectDifficulty(String value) => setState(() => _difficulty = value);
 
-  void _openSection(String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionBankScreen(sectionId: id, title: placementSections[int.parse(id)].name)));
+  void _openSection(String id) => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'question_bank'), builder: (_) => QuestionBankScreen(sectionId: id, title: placementSections[int.parse(id)].name)));
 }
 
 class _SectionsBlock extends StatelessWidget {

@@ -44,7 +44,7 @@ class CompaniesScreen extends StatelessWidget {
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 0.95),
                 itemBuilder: (context, index) => _CompanyCard(
                   company: companyPreps[index],
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _CompanyQuestionsScreen(company: companyPreps[index]))),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'company_questions'), builder: (_) => _CompanyQuestionsScreen(company: companyPreps[index]))),
                 ),
               ),
             ],
@@ -133,7 +133,7 @@ class _CompanyQuestionsScreen extends StatelessWidget {
             final question = questions[index];
             return _CompanyQuestionTile(
               question: question,
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'question_detail'), builder: (_) => QuestionDetailScreen(question: question))),
             );
           },
         ),

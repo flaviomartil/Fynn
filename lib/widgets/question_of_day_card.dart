@@ -23,7 +23,7 @@ class QuestionOfDayCard extends StatelessWidget {
       color: _raised,
       borderRadius: BorderRadius.circular(17),
       child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuestionDetailScreen(question: question))),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'question_detail'), builder: (_) => QuestionDetailScreen(question: question))),
         borderRadius: BorderRadius.circular(17),
         child: Container(
           padding: const EdgeInsets.all(16),

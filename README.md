@@ -66,6 +66,7 @@ All screenshots are real captures of the app — no mockups.
 - **Tools tab** — a dedicated tab in the bottom navigation for the app's tools.
 - **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
 - **100% offline** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync.
+- **Anonymous usage analytics** — Firebase Analytics counts app opens and screens (uploaded when the device is online) so the app can improve. No login, no account, no name, email, or personal data.
 
 ## The question bank
 

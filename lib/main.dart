@@ -1,3 +1,5 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -9,6 +11,44 @@ import 'app.dart';
 import 'state/practice_store.dart';
 import 'state/question_of_day.dart';
 
+// Firebase config arrives as --dart-define values from CI secrets.
+// Empty defines (local builds, tests) mean no analytics — the app must
+// never crash or block startup when they are absent.
+const _firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+const _firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+const _firebaseMessagingSenderId =
+    String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+const _firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+const _firebaseStorageBucket =
+    String.fromEnvironment('FIREBASE_STORAGE_BUCKET');
+
+/// Initializes Firebase Analytics from --dart-define config and returns a
+/// navigator observer for automatic screen tracking. Returns null when no
+/// config is present or init fails. Never throws, never blocks startup.
+/// No login, no auth, no personal data — only anonymous usage counts.
+Future<FirebaseAnalyticsObserver?> _setupAnalytics() async {
+  if (_firebaseApiKey.isEmpty) return null;
+  try {
+    await Firebase.initializeApp(
+      options: FirebaseOptions(
+        apiKey: _firebaseApiKey,
+        appId: _firebaseAppId,
+        messagingSenderId: _firebaseMessagingSenderId,
+        projectId: _firebaseProjectId,
+        storageBucket:
+            _firebaseStorageBucket.isEmpty ? null : _firebaseStorageBucket,
+      ),
+    );
+    // The home screen is the initial route, never pushed, so the observer
+    // never sees it — log it once here so it appears in Analytics too.
+    final analytics = FirebaseAnalytics.instance;
+    await analytics.logScreenView(screenName: 'home');
+    return FirebaseAnalyticsObserver(analytics: analytics);
+  } catch (_) {
+    return null;
+  }
+}
+
 // Reminder messages. Rishabh adds more here over time — one is picked per reminder.
 const kReminderMessages = [
   'bhai placement ki teyari kr le mummy papa baithe h',
@@ -16,6 +56,7 @@ const kReminderMessages = [
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final analyticsObserver = await _setupAnalytics();
   await PracticeStore.instance.load();
   await PracticeStore.instance.recordAppOpen();
   await _setupReminders();
@@ -26,7 +67,7 @@ Future<void> main() async {
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarIconBrightness: Brightness.light,
   ));
-  runApp(const PlacementPrepApp());
+  runApp(PlacementPrepApp(analyticsObserver: analyticsObserver));
 }
 
 /// Schedules a single reminder for 2 days from now at 10:00 local time.

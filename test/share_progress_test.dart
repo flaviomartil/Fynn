@@ -7,13 +7,13 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: ProgressShareCard(completed: 123, total: 464, streak: 7, daysThisMonth: 12),
+          body: ProgressShareCard(completed: 123, total: 702, streak: 7, daysThisMonth: 12),
         ),
       ),
     );
     await tester.pump();
-    expect(find.text('27%'), findsOneWidget);
-    expect(find.text('123 of 464 questions completed'), findsOneWidget);
+    expect(find.text('18%'), findsOneWidget);
+    expect(find.text('123 of 702 questions completed'), findsOneWidget);
     expect(find.text('7-day streak'), findsOneWidget);
     expect(find.text('12 days active this month'), findsOneWidget);
     expect(find.text('Fynn — placement prep'), findsOneWidget);

@@ -1,20 +1,20 @@
 # Fynn
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=28&pause=1000&color=22C55E&center=true&vCenter=true&width=600&lines=464+placement+questions.;English+%2B+Hinglish+answers.;100%25+offline.+No+login.;Built+for+B.Tech+placements." alt="Fynn — 464 placement questions. English + Hinglish answers. 100% offline. No login. Built for B.Tech placements." />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=28&pause=1000&color=22C55E&center=true&vCenter=true&width=600&lines=702+placement+questions.;English+%2B+Hinglish+answers.;100%25+offline.+No+login.;Built+for+B.Tech+placements." alt="Fynn — 702 placement questions. English + Hinglish answers. 100% offline. No login. Built for B.Tech placements." />
 </p>
 
 <p align="center">
   <a href="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml"><img src="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml/badge.svg" alt="Build status" /></a>
   <img src="https://img.shields.io/badge/Flutter-3.50.2-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50.2" />
-  <img src="https://img.shields.io/badge/questions-464-22C55E" alt="464 questions" />
-  <img src="https://img.shields.io/badge/sections-15-E8E8EC" alt="15 sections" />
+  <img src="https://img.shields.io/badge/questions-702-22C55E" alt="702 questions" />
+  <img src="https://img.shields.io/badge/sections-16-E8E8EC" alt="16 sections" />
   <img src="https://img.shields.io/badge/diagrams-126-22C55E" alt="126 diagrams" />
 </p>
 
 <p align="center">
   <b>Fynn</b> is an offline-first Flutter app for B.Tech placement interview practice.
-  464 questions across 15 sections, with full sample answers in English and Hinglish.
+  702 questions across 16 sections, with full sample answers in English and Hinglish.
   No login, no account, no internet needed — open the app and start preparing.
 </p>
 
@@ -46,7 +46,7 @@ All screenshots are real captures of the app — no mockups.
 
 ## What's inside
 
-- **464 questions, 15 sections** — HR, projects, programming, OOP, DSA, coding, DBMS/SQL, operating systems, networks, web, cybersecurity, system design, aptitude, behavioral, and questions to ask the interviewer.
+- **702 questions, 16 sections** — HR, projects, programming, OOP, DSA, coding, DBMS/SQL, operating systems, networks, web, cybersecurity, system design, aptitude, behavioral, questions to ask the interviewer, and AI & machine learning.
 - **Full answers in English and Hinglish** — every answer explains the idea first (definition → how/why → example → what to say in the interview), then switches to Hinglish with one tap.
 - **126 hand-drawn diagrams** — pen-style sketches for the questions that need a picture, drawn for the app and rendered inside the answer.
 - **Search and filters** — search the whole bank, filter by Easy, Medium, or Hard.
@@ -75,19 +75,20 @@ All screenshots are real captures of the app — no mockups.
 | HR & Introduction | 20 |
 | Projects & Resume | 23 |
 | Programming Basics | 17 |
-| Programming Languages & OOP | 71 |
-| Data Structures & Algorithms | 43 |
+| Programming Languages & OOP | 102 |
+| Data Structures & Algorithms | 48 |
 | Coding Problems | 60 |
-| DBMS & SQL | 33 |
-| Operating Systems | 28 |
-| Computer Networks | 31 |
+| DBMS & SQL | 93 |
+| Operating Systems | 35 |
+| Computer Networks | 35 |
 | Web Development & APIs | 26 |
-| Cybersecurity Basics | 23 |
-| System Design | 17 |
+| Cybersecurity Basics | 24 |
+| System Design | 67 |
 | Aptitude & Puzzles | 8 |
 | Behavioral & Situational | 53 |
 | Questions for the Interviewer | 11 |
-| **Total** | **464** |
+| AI & Machine Learning | 80 |
+| **Total** | **702** |
 
 ## Honest notes
 

@@ -18,7 +18,7 @@ const _green = Color(0xFF3FB950);
 const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /// Full timed mock interview: 10 questions, 90 seconds each, self-rated 1-5.
-/// Pick Mixed (all sections) or one of the 15 sections on the setup view.
+/// Pick Mixed (all sections) or one section on the setup view.
 class FullMockInterviewScreen extends StatefulWidget {
   const FullMockInterviewScreen({super.key});
 
@@ -105,7 +105,7 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
             _ChoiceRow(
               icon: Icons.shuffle_rounded,
               title: 'Mixed',
-              subtitle: 'Random questions from all 15 sections',
+              subtitle: 'Random questions from all ${placementSections.length} sections',
               count: placementQuestions.length,
               selected: _selectedSection == -1,
               onTap: () => setState(() => _selectedSection = -1),

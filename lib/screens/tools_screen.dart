@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/resume_checklist.dart';
 import 'aptitude_screen.dart';
 import 'experiences_screen.dart';
 import 'gamification_screen.dart';
@@ -16,6 +17,9 @@ const _silver = Color(0xFFD8D8DC);
 const _muted = Color(0xFF99999F);
 const _white = Color(0xFFF6F6F7);
 
+/// Tool rows below; keep in sync when adding a tool.
+const _toolCount = 7;
+
 /// Tools tab: every tool that used to live under MORE TOOLS on Home,
 /// grouped — Practice / Career / Track.
 class ToolsScreen extends StatelessWidget {
@@ -28,10 +32,10 @@ class ToolsScreen extends StatelessWidget {
           backgroundColor: _bg,
           surfaceTintColor: Colors.transparent,
           title: const Text('Tools', style: TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w600)),
-          actions: const [
+          actions: [
             Padding(
-              padding: EdgeInsets.only(right: 18),
-              child: Center(child: Text('7 TOOLS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2))),
+              padding: const EdgeInsets.only(right: 18),
+              child: Center(child: Text('$_toolCount TOOLS', style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2))),
             ),
           ],
         ),
@@ -49,7 +53,7 @@ class ToolsScreen extends StatelessWidget {
               const _SectionLabel('CAREER'),
               _ToolRow(icon: Icons.work_outline_rounded, title: 'Interview experiences', subtitle: 'How hiring rounds actually work', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'experiences'), builder: (_) => const ExperiencesScreen()))),
               const SizedBox(height: 10),
-              _ToolRow(icon: Icons.description_outlined, title: 'Resume checklist', subtitle: '12 checks · your resume score', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'resume'), builder: (_) => const ResumeScreen()))),
+              _ToolRow(icon: Icons.description_outlined, title: 'Resume checklist', subtitle: '${resumeChecklistItems.length} checks · your resume score', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'resume'), builder: (_) => const ResumeScreen()))),
               const SizedBox(height: 26),
               const _SectionLabel('TRACK'),
               _ToolRow(icon: Icons.emoji_events_outlined, title: 'Your level', subtitle: 'XP, levels & badges', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'gamification'), builder: (_) => const GamificationScreen()))),

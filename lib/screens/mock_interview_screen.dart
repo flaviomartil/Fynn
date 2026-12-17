@@ -4,7 +4,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/question_bank.dart';
+import '../state/gamification.dart';
 import '../state/mock_results.dart';
+import '../state/practice_store.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -20,10 +22,37 @@ const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 /// Full timed mock interview: 10 questions, 90 seconds each, self-rated 1-5.
 /// Pick Mixed (all sections) or one section on the setup view.
 class FullMockInterviewScreen extends StatefulWidget {
-  const FullMockInterviewScreen({super.key});
+  const FullMockInterviewScreen({super.key, this.companyName, this.companyQuestionIds});
+
+  /// Company-wise mock: when set, the pool is that company's curated
+  /// questions and the header shows the company name.
+  final String? companyName;
+  final List<String>? companyQuestionIds;
+
+  bool get isCompanyMock => companyName != null && companyQuestionIds != null;
 
   @override
   State<FullMockInterviewScreen> createState() => _FullMockInterviewScreenState();
+}
+
+/// Question pool for a mock: company set when [companyQuestionIds] is
+/// given, else Mixed (all) or one section. Pure, so it is unit-testable.
+List<PlacementQuestion> mockQuestionPool({
+  required int selectedSection,
+  List<String>? companyQuestionIds,
+}) {
+  if (companyQuestionIds != null) {
+    final byId = {for (final q in placementQuestions) q.id: q};
+    return companyQuestionIds
+        .map((id) => byId[id])
+        .whereType<PlacementQuestion>()
+        .toList();
+  }
+  return selectedSection == -1
+      ? placementQuestions.toList()
+      : placementQuestions
+          .where((q) => int.parse(q.section) == selectedSection)
+          .toList();
 }
 
 enum _Phase { setup, running, done }
@@ -45,6 +74,7 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
   Timer? _timer;
   String _modeLabel = 'Mixed';
   double _average = 0;
+  bool _finished = false;
 
   @override
   void initState() {
@@ -61,7 +91,11 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
     super.dispose();
   }
 
-  int get _poolCount => _selectedSection == -1 ? placementQuestions.length : _sectionCounts[_selectedSection];
+  int get _poolCount => widget.isCompanyMock
+      ? widget.companyQuestionIds!.length
+      : _selectedSection == -1
+          ? placementQuestions.length
+          : _sectionCounts[_selectedSection];
 
   int get _sessionCount => min(_questionCount, _poolCount);
 
@@ -81,7 +115,7 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
 
   Widget _buildSetup(BuildContext context) => Scaffold(
         backgroundColor: _background,
-        appBar: AppBar(title: const Text('Full mock interview'), backgroundColor: _background),
+        appBar: AppBar(title: Text(widget.isCompanyMock ? '${widget.companyName} mock' : 'Full mock interview'), backgroundColor: _background),
         body: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(21, 12, 21, 28), children: [
             Container(
@@ -102,6 +136,16 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
             const SizedBox(height: 24),
             const Text('CHOOSE YOUR FOCUS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
+            if (widget.isCompanyMock)
+              _ChoiceRow(
+                icon: Icons.business_rounded,
+                title: widget.companyName!,
+                subtitle: 'Curated questions for ${widget.companyName} interviews',
+                count: widget.companyQuestionIds!.length,
+                selected: true,
+                onTap: () {},
+              )
+            else ...[
             _ChoiceRow(
               icon: Icons.shuffle_rounded,
               title: 'Mixed',
@@ -125,6 +169,7 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
                 ),
               ),
             ),
+            ],
             const SizedBox(height: 12),
             SizedBox(
               height: 49,
@@ -138,13 +183,19 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
         ),
       );
 
+
   void _start() {
-    final pool = _selectedSection == -1
-        ? placementQuestions.toList()
-        : placementQuestions.where((q) => int.parse(q.section) == _selectedSection).toList();
+    final pool = mockQuestionPool(
+      selectedSection: _selectedSection,
+      companyQuestionIds: widget.companyQuestionIds,
+    );
     pool.shuffle(Random());
     final questions = pool.take(min(_questionCount, pool.length)).toList();
-    _modeLabel = _selectedSection == -1 ? 'Mixed' : placementSections[_selectedSection].name;
+    _modeLabel = widget.isCompanyMock
+        ? widget.companyName!
+        : _selectedSection == -1
+            ? 'Mixed'
+            : placementSections[_selectedSection].name;
     setState(() {
       _questions = questions;
       _ratings = List<int?>.filled(questions.length, null);
@@ -187,10 +238,22 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
   }
 
   Future<void> _finish() async {
+    if (_finished) return; // Rating/Skip stay tappable during the save.
+    _finished = true;
     _timer?.cancel();
     final rated = _ratings.whereType<int>().toList();
     final average = rated.isEmpty ? 0.0 : rated.fold<int>(0, (sum, value) => sum + value) / rated.length;
-    await MockResults.recordResult(average: average, total: _questions.length, mode: _modeLabel);
+    // XP/badge only when at least half the questions were actually rated.
+    final counted = Gamification.countsForXp(rated.length, _questions.length);
+    await MockResults.recordResult(average: average, total: _questions.length, mode: _modeLabel, counted: counted);
+    // Weak (rated 1-2), skipped, or timed-out questions join the
+    // revision queue, due tomorrow.
+    for (var i = 0; i < _questions.length; i++) {
+      final rating = _ratings[i];
+      if (rating == null || rating <= 2) {
+        await PracticeStore.instance.enqueueRevision(_questions[i].id);
+      }
+    }
     if (!mounted) return;
     setState(() {
       _average = average;
@@ -202,7 +265,7 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
     final question = _questions[_index];
     return Scaffold(
       backgroundColor: _background,
-      appBar: AppBar(title: const Text('Full mock interview'), backgroundColor: _background),
+      appBar: AppBar(title: Text(widget.isCompanyMock ? '${widget.companyName} mock' : 'Full mock interview'), backgroundColor: _background),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(21, 12, 21, 28), children: [
           Row(children: [
@@ -301,7 +364,7 @@ class _FullMockInterviewScreenState extends State<FullMockInterviewScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        const Text('PAST MOCKS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+        const Text('RECENT MOCKS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: MockResults.lastResults(),

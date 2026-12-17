@@ -76,6 +76,9 @@ class _GamificationScreenState extends State<GamificationScreen> {
           child: FutureBuilder<_GamificationData>(
             future: _data,
             builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Level data could not load. Restart the app to try again.', textAlign: TextAlign.center, style: TextStyle(color: _muted, fontSize: 13, height: 1.4))));
+              }
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator(color: _silver));
               }

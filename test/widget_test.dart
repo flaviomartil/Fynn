@@ -34,6 +34,6 @@ void main() {
     await tester.tap(find.text('Company'));
     await tester.pumpAndSettle();
     expect(find.text('Prepare by company'), findsOneWidget);
-    expect(find.text('5 COMPANIES'), findsOneWidget);
+    expect(find.text('20 COMPANIES'), findsOneWidget);
   });
 }

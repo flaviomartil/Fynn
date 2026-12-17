@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/aptitude_bank.dart';
+import '../state/gamification.dart';
+import '../state/practice_store.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -223,11 +225,19 @@ class _AptitudeQuizScreenState extends State<_AptitudeQuizScreen> {
     _timer?.cancel();
     var score = 0;
     for (var i = 0; i < _questions.length; i++) {
-      if (_answers[i] == _questions[i].correctIndex) score++;
+      if (_answers[i] == _questions[i].correctIndex) {
+        score++;
+      } else {
+        // Wrong or timed out: into the revision queue, due tomorrow.
+        await PracticeStore.instance.enqueueRevision(_questions[i].id);
+      }
     }
     await _saveBest(score);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('fynn_quiz_done_v1', (prefs.getInt('fynn_quiz_done_v1') ?? 0) + 1);
+    // Quiz XP only when at least half the answers were right.
+    if (Gamification.countsForXp(score, _questions.length)) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('fynn_quiz_done_v1', (prefs.getInt('fynn_quiz_done_v1') ?? 0) + 1);
+    }
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
       settings: const RouteSettings(name: 'aptitude_score'),

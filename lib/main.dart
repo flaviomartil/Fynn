@@ -56,11 +56,16 @@ const kReminderMessages = [
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final analyticsObserver = await _setupAnalytics();
-  await PracticeStore.instance.load();
-  await PracticeStore.instance.recordAppOpen();
+  // Analytics must never delay first frame; store load must never
+  // black-screen the app if prefs fail.
+  final analyticsObserver = await _setupAnalytics()
+      .timeout(const Duration(seconds: 3), onTimeout: () => null);
+  try {
+    await PracticeStore.instance.load();
+    await PracticeStore.instance.recordAppOpen();
+  } catch (_) {}
   await _setupReminders();
-  await _setupQuestionOfDay();
+  await scheduleQuestionOfDayNotifications();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Color(0xFF050505),
     systemNavigationBarColor: Color(0xFF050505),
@@ -113,43 +118,3 @@ Future<void> _setupReminders() async {
   }
 }
 
-/// Daily 09:00 notification carrying today's question. Re-scheduled on every
-/// launch, so the question always matches the current day.
-Future<void> _setupQuestionOfDay() async {
-  try {
-    tzdata.initializeTimeZones();
-    try {
-      final zone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(zone.identifier));
-    } catch (_) {}
-    final plugin = FlutterLocalNotificationsPlugin();
-    await plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      ),
-    );
-    await plugin.cancel(id: 1);
-    final now = DateTime.now();
-    var next = tz.TZDateTime(tz.local, now.year, now.month, now.day, 9);
-    if (!next.isAfter(DateTime.now())) next = next.add(const Duration(days: 1));
-    await plugin.zonedSchedule(
-      id: 1,
-      title: 'Fynn — Question of the day',
-      body: notificationBody(questionOfTheDay()),
-      scheduledDate: next,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'fynn_daily',
-          'Daily question',
-          channelDescription: 'One interview question every morning at 09:00.',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
-  } catch (_) {
-    // Best-effort, like reminders; a failure must never break app start.
-  }
-}

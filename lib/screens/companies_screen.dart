@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/companies.dart';
 import '../data/question_bank.dart';
+import 'mock_interview_screen.dart';
 import 'question_bank_screen.dart';
 
 const _bg = Color(0xFF050505);
@@ -24,10 +25,10 @@ class CompaniesScreen extends StatelessWidget {
           backgroundColor: _bg,
           surfaceTintColor: Colors.transparent,
           title: const Text('Prepare by company', style: TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w600)),
-          actions: const [
+          actions: [
             Padding(
-              padding: EdgeInsets.only(right: 18),
-              child: Center(child: Text('5 COMPANIES', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2))),
+              padding: const EdgeInsets.only(right: 18),
+              child: Center(child: Text('${companyPreps.length} COMPANIES', style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2))),
             ),
           ],
         ),
@@ -41,7 +42,7 @@ class CompaniesScreen extends StatelessWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: companyPreps.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 0.95),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 0.85),
                 itemBuilder: (context, index) => _CompanyCard(
                   company: companyPreps[index],
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'company_questions'), builder: (_) => _CompanyQuestionsScreen(company: companyPreps[index]))),
@@ -83,7 +84,7 @@ class _CompanyCard extends StatelessWidget {
                   children: [
                     Text(company.name, style: const TextStyle(color: _white, fontSize: 15, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 5),
-                    Text(company.tagline, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _muted, fontSize: 11, height: 1.4)),
+                    Text(company.tagline, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _muted, fontSize: 11, height: 1.4)),
                     const SizedBox(height: 9),
                     Row(children: [
                       Text('${company.questionIds.length} questions', style: const TextStyle(color: _green, fontSize: 10, fontWeight: FontWeight.w600)),
@@ -105,7 +106,7 @@ class _CompanyQuestionsScreen extends StatelessWidget {
 
   List<PlacementQuestion> get _questions {
     final byId = {for (final q in placementQuestions) q.id: q};
-    return company.questionIds.map((id) => byId[id]!).toList(growable: false);
+    return company.questionIds.map((id) => byId[id]).whereType<PlacementQuestion>().toList(growable: false);
   }
 
   @override
@@ -125,8 +126,30 @@ class _CompanyQuestionsScreen extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+              child: SizedBox(
+                height: 49,
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: 'company_mock'),
+                    builder: (_) => FullMockInterviewScreen(
+                      companyName: company.name,
+                      companyQuestionIds: company.questionIds,
+                    ),
+                  )),
+                  icon: const Icon(Icons.timer_outlined, size: 18),
+                  label: Text('Start ${company.name} mock', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _bg, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView.separated(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
           itemCount: questions.length,
           separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
@@ -136,6 +159,9 @@ class _CompanyQuestionsScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'question_detail'), builder: (_) => QuestionDetailScreen(question: question))),
             );
           },
+              ),
+            ),
+          ],
         ),
       ),
     );

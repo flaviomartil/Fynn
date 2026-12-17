@@ -6,9 +6,11 @@ import 'data/question_bank.dart';
 import 'screens/companies_screen.dart';
 import 'screens/gamification_screen.dart';
 import 'screens/question_bank_screen.dart';
+import 'screens/revision_screen.dart';
 import 'screens/tools_screen.dart';
 import 'state/gamification.dart';
 import 'state/practice_store.dart';
+import 'state/question_of_day.dart';
 import 'widgets/question_of_day_card.dart';
 
 const _background = Color(0xFF050505);
@@ -52,17 +54,30 @@ class _FynnExperience extends StatefulWidget {
   State<_FynnExperience> createState() => _FynnExperienceState();
 }
 
-class _FynnExperienceState extends State<_FynnExperience> with SingleTickerProviderStateMixin {
+class _FynnExperienceState extends State<_FynnExperience> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
+  }
+
+  // Android may keep the process alive in recents overnight, so main()
+  // does not rerun the next day. Record the open on every resume too,
+  // otherwise today never lands in activityDays and the streak stalls.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      PracticeStore.instance.recordAppOpen();
+      scheduleQuestionOfDayNotifications();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
@@ -220,6 +235,13 @@ class _HomeScreenState extends State<_HomeScreen> {
                         const SizedBox(width: 10),
                         Expanded(child: _ShortcutCard(icon: Icons.replay_rounded, title: 'Revise', count: _store.revise.length, onTap: () => _openSaved(revise: true))),
                       ]),
+                      if (_store.dueRevisionCount > 0) ...[
+                        const SizedBox(height: 10),
+                        _ReviseTodayCard(
+                          count: _store.dueRevisionCount,
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'revision'), builder: (_) => const RevisionScreen())),
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       const QuestionOfDayCard(),
                       const SizedBox(height: 10),
@@ -582,4 +604,37 @@ class _SettingsScreen extends StatelessWidget {
     final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(backgroundColor: _surface, title: const Text('Reset progress?'), content: const Text('Completed and revise marks will be cleared from this device.'), actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')), TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Reset'))]));
     if (confirm == true) await PracticeStore.instance.resetProgress();
   }
+}
+
+
+class _ReviseTodayCard extends StatelessWidget {
+  const _ReviseTodayCard({required this.count, required this.onTap});
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: _surface,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: _green)),
+            child: Row(children: [
+              const Icon(Icons.replay_rounded, color: _green, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Revise today: $count ${count == 1 ? 'question' : 'questions'}', style: const TextStyle(color: _white, fontSize: 14, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 3),
+                  const Text('Weak wale questions wapas aaye hain. 2 minute lagega.', style: TextStyle(color: _muted, fontSize: 11, height: 1.35)),
+                ]),
+              ),
+              const Icon(Icons.arrow_outward_rounded, color: _muted, size: 16),
+            ]),
+          ),
+        ),
+      );
 }

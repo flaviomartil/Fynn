@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../data/diagrams.dart';
 import '../data/question_bank.dart';
 import '../state/practice_store.dart';
+import '../share/question_card.dart';
 
 const _bg = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -333,6 +334,11 @@ class _QuestionDetailScreenState extends State<QuestionDetailScreen> {
         surfaceTintColor: Colors.transparent,
         leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.of(context).maybePop()),
         actions: [
+          IconButton(
+            tooltip: 'Share question',
+            icon: const Icon(Icons.share_rounded, color: _silver),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'share_question'), builder: (_) => ShareQuestionScreen(question: question))),
+          ),
           AnimatedBuilder(
             animation: _store,
             builder: (_, __) => IconButton(

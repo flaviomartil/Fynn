@@ -19,12 +19,17 @@ class Gamification {
   static const _levelStarts = <int>[0, 100, 300, 600, 1000];
   static const _levelNames = <String>['Beginner', 'Learner', 'Practitioner', 'Pro', 'Interview Ready'];
 
+  /// XP rule: a mock/quiz counts only when at least half was actually
+  /// answered (rated in mock, correct in quiz). Skip-all earns nothing.
+  static bool countsForXp(int answered, int total) =>
+      total > 0 && answered * 2 >= total;
+
   static Future<int> quizzesDone() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getInt(_quizzesDoneKey) ?? 0;
   }
 
-  static Future<int> mocksDone() async => (await MockResults.lastResults(limit: 100)).length;
+  static Future<int> mocksDone() => MockResults.lifetimeMocksDone();
 
   static Future<int> totalXp() async {
     final done = PracticeStore.instance.done.length;
@@ -62,14 +67,14 @@ class Gamification {
   static Future<List<GamificationBadge>> badges() async {
     final store = PracticeStore.instance;
     final prefs = await SharedPreferences.getInstance();
-    final results = await MockResults.lastResults(limit: 100);
     final best = _parseBest(prefs.getStringList(_bestKey) ?? const []);
-    final mockStar = results.any((r) => (r['average'] as num? ?? 0) >= 4.5);
+    final mocks = await MockResults.lifetimeMocksDone();
+    final mockStar = await MockResults.bestMockAverage() >= 4.5;
     return <GamificationBadge>[
       GamificationBadge(id: 'streak7', name: '7-Day Streak', howToUnlock: 'Open the app 7 days in a row', icon: 'flame', unlocked: store.currentStreak >= 7),
       GamificationBadge(id: 'streak30', name: '30-Day Streak', howToUnlock: 'Open the app 30 days in a row', icon: 'flame', unlocked: store.currentStreak >= 30),
       GamificationBadge(id: 'questions100', name: 'Century', howToUnlock: 'Mark 100 questions done', icon: 'target', unlocked: store.done.length >= 100),
-      GamificationBadge(id: 'firstMock', name: 'First Mock', howToUnlock: 'Finish your first full mock interview', icon: 'mic', unlocked: results.isNotEmpty),
+      GamificationBadge(id: 'firstMock', name: 'First Mock', howToUnlock: 'Finish your first full mock interview', icon: 'mic', unlocked: mocks > 0),
       GamificationBadge(id: 'mockStar', name: 'Mock Star', howToUnlock: 'Score 4.5 or more in a full mock', icon: 'star', unlocked: mockStar),
       GamificationBadge(id: 'quizPerfect', name: 'Perfect 10', howToUnlock: 'Score 10/10 in any aptitude quiz', icon: 'trophy', unlocked: best.values.any((score) => score == 10)),
     ];

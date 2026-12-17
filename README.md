@@ -1,20 +1,20 @@
 # Fynn
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=28&pause=1000&color=22C55E&center=true&vCenter=true&width=600&lines=702+placement+questions.;English+%2B+Hinglish+answers.;100%25+offline.+No+login.;Built+for+B.Tech+placements." alt="Fynn — 702 placement questions. English + Hinglish answers. 100% offline. No login. Built for B.Tech placements." />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=28&pause=1000&color=22C55E&center=true&vCenter=true&width=600&lines=882+placement+questions.;English+%2B+Hinglish+answers.;100%25+offline.+No+login.;Built+for+B.Tech+placements." alt="Fynn — 882 placement questions. English + Hinglish answers. 100% offline. No login. Built for B.Tech placements." />
 </p>
 
 <p align="center">
   <a href="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml"><img src="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml/badge.svg" alt="Build status" /></a>
   <img src="https://img.shields.io/badge/Flutter-3.50.2-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50.2" />
-  <img src="https://img.shields.io/badge/questions-702-22C55E" alt="702 questions" />
+  <img src="https://img.shields.io/badge/questions-882-22C55E" alt="882 questions" />
   <img src="https://img.shields.io/badge/sections-16-E8E8EC" alt="16 sections" />
-  <img src="https://img.shields.io/badge/diagrams-126-22C55E" alt="126 diagrams" />
+  <img src="https://img.shields.io/badge/diagrams-516-22C55E" alt="516 diagrams" />
 </p>
 
 <p align="center">
   <b>Fynn</b> is an offline-first Flutter app for B.Tech placement interview practice.
-  702 questions across 16 sections, with full sample answers in English and Hinglish.
+  882 questions across 16 sections, with full sample answers in English and Hinglish.
   No login, no account, no internet needed — open the app and start preparing.
 </p>
 
@@ -46,9 +46,9 @@ All screenshots are real captures of the app — no mockups.
 
 ## What's inside
 
-- **702 questions, 16 sections** — HR, projects, programming, OOP, DSA, coding, DBMS/SQL, operating systems, networks, web, cybersecurity, system design, aptitude, behavioral, questions to ask the interviewer, and AI & machine learning.
-- **Full answers in English and Hinglish** — every answer explains the idea first (definition → how/why → example → what to say in the interview), then switches to Hinglish with one tap.
-- **126 hand-drawn diagrams** — pen-style sketches for the questions that need a picture, drawn for the app and rendered inside the answer.
+- **882 questions, 16 sections** — HR, projects, programming, OOP, DSA, coding, DBMS/SQL, operating systems, networks, web, cybersecurity, system design, aptitude, behavioral, questions to ask the interviewer, and AI & machine learning.
+- **Simple answers with examples, English and Hinglish** — every answer uses easy words: what it means, how it works step by step, a real example, and one line to say in the interview. Switch to Hinglish with one tap.
+- **516 diagrams** — sketches for the questions that need a picture, rendered inside the answer.
 - **Search and filters** — search the whole bank, filter by Easy, Medium, or Hard.
 - **Bookmarks, Done, Revise** — bookmark questions, mark them complete, and keep a revise list. Your preparation % and streak live on the Home screen.
 - **Daily activity** — a GitHub-style activity calendar shows the days you opened the app, with your current streak.
@@ -56,13 +56,15 @@ All screenshots are real captures of the app — no mockups.
 - **Quick mock interview** — 5 random questions, answer out loud, rate yourself.
 - **Full timed mock interview** — 10 questions, 90 seconds each, mixed or from one section. Timeout or skip counts as Skipped. Rate each answer 1–5 and get a scorecard, with your last 5 results saved on the device.
 - **Aptitude quizzes** — 45 questions across Quants, Logical Reasoning, and Verbal (15 each). 10 questions per quiz, 60 seconds each, with English and Hinglish explanations and your best score saved per category.
-- **Prepare by company** — 75 curated questions (15 each) for TCS, Infosys, Wipro, Accenture, and Cognizant, picked for how each company actually interviews freshers.
-- **Interview experiences** — how the hiring process usually works at those 5 companies, 17 rounds in total, linked to 62 questions from the bank so you can prepare round by round.
+- **Prepare by company** — 300 curated questions (15 each) for 20 companies: TCS, Infosys, Wipro, Accenture, Cognizant, HCLTech, Tech Mahindra, Capgemini, Deloitte, IBM, LTIMindtree, Mphasis, Hexaware, Persistent Systems, Zensar, Coforge, Virtusa, Birlasoft, Nagarro, and Happiest Minds. Start a company-wise mock from any company page.
+- **Interview experiences** — how the hiring process usually works at those 20 companies, 76 rounds in total, linked to 238 questions from the bank so you can prepare round by round.
 - **Company tab** — company prep in its own bottom-nav tab, instead of a Home card.
 - **Question of the Day** — a new question every day, with a daily 09:00 reminder and a Home card.
 - **XP, levels, and badges** — earn XP, level up, and unlock badges as you prepare.
 - **Resume checklist** — a checklist to get your resume interview-ready.
-- **Company test patterns** — test patterns for the companies you prepare for.
+- **Company test patterns** — test patterns for all 20 companies.
+- **Revision queue** — questions you skip or rate weak in mocks and quizzes come back tomorrow, then after 3 days, then 7 days, until they stick. Home shows "Revise today" when questions are due.
+- **Share a question** — turn any question into a branded card image and share it with friends.
 - **Tools tab** — a dedicated tab in the bottom navigation for the app's tools.
 - **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
 - **100% offline** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync.
@@ -78,17 +80,17 @@ All screenshots are real captures of the app — no mockups.
 | Programming Languages & OOP | 102 |
 | Data Structures & Algorithms | 48 |
 | Coding Problems | 60 |
-| DBMS & SQL | 93 |
+| DBMS & SQL | 153 |
 | Operating Systems | 35 |
 | Computer Networks | 35 |
 | Web Development & APIs | 26 |
 | Cybersecurity Basics | 24 |
-| System Design | 67 |
+| System Design | 127 |
 | Aptitude & Puzzles | 8 |
 | Behavioral & Situational | 53 |
 | Questions for the Interviewer | 11 |
-| AI & Machine Learning | 80 |
-| **Total** | **702** |
+| AI & Machine Learning | 140 |
+| **Total** | **882** |
 
 ## Honest notes
 

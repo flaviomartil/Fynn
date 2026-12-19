@@ -52,6 +52,65 @@ jobs:
           p.write_text(s)
           print("patched AndroidManifest label to Fynn")
           PYEOF
+      - name: Set package name to com.rishabhsharma.fynn
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib, shutil
+          old = "com.example.fynn_placement_prep"
+          new = "com.rishabhsharma.fynn"
+          # applicationId + namespace in the app module
+          g = pathlib.Path("android/app/build.gradle.kts")
+          s = g.read_text()
+          assert old in s, "package id not found in build.gradle.kts"
+          g.write_text(s.replace(old, new))
+          # MainActivity package declaration + directory path
+          src = pathlib.Path("android/app/src/main/kotlin/com/example/fynn_placement_prep")
+          assert src.is_dir(), "MainActivity dir not found"
+          dst = pathlib.Path("android/app/src/main/kotlin/com/rishabhsharma/fynn")
+          dst.mkdir(parents=True, exist_ok=True)
+          for f in src.iterdir():
+              t = f.read_text().replace(f"package {old}", f"package {new}")
+              (dst / f.name).write_text(t)
+          shutil.rmtree("android/app/src/main/kotlin/com/example")
+          print("package renamed to", new)
+          PYEOF
+      - name: Add voice + notification manifest entries
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          # Voice mock (speech_to_text) + notifications that survive reboot.
+          perms = (
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n'
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n'
+              '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n'
+              '    <queries>\n'
+              '        <intent>\n'
+              '            <action android:name="android.speech.RecognitionService" />\n'
+              '        </intent>\n'
+              '    </queries>\n'
+          )
+          assert "<application" in s and "RECORD_AUDIO" not in s
+          s = s.replace("    <application", perms + "    <application", 1)
+          receivers = (
+              '        <receiver android:exported="false"'
+              ' android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />\n'
+              '        <receiver android:exported="false"'
+              ' android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">\n'
+              '            <intent-filter>\n'
+              '                <action android:name="android.intent.action.BOOT_COMPLETED"/>\n'
+              '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>\n'
+              '                <action android:name="android.intent.action.QUICKBOOT_POWERON" />\n'
+              '                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>\n'
+              '            </intent-filter>\n'
+              '        </receiver>\n'
+          )
+          assert "</application>" in s
+          s = s.replace("    </application>", receivers + "    </application>", 1)
+          p.write_text(s)
+          print("manifest patched: voice + notifications")
+          PYEOF
       - name: Resolve dependencies
         run: flutter pub get
       - name: Generate app launcher icon

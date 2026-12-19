@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/question_bank.dart';
+import '../features/question_packs.dart';
 import 'mock_results.dart';
 
 class PracticeStore extends ChangeNotifier {
@@ -23,9 +24,10 @@ class PracticeStore extends ChangeNotifier {
   // Drives the daily activity graph on the home screen.
   final Set<String> activityDays = {};
 
-  // Spaced-repetition-lite queue: question id -> entry. Wrong/skipped in
-  // mock or quiz, or manually marked revise, lands here due tomorrow.
-  // Reviewed right: +3 days, then +7 days, then it leaves the queue.
+  // Spaced-repetition queue (Anki-style): question id -> entry.
+  // Wrong/skipped in mock or quiz, or manually marked revise, lands here
+  // due tomorrow. Self-rating drives the gap: Again +1d, Good +3/+7/+14d
+  // then it leaves the queue, Easy jumps a stage.
   final Map<String, RevisionEntry> revisionQueue = {};
 
   static String dateKey(DateTime day) =>
@@ -37,7 +39,10 @@ class PracticeStore extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     // Drop stale IDs (bank edits, downgrades) so counts can never
     // exceed the bank size.
-    final validIds = placementQuestions.map((q) => q.id).toSet();
+    final validIds = {
+      ...placementQuestions.map((q) => q.id),
+      ...QuestionPackStore.instance.questions.map((q) => q.id),
+    };
     bookmarks
       ..clear()
       ..addAll((prefs.getStringList(_bookmarksKey) ?? const [])
@@ -83,10 +88,28 @@ class PracticeStore extends ChangeNotifier {
     );
   }
 
-  /// Days until the next review after a correct revision at [stage].
-  /// Stage 0 (just added) -> 3, stage 1 -> 7, stage 2 -> done (null).
+  /// Days until the next review after a "Good" rating at [stage].
+  /// Stage 0 -> 3, stage 1 -> 7, stage 2 -> 14, stage 3 -> done (null).
   static int? revisionGapDays(int stage) =>
-      stage == 0 ? 3 : stage == 1 ? 7 : null;
+      stage == 0 ? 3 : stage == 1 ? 7 : stage == 2 ? 14 : null;
+
+  /// Next (stage, gapDays) for a self-rating; gapDays null = graduate.
+  /// Again always resets to stage 0 due tomorrow (+1d).
+  /// Easy skips one stage: stage 0 -> stage 2 in 7d, 1 -> 3 in 14d,
+  /// 2+ graduates.
+  static (int, int?) nextRevision(int stage, RevisionRating rating) {
+    switch (rating) {
+      case RevisionRating.again:
+        return (0, 1);
+      case RevisionRating.good:
+        final gap = revisionGapDays(stage);
+        return gap == null ? (stage, null) : (stage + 1, gap);
+      case RevisionRating.easy:
+        if (stage <= 0) return (2, 7);
+        if (stage == 1) return (3, 14);
+        return (stage, null);
+    }
+  }
 
   static String _dayKey(DateTime day, int addDays) =>
       dateKey(DateTime(day.year, day.month, day.day + addDays));
@@ -117,11 +140,12 @@ class PracticeStore extends ChangeNotifier {
 
   int get dueRevisionCount => dueRevisionIds().length;
 
-  /// Reviewed correctly: push to the next stage, or finish the queue.
-  Future<void> markRevisionGotIt(String id, {DateTime? now}) async {
+  /// Apply a self-rating: reschedule, or graduate out of the queue.
+  Future<void> rateRevision(String id, RevisionRating rating,
+      {DateTime? now}) async {
     final entry = revisionQueue[id];
     if (entry == null) return;
-    final gap = revisionGapDays(entry.stage);
+    final (stage, gap) = nextRevision(entry.stage, rating);
     if (gap == null) {
       revisionQueue.remove(id);
       revise.remove(id);
@@ -130,16 +154,20 @@ class PracticeStore extends ChangeNotifier {
     } else {
       revisionQueue[id] = RevisionEntry(
         dueKey: _dayKey(now ?? DateTime.now(), gap),
-        stage: entry.stage + 1,
+        stage: stage,
       );
     }
     notifyListeners();
     await _saveRevision();
   }
 
-  /// Still weak: back to stage 0, due tomorrow.
+  /// Reviewed correctly ("Good").
+  Future<void> markRevisionGotIt(String id, {DateTime? now}) =>
+      rateRevision(id, RevisionRating.good, now: now);
+
+  /// Still weak ("Again"): back to stage 0, due tomorrow.
   Future<void> markRevisionStillWeak(String id, {DateTime? now}) =>
-      enqueueRevision(id, now: now);
+      rateRevision(id, RevisionRating.again, now: now);
 
   bool openedOn(DateTime day) => activityDays.contains(dateKey(day));
 
@@ -264,6 +292,10 @@ class RevisionEntry {
   /// 'yyyy-MM-dd' day this question is next due.
   final String dueKey;
 
-  /// 0 = newly queued, 1 = passed once (+3d), 2 = passed twice (+7d).
+  /// 0 = newly queued, 1 = Good once, 2 = Good twice / Easy once,
+  /// 3 = last stage before graduating.
   final int stage;
 }
+
+/// Anki-style self-rating after revealing a revision answer.
+enum RevisionRating { again, good, easy }

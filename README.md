@@ -52,7 +52,7 @@ All screenshots are real captures of the app — no mockups.
 - **Search and filters** — search the whole bank, filter by Easy, Medium, or Hard.
 - **Bookmarks, Done, Revise** — bookmark questions, mark them complete, and keep a revise list. Your preparation % and streak live on the Home screen.
 - **Daily activity** — a GitHub-style activity calendar shows the days you opened the app, with your current streak.
-- **Practice reminders** — if you don't open the app for 2 days, a reminder nudges you at 10:00.
+- **Gentle notifications** — Question of the Day at 09:00, streak-at-risk nudge at 20:00, funny Hinglish inactivity reminders after 2/4/6 days away, drive countdown (7/3/1 days), weekly weak-topic and Sunday progress summary. Hard cap: max 2 per day, quiet hours 23:00–07:00, one off switch in Settings, plus a test-notification button.
 - **Quick mock interview** — 5 random questions, answer out loud, rate yourself.
 - **Full timed mock interview** — 10 questions, 90 seconds each, mixed or from one section. Timeout or skip counts as Skipped. Rate each answer 1–5 and get a scorecard, with your last 5 results saved on the device.
 - **Aptitude quizzes** — 45 questions across Quants, Logical Reasoning, and Verbal (15 each). 10 questions per quiz, 60 seconds each, with English and Hinglish explanations and your best score saved per category.
@@ -63,11 +63,15 @@ All screenshots are real captures of the app — no mockups.
 - **XP, levels, and badges** — earn XP, level up, and unlock badges as you prepare.
 - **Resume checklist** — a checklist to get your resume interview-ready.
 - **Company test patterns** — test patterns for all 20 companies.
-- **Revision queue** — questions you skip or rate weak in mocks and quizzes come back tomorrow, then after 3 days, then 7 days, until they stick. Home shows "Revise today" when questions are due.
+- **Spaced revision (Anki-style)** — rate yourself Again / Good / Easy; questions return after 1, 3, 7, then 14 days until they stick. Home shows "Revise today" when questions are due.
+- **Drive plan + weak topics** — pick a company and drive date; Fynn builds a day-wise plan (company questions first, then your weak topics detected from revise/mock data, then revision). Fully offline.
+- **Resume viva** — paste your resume; skills and projects are detected on the phone (keyword matching, no cloud AI, nothing uploaded) and turned into viva questions from the bank plus project prompts.
+- **Voice mock** — speak your answer; get feedback on speed, filler words, and missing key points. Optional feature: speech recognition may need internet; everything else stays offline.
+- **Question-pack updates** — check for new question packs from the landing site and merge them in without reinstalling (append-only, bookmarks safe).
 - **Share a question** — turn any question into a branded card image and share it with friends.
 - **Tools tab** — a dedicated tab in the bottom navigation for the app's tools.
 - **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
-- **100% offline** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync.
+- **Offline core** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync. Only voice recognition and the manual question-pack check may use the internet, and both say so in the app.
 - **Anonymous usage analytics** — Firebase Analytics counts app opens and screens (uploaded when the device is online) so the app can improve. No login, no account, no name, email, or personal data.
 
 ## The question bank
@@ -124,8 +128,10 @@ The project is organized under `lib/`:
 - `state/` — local progress, activity, and mock results (SharedPreferences).
 - `share/` — the shareable progress card.
 
-CI builds the Android APK on every push and pull request (Flutter 3.50.2) and refreshes the `apk-1` release asset on main.
+CI builds the Android APK on every push and pull request (Flutter 3.50.2) and refreshes the `apk-1` release asset on main. The landing page serves the same APK at `landing/fynn.apk` — replace it on every release.
 
 ---
 
 Built by Rishabh. Got an interview experience to share? It can be added to the app — the Experiences screen says how.
+
+Version 1.4.0 (19 December 2026) also includes: package name is now `com.rishabhsharma.fynn` (was the Flutter default `com.example.fynn_placement_prep`, so older installs do not auto-update — install fresh), a public privacy policy lives at `landing/privacy.html`, and the landing page shows real app screenshots with the version and update date next to the download.

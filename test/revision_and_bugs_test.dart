@@ -29,7 +29,7 @@ void main() {
       );
     });
 
-    test('got it pushes +3 then +7 then leaves the queue', () async {
+    test('got it pushes +3 then +7 then +14 then leaves the queue', () async {
       SharedPreferences.setMockInitialValues({});
       await store.enqueueRevision('q1', now: today);
       await store.markRevisionGotIt('q1', now: today);
@@ -39,7 +39,21 @@ void main() {
       expect(store.revisionQueue['q1']!.dueKey, '2026-12-24');
       expect(store.revisionQueue['q1']!.stage, 2);
       await store.markRevisionGotIt('q1', now: today);
+      expect(store.revisionQueue['q1']!.dueKey, '2026-12-31');
+      expect(store.revisionQueue['q1']!.stage, 3);
+      await store.markRevisionGotIt('q1', now: today);
       expect(store.revisionQueue.containsKey('q1'), isFalse);
+    });
+
+    test('easy jumps a stage, again resets to tomorrow', () async {
+      SharedPreferences.setMockInitialValues({});
+      await store.enqueueRevision('q1', now: today);
+      await store.rateRevision('q1', RevisionRating.easy, now: today);
+      expect(store.revisionQueue['q1']!.stage, 2);
+      expect(store.revisionQueue['q1']!.dueKey, '2026-12-24');
+      await store.rateRevision('q1', RevisionRating.again, now: today);
+      expect(store.revisionQueue['q1']!.stage, 0);
+      expect(store.revisionQueue['q1']!.dueKey, '2026-12-18');
     });
 
     test('still weak resets to due tomorrow stage 0', () async {

@@ -59,9 +59,8 @@ List<_RevisionItem> _dueItems(PracticeStore store) {
   return items;
 }
 
-/// Spaced revision session: question, reveal answer, Got it / Still weak.
-/// Got it pushes the question +3 days, then +7 days, then out of the queue.
-/// Still weak brings it back tomorrow.
+/// Spaced revision session: question, reveal answer, rate yourself.
+/// Again = tomorrow, Good = +3/+7/+14 days then out, Easy jumps a stage.
 class RevisionScreen extends StatefulWidget {
   const RevisionScreen({super.key});
 
@@ -82,14 +81,10 @@ class _RevisionScreenState extends State<RevisionScreen> {
     _items = _dueItems(_store);
   }
 
-  Future<void> _rate(bool gotIt) async {
+  Future<void> _rate(RevisionRating rating) async {
     final item = _items[_index];
-    if (gotIt) {
-      _gotIt++;
-      await _store.markRevisionGotIt(item.id);
-    } else {
-      await _store.markRevisionStillWeak(item.id);
-    }
+    if (rating != RevisionRating.again) _gotIt++;
+    await _store.rateRevision(item.id, rating);
     if (!mounted) return;
     setState(() {
       _index++;
@@ -129,7 +124,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Weak ones come back tomorrow. Solid ones return in 3 days, then 7.',
+              'Again wale kal wapas. Good wale 3, 7, phir 14 din baad. Easy wale seedha aage.',
               style: TextStyle(color: _muted, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 24),
@@ -213,34 +208,11 @@ class _RevisionScreenState extends State<RevisionScreen> {
             ),
             const SizedBox(height: 24),
             Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => _rate(false),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _white,
-                    side: const BorderSide(color: _border),
-                    minimumSize: const Size.fromHeight(49),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('Still weak'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => _rate(true),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _silver,
-                    foregroundColor: _background,
-                    minimumSize: const Size.fromHeight(49),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('Got it',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ),
+              Expanded(child: OutlinedButton(onPressed: () => _rate(RevisionRating.again), style: OutlinedButton.styleFrom(foregroundColor: _white, side: const BorderSide(color: _border), minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Again · 1d'))),
+              const SizedBox(width: 8),
+              Expanded(child: FilledButton(onPressed: () => _rate(RevisionRating.good), style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Good', style: TextStyle(fontWeight: FontWeight.w600)))),
+              const SizedBox(width: 8),
+              Expanded(child: OutlinedButton(onPressed: () => _rate(RevisionRating.easy), style: OutlinedButton.styleFrom(foregroundColor: _green, side: const BorderSide(color: _green), minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Easy'))),
             ]),
           ],
         ],

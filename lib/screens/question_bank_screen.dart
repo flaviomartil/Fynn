@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/diagrams.dart';
 import '../data/question_bank.dart';
+import '../features/question_packs.dart';
 import '../state/practice_store.dart';
 import '../share/question_card.dart';
 
@@ -58,7 +59,8 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
 
   List<PlacementQuestion> get _questions {
     final query = _searchController.text.trim().toLowerCase();
-    return placementQuestions.where((question) {
+    // Built-in bank + any downloaded question pack (append-only).
+    return mergeQuestions(placementQuestions, QuestionPackStore.instance.questions).where((question) {
       if (widget.sectionId != null && question.section != widget.sectionId) {
         return false;
       }

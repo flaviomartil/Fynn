@@ -9,6 +9,8 @@ import 'screens/question_bank_screen.dart';
 import 'screens/revision_screen.dart';
 import 'screens/tools_screen.dart';
 import 'state/gamification.dart';
+import 'features/question_packs.dart';
+import 'state/notifications.dart';
 import 'state/practice_store.dart';
 import 'state/question_of_day.dart';
 import 'widgets/question_of_day_card.dart';
@@ -592,6 +594,10 @@ class _SettingsScreen extends StatelessWidget {
     Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.dark_mode_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Black & silver theme', style: TextStyle(color: _white, fontSize: 14))), Text('ON', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2))])),
     const SizedBox(height: 11),
     Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.cloud_off_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Questions available offline', style: TextStyle(color: _white, fontSize: 14)))])),
+    const SizedBox(height: 11),
+    const _NotificationSettings(),
+    const SizedBox(height: 11),
+    const _PackUpdateSettings(),
     const SizedBox(height: 24),
     const Text('PROGRESS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
     const SizedBox(height: 10),
@@ -606,6 +612,104 @@ class _SettingsScreen extends StatelessWidget {
   }
 }
 
+
+/// Notifications on/off + test button. Max 2/day, quiet hours
+/// 11pm-7am — the copy says so, so the user trusts the switch.
+class _NotificationSettings extends StatefulWidget {
+  const _NotificationSettings();
+  @override
+  State<_NotificationSettings> createState() => _NotificationSettingsState();
+}
+
+class _NotificationSettingsState extends State<_NotificationSettings> {
+  bool? _enabled;
+  @override
+  void initState() {
+    super.initState();
+    notificationsEnabled().then((v) {
+      if (mounted) setState(() => _enabled = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.notifications_outlined, color: _silver),
+            const SizedBox(width: 12),
+            const Expanded(child: Text('Notifications', style: TextStyle(color: _white, fontSize: 14))),
+            Switch(
+              value: _enabled ?? true,
+              activeThumbColor: _green,
+              onChanged: (v) async {
+                setState(() => _enabled = v);
+                await setNotificationsEnabled(v);
+                if (v) {
+                  await requestNotificationPermission();
+                  await scheduleEngagementNotifications();
+                }
+              },
+            ),
+          ]),
+          const Text('Subah 9 baje Question of the Day, streak aur drive reminders. Din me zyada se zyada 2, raat 11 se subah 7 tak bilkul nahi.',
+              style: TextStyle(color: _muted, fontSize: 11, height: 1.45)),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final ok = await sendTestNotification();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(ok
+                    ? 'Test notification bhej diya — upar dekho.'
+                    : 'Notification permission band hai. Phone Settings > Apps > Fynn > Notifications on karo.'),
+              ));
+            },
+            icon: const Icon(Icons.send_outlined, size: 16),
+            label: const Text('Test notification bhejo'),
+            style: OutlinedButton.styleFrom(foregroundColor: _silver, side: const BorderSide(color: _border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          ),
+        ]),
+      );
+}
+
+/// Manual question-pack check. Internet is used only when tapped.
+class _PackUpdateSettings extends StatefulWidget {
+  const _PackUpdateSettings();
+  @override
+  State<_PackUpdateSettings> createState() => _PackUpdateSettingsState();
+}
+
+class _PackUpdateSettingsState extends State<_PackUpdateSettings> {
+  bool _checking = false;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [Icon(Icons.system_update_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Question updates', style: TextStyle(color: _white, fontSize: 14)))]),
+          const SizedBox(height: 6),
+          Text('Pack v${QuestionPackStore.instance.version} installed. Naye sawal bina app update kiye aa sakte hain — check karne par hi internet use hoga.',
+              style: const TextStyle(color: _muted, fontSize: 11, height: 1.45)),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _checking
+                ? null
+                : () async {
+                    setState(() => _checking = true);
+                    final outcome = await QuestionPackStore.instance.checkForUpdates();
+                    if (!mounted) return;
+                    setState(() => _checking = false);
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(outcome.message)));
+                  },
+            icon: const Icon(Icons.refresh_rounded, size: 16),
+            label: Text(_checking ? 'Check kar raha hun…' : 'Naye sawal check karo'),
+            style: OutlinedButton.styleFrom(foregroundColor: _silver, side: const BorderSide(color: _border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          ),
+        ]),
+      );
+}
 
 class _ReviseTodayCard extends StatelessWidget {
   const _ReviseTodayCard({required this.count, required this.onTap});

@@ -2,12 +2,10 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
-import 'package:timezone/timezone.dart' as tz;
 
 import 'app.dart';
+import 'features/question_packs.dart';
+import 'state/notifications.dart';
 import 'state/practice_store.dart';
 import 'state/question_of_day.dart';
 
@@ -49,11 +47,6 @@ Future<FirebaseAnalyticsObserver?> _setupAnalytics() async {
   }
 }
 
-// Reminder messages. Rishabh adds more here over time — one is picked per reminder.
-const kReminderMessages = [
-  'bhai placement ki teyari kr le mummy papa baithe h',
-];
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Analytics must never delay first frame; store load must never
@@ -61,11 +54,12 @@ Future<void> main() async {
   final analyticsObserver = await _setupAnalytics()
       .timeout(const Duration(seconds: 3), onTimeout: () => null);
   try {
+    await QuestionPackStore.instance.load();
     await PracticeStore.instance.load();
     await PracticeStore.instance.recordAppOpen();
   } catch (_) {}
-  await _setupReminders();
   await scheduleQuestionOfDayNotifications();
+  await scheduleEngagementNotifications();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Color(0xFF050505),
     systemNavigationBarColor: Color(0xFF050505),
@@ -74,47 +68,3 @@ Future<void> main() async {
   ));
   runApp(PlacementPrepApp(analyticsObserver: analyticsObserver));
 }
-
-/// Schedules a single reminder for 2 days from now at 10:00 local time.
-/// Re-scheduled on every launch, so it only ever fires after 2 days of no opens.
-Future<void> _setupReminders() async {
-  try {
-    tzdata.initializeTimeZones();
-    try {
-      final zone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(zone.identifier));
-    } catch (_) {}
-    final plugin = FlutterLocalNotificationsPlugin();
-    await plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      ),
-    );
-    await plugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
-    await plugin.cancel(id: 0);
-    final day = DateTime.now().add(const Duration(days: 2));
-    final when = tz.TZDateTime(tz.local, day.year, day.month, day.day, 10);
-    final message = kReminderMessages[DateTime.now().day % kReminderMessages.length];
-    await plugin.zonedSchedule(
-      id: 0,
-      title: 'Fynn',
-      body: message,
-      scheduledDate: when,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'fynn_reminders',
-          'Placement reminders',
-          channelDescription: 'Gentle nudges to keep your placement prep going.',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-    );
-  } catch (_) {
-    // Reminders are best-effort; a failure here must never break app start.
-  }
-}
-

@@ -135,3 +135,7 @@ CI builds the Android APK on every push and pull request (Flutter 3.50.2) and re
 Built by Rishabh. Got an interview experience to share? It can be added to the app — the Experiences screen says how.
 
 Version 1.4.0 (19 December 2026) also includes: package name is now `com.rishabhsharma.fynn` (was the Flutter default `com.example.fynn_placement_prep`, so older installs do not auto-update — install fresh), a public privacy policy lives at `landing/privacy.html`, and the landing page shows real app screenshots with the version and update date next to the download.
+
+## Changelog
+
+- **20 Dec 2026:** Landing page redesigned in portfolio style (paper/serif/red, GSAP + Lenis, phone mockups, interactive sections) at https://fynn.r1shabh.me — new og-image, Cloudflare Web Analytics active.

@@ -83,7 +83,7 @@
     <meta name="description" content="Fynn — offline-first Android app for B.Tech placement prep: 882 interview questions with English + Hinglish answers, company sets, mocks and quizzes. No login." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
     <style>
       /* ================================================================
          GoRide design system, adapted for Fynn.
@@ -313,251 +313,139 @@
       .gr-jlab { font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; color: rgba(20,22,27,0.72); animation: fadeIn 0.4s ease both; animation-delay: calc(0.45s + var(--i) * 0.3s); }
       .gr-jnode.last .gr-jlab { color: var(--gr-ink); }
 
-      /* ---------- Hero panel ---------- */
-      .gr-panel {
-        position: relative; isolation: isolate; overflow: hidden;
-        background: var(--gr-panel);
-        min-height: calc(var(--gr-copy-bottom, 600px) + 40px + var(--gr-phone) * 2.32 + 36px);
-        border-radius: 0 0 28px 28px;
-      }
-      .gr-panel::after {
-        position: absolute; inset: 0; z-index: 1; pointer-events: none; content: "";
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      }
-      @media (min-width: 768px) {
-        .gr-panel { height: 100dvh; min-height: 720px; }
-      }
-      @media (min-width: 1024px) { .gr-panel { min-height: 680px; border-radius: 0 0 40px 40px; } }
-      .gr-stage { position: absolute; inset: 0; z-index: 0; }
-      .gr-layout { position: relative; z-index: 2; pointer-events: none; padding-top: calc(var(--gr-nav) + 28px); }
-      @media (min-width: 768px) {
-        .gr-layout { display: flex; height: 100%; align-items: center; padding-top: calc(var(--gr-nav) * 0.6); }
-      }
-      .gr-container { width: 100%; max-width: var(--gr-max); margin-inline: auto; }
-      .gr-copy {
-        container-type: inline-size; pointer-events: auto; position: relative; z-index: 10;
-        max-width: 540px; text-shadow: 0 0 18px var(--gr-panel);
-        display: flex; flex-direction: column; align-items: flex-start;
-      }
-      @media (min-width: 768px) { .gr-copy { max-width: calc(100% - var(--gr-phone) - 40px); } }
-      @media (min-width: 1024px) { .gr-copy { max-width: min(560px, 100% - var(--gr-phone) - 64px); } }
-      @media (min-width: 1536px) { .gr-copy { max-width: min(640px, 100% - var(--gr-phone) - 64px); } }
-      @media (min-width: 768px) { :root { --gr-phone: clamp(236px, calc((100dvh - var(--gr-nav) - 140px) * 0.47), 268px); } }
-      @media (min-width: 1024px) { :root { --gr-phone: clamp(236px, calc((100dvh - var(--gr-nav) - 110px) * 0.47), 300px); } }
-      @media (min-width: 1800px) { :root { --gr-phone: clamp(236px, calc((100dvh - var(--gr-nav) - 110px) * 0.47), 340px); } }
 
-      /* Entrance choreography (JS adds .play with the right delay) */
-      .rise { opacity: 0.01; transform: translateY(16px); }
-      .play .rise { animation: risePlay 0.7s var(--gr-ease) both; animation-delay: var(--d, 0s); }
-      @keyframes risePlay { from { opacity: 0.01; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-      .mask-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
-      .mask-line > span { display: block; transform: translateY(105%); }
-      .play .mask-line > span { animation: maskPlay 0.9s var(--gr-ease) both; animation-delay: var(--d, 0s); }
-      @keyframes maskPlay { from { transform: translateY(105%); } to { transform: translateY(0); } }
-
-      /* Live ticker */
-      .gr-ticker {
-        display: flex; align-items: center; gap: 10px; margin: 0;
-        border-radius: 12px; padding: 6px 14px 6px 6px; font-size: 13px;
-        background: rgba(255,255,255,0.8);
-        box-shadow: 0 0 0 1px var(--gr-line), 0 10px 24px -18px rgba(60,45,20,0.5);
-        -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      /* ---------- Orbit hero ---------- */
+      .orbit { position: relative; overflow: hidden; background: #fbfaf7; text-align: center;
+        padding: calc(var(--gr-nav) + 54px) 20px 0; }
+      .orbit h1 { font-family: "Newsreader", Georgia, serif; color: #121212; margin: 0;
+        font-size: clamp(46px, 8.6vw, 102px); line-height: 0.94; letter-spacing: -0.035em; }
+      .orbit h1 .l1 { display: block; font-weight: 500; animation: ob-rise 1s cubic-bezier(.2,.8,.2,1) .15s backwards; }
+      .orbit h1 .l2 { display: block; font-style: italic; font-weight: 400; animation: ob-rise 1s cubic-bezier(.2,.8,.2,1) .32s backwards; }
+      .orbit .ob-sub { max-width: 620px; margin: 26px auto 0; font-size: 16.5px; line-height: 1.55; color: #7c7b78;
+        animation: ob-rise .9s cubic-bezier(.2,.8,.2,1) .5s backwards; }
+      .ob-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px;
+        animation: ob-rise .8s cubic-bezier(.2,.8,.2,1) .65s backwards; }
+      .ob-btn { height: 50px; padding: 0 26px; border-radius: 25px; display: inline-flex; align-items: center; gap: 10px;
+        font-size: 15.5px; font-weight: 500; letter-spacing: -0.015em; text-decoration: none; transition: transform .2s; }
+      .ob-btn:active { transform: scale(0.97); }
+      .ob-btn.go { background: #141414; color: #fff; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); }
+      .ob-btn.watch { background: #fdfcfa; color: #141414; box-shadow: inset 0 0 0 1px #ecebe7, 0 6px 18px -12px rgba(0,0,0,.18); }
+      .ob-btn svg { width: 13px; height: 13px; transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+      .ob-btn.go:hover svg { transform: translateX(3px); }
+      .ob-mode { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+        animation: ob-rise .8s cubic-bezier(.2,.8,.2,1) .78s backwards; }
+      .ob-seg { display: inline-flex; background: #fff; border: 1px solid #ebe9e4; border-radius: 999px; padding: 4px; gap: 4px;
+        box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+      .ob-seg button { border: none; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #55534f;
+        min-height: 40px; padding: 0 20px; border-radius: 999px; cursor: pointer; }
+      .ob-seg button[aria-checked="true"] { background: #141414; color: #fff; }
+      .ob-mode-link { font-size: 14px; font-weight: 600; color: #141414; text-decoration: none; padding: 6px 4px; }
+      .ob-mode-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+      .ob-scene { position: relative; height: 560px; margin-top: 6px; perspective: 1980px; perspective-origin: 50% 78%; }
+      .ob-shot { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 252px; height: 545px;
+        object-fit: cover; object-position: top; border-radius: 30px; border: 1px solid rgba(20,22,27,.12);
+        box-shadow: 0 40px 80px -40px rgba(40,35,25,.45); background: #050505;
+        animation: ob-head 1.5s cubic-bezier(.2,.8,.2,1) .4s backwards; }
+      .ob-ringwrap { position: absolute; left: 50%; bottom: 168px; width: 0; height: 0; transform-style: preserve-3d;
+        animation: ob-ringin 1.8s cubic-bezier(.2,.8,.2,1) .65s backwards; }
+      .ob-orb { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+      .ob-spin, .ob-pnl { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+      .ob-path { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(30,30,30,.15); clip-path: inset(0 0 50% 0); }
+      .ob-st { position: absolute; overflow: hidden; transition: opacity .5s; }
+      .ob-pn { position: absolute; left: 0; top: 0; border-radius: 14px; overflow: hidden; text-align: left; }
+      .ob-pn.glass { background: linear-gradient(100deg,#efefed,#f8f8f7 42%,#e3e3e1);
+        box-shadow: inset 0 0 0 1px #fff, inset 0 -14px 24px rgba(0,0,0,.04); }
+      .ob-pn.tile { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+      .ob-pn.drk { background: linear-gradient(90deg,#2c2c2c,#8d8d8d 65%,#d9d9d7); }
+      .ob-pn .ct { position: absolute; inset: 0; transition: opacity .35s; }
+      .ob-bk .ob-pn .ct { opacity: 0; }
+      .ob-bk .ob-pn { background: #ebebe9 !important; box-shadow: none; }
+      .ob-pn i { position: absolute; left: 20px; top: 50%; width: 27px; height: 27px; margin-top: -13.5px; border-radius: 8px;
+        display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.55); }
+      .ob-pn i svg { width: 13px; height: 13px; }
+      .ob-pn b { position: absolute; left: 58px; font-size: 19.5px; font-weight: 500; letter-spacing: -.025em; color: #191919; line-height: 20px; }
+      .ob-pn small { position: absolute; left: 58px; font-size: 10.4px; color: #7d7c79; white-space: nowrap; }
+      .ic-g { background: linear-gradient(150deg,#e2fc94,#acdf40); } .ic-p { background: linear-gradient(150deg,#d2c3ff,#9c84f4); }
+      .ic-o { background: linear-gradient(150deg,#ffc996,#ff964a); } .ic-b { background: linear-gradient(150deg,#b9d4ff,#5e8ff0); }
+      .ic-k { background: linear-gradient(150deg,#ffc0d2,#ef6f98); } .ic-t { background: linear-gradient(150deg,#a8f0de,#38c4a2); }
+      .ob-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .ob-lines path { fill: none; stroke: #cfcdc8; stroke-width: 1.1; }
+      .ob-lines .pulse { stroke: #8f8d88; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 26 600;
+        animation: ob-pulse 5.5s cubic-bezier(.45,0,.3,1) 2.6s infinite backwards; }
+      .ob-lines .pulse.r { animation-delay: 4.4s; }
+      .ob-card { position: absolute; width: 202px; border-radius: 24px; background: #fdfdfc; text-align: left; padding: 28px;
+        box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(0,0,0,.035), 0 22px 40px -22px rgba(40,35,25,.28); }
+      .ob-card h4 { margin: 18px 0 8px; font-size: 17.5px; line-height: 1.2; font-weight: 500; letter-spacing: -.025em; color: #151515; }
+      .ob-card p { margin: 0; font-size: 13.5px; line-height: 1.35; color: #8c8b88; }
+      .ob-cardL { left: max(24px, calc(50% - 600px)); top: 47%; transform: rotate(-6deg); animation: ob-popL 1.1s cubic-bezier(.2,1.25,.35,1) 2.35s backwards; }
+      .ob-cardR { right: max(24px, calc(50% - 600px)); top: 57%; width: 190px; transform: rotate(8deg); animation: ob-popR 1.1s cubic-bezier(.2,1.25,.35,1) 2.5s backwards; }
+      .ob-wave { width: 36px; height: 36px; border-radius: 50%; background: #f0efec; display: flex; align-items: center; justify-content: center; gap: 2.4px; }
+      .ob-wave b { width: 2px; border-radius: 2px; background: #151515; animation: ob-eq 1.2s ease-in-out infinite; }
+      .ob-wave b:nth-child(1) { height: 5px; } .ob-wave b:nth-child(2) { height: 11px; animation-delay: -.5s; }
+      .ob-wave b:nth-child(3) { height: 16px; animation-delay: -.1s; } .ob-wave b:nth-child(4) { height: 11px; animation-delay: -.7s; }
+      .ob-wave b:nth-child(5) { height: 5px; animation-delay: -.35s; }
+      .ob-stack { display: flex; }
+      .ob-stack i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal;
+        font-size: 8.5px; font-weight: 700; color: #33312c; background: #f3e9cf; box-shadow: 0 0 0 2px #fdfdfc; margin-right: -8px; }
+      .ob-stack i:nth-child(2) { background: #e3ddfb; } .ob-stack i:nth-child(3) { background: #d7ecd9; }
+      .ob-stack i.plus { background: #fff; font-size: 17px; font-weight: 300; box-shadow: 0 4px 12px -4px rgba(0,0,0,.18), 0 0 0 2px #fdfdfc; }
+      .ob-badge { position: absolute; right: max(28px, calc(50% - 620px)); top: calc(var(--gr-nav) + 196px); width: 90px; height: 90px;
+        animation: ob-pop .9s cubic-bezier(.2,1.3,.4,1) 2.35s backwards; }
+      .ob-badge .ring { width: 90px; height: 90px; animation: ob-spin 22s linear infinite; }
+      .ob-badge text { font-family: Inter, sans-serif; font-size: 8.6px; font-weight: 600; letter-spacing: .2em; fill: #232323; }
+      .ob-badge .star { position: absolute; left: 30.5px; top: 30.5px; width: 29px; height: 29px; animation: ob-twinkle 4s ease-in-out 2s infinite; }
+      .ob-corner { position: absolute; bottom: 30px; font-size: 15px; line-height: 1.35; color: #8b8a87; text-align: left;
+        animation: ob-rise 1s cubic-bezier(.2,.8,.2,1) 1.25s backwards; }
+      .ob-corner.l { left: max(28px, calc(50% - 620px)); }
+      .ob-corner.r { right: max(28px, calc(50% - 620px)); text-align: right; }
+      .ob-corner b { color: #2a2926; font-weight: 600; }
+      @keyframes ob-rise { from { opacity: 0; translate: 0 18px; filter: blur(12px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
+      @keyframes ob-head { from { opacity: 0; transform: translateX(-50%) translateY(70px) scale(.96); filter: blur(14px); }
+        to { opacity: 1; transform: translateX(-50%); filter: none; } }
+      @keyframes ob-popL { from { opacity: 0; transform: rotate(-16deg) translate(-30px,20px) scale(.86); }
+        to { opacity: 1; transform: rotate(-6deg); } }
+      @keyframes ob-popR { from { opacity: 0; transform: rotate(18deg) translate(30px,20px) scale(.86); }
+        to { opacity: 1; transform: rotate(8deg); } }
+      @keyframes ob-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+      @keyframes ob-ringin { from { transform: translateY(60px) scale(.72); } to { transform: none; } }
+      @keyframes ob-spin { to { transform: rotate(360deg); } }
+      @keyframes ob-twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(.78) rotate(45deg); } }
+      @keyframes ob-eq { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.45); } }
+      @keyframes ob-pulse { 0% { stroke-dashoffset: 26; opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; }
+        70%,100% { stroke-dashoffset: -330; opacity: 0; } }
+      @media (max-width: 1100px) {
+        .ob-cardL { left: 16px; } .ob-cardR { right: 16px; } .ob-lines { display: none; }
       }
-      .gr-ticker-tag {
-        display: flex; align-items: center; gap: 6px; border-radius: 8px; padding: 4px 8px;
-        background: var(--gr-ink); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em;
+      @media (max-width: 900px) {
+        .ob-badge { display: none; }
+        .ob-card { width: 172px; padding: 22px; }
+        .ob-cardL { top: auto; bottom: 300px; } .ob-cardR { top: auto; bottom: 190px; }
+        .ob-scene { height: 500px; }
+        .ob-shot { width: 224px; height: 485px; }
       }
-      .gr-live-dot { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--gr-accent); flex: 0 0 auto; }
-      .gr-live-dot::after {
-        position: absolute; inset: 0; border-radius: inherit; background: var(--gr-accent); content: "";
-        animation: grPing 1.8s var(--gr-ease) infinite;
+      @media (max-width: 640px) {
+        .orbit { padding-top: calc(var(--gr-nav) + 36px); }
+        .ob-scene { height: 430px; }
+        .ob-shot { width: 192px; height: 416px; border-radius: 24px; }
+        .ob-ringwrap { bottom: 128px; }
+        .ob-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px 0 6px; }
+        .ob-card { position: static; width: auto; transform: none; animation: ob-rise .9s cubic-bezier(.2,.8,.2,1) .9s backwards; padding: 20px; }
+        .ob-card h4 { font-size: 16px; }
+        .ob-corners { display: flex; justify-content: space-between; gap: 16px; padding: 16px 2px 26px; }
+        .ob-corner { position: static; font-size: 13.5px; }
+        .ob-btn { padding: 0 20px; }
       }
-      @keyframes grPing { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.8); opacity: 0; } }
-      .gr-ticker .roll { position: relative; display: inline-grid; overflow: hidden; vertical-align: bottom; }
-      .gr-ticker .roll > span { grid-area: 1 / 1; font-weight: 600; color: var(--gr-ink); }
-      .gr-ticker .roll .ghost { visibility: hidden; }
-      .gr-ticker .roll .live-name { animation: rollIn 0.45s var(--gr-ease) both; }
-      @keyframes rollIn { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-      .gr-ticker .dim { color: rgba(20,22,27,0.7); }
-      .gr-ticker .dim b { color: var(--gr-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-      /* Headline */
-      .gr-title {
-        font-family: var(--font-display); font-weight: 600; margin: 20px 0 0;
-        font-size: min(clamp(2.6rem, 1.2rem + 8vw, 5rem), calc(100cqi / 7.6));
-        line-height: 0.92; letter-spacing: -0.05em;
+      @media (min-width: 641px) { .ob-cards, .ob-corners { position: absolute; inset: 0; pointer-events: none; } .ob-card { pointer-events: auto; } }
+      .orbit.no-splash .ob-cardL, .orbit.no-splash .ob-badge { animation-delay: .95s; }
+      .orbit.no-splash .ob-cardR { animation-delay: 1.1s; }
+      @media (prefers-reduced-motion: reduce) {
+        .orbit *, .orbit *::before { animation: none !important; }
+        .ob-lines .pulse { display: none; }
       }
-      @media (min-width: 768px) { .gr-title { font-size: min(3.6rem, calc(100cqi / 7.6)); } }
-      @media (min-width: 1024px) { .gr-title { font-size: min(clamp(3.6rem, 1.8rem + 4.4vw, 6.8rem), 12dvh, calc(100cqi / 7.6)); } }
-      @media (min-width: 1800px) { .gr-title { font-size: min(7.6rem, 12dvh, calc(100cqi / 7.6)); } }
-      .gr-title-line { display: block; min-height: 1em; padding-bottom: 0.08em; color: var(--gr-accent); white-space: nowrap; }
-      .gr-phrase { display: inline-flex; flex-wrap: nowrap; gap: 0 0.26em; }
-      .gr-phrase .w { display: inline-block; animation: wordIn 0.75s var(--gr-ease) both; }
-      .gr-phrase .w.out { animation: wordOut 0.4s cubic-bezier(0.4,0,1,1) both; }
-      @keyframes wordIn { from { opacity: 0; transform: translateY(0.35em); filter: blur(10px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
-      @keyframes wordOut { from { opacity: 1; transform: translateY(0); filter: blur(0); } to { opacity: 0; transform: translateY(-0.3em); filter: blur(10px); } }
-      .gr-lede { margin: 20px 0 0; max-width: 27rem; font-size: 16px; line-height: 1.6; color: rgba(20,22,27,0.65); }
-      @media (min-width: 640px) { .gr-lede { font-size: 17px; } }
-      .gr-cta-row { margin-top: 32px; display: grid; width: 100%; gap: 10px; }
-      @media (min-width: 640px) { .gr-cta-row { display: flex; width: auto; flex-wrap: wrap; align-items: center; gap: 12px; } }
-      @media (max-width: 767px) {
-        .gr-layout { padding-top: calc(var(--gr-nav) + 14px); }
-        .gr-title { font-size: min(clamp(2.2rem, 1rem + 7vw, 3.4rem), calc(100cqi / 7.6)); margin-top: 14px; }
-        .gr-lede { margin-top: 14px; font-size: 15px; }
-        .gr-cta-row { margin-top: 20px; }
-      }
-      .gr-stores { margin: 14px 0 0; padding-left: 2px; display: flex; align-items: center; gap: 4px; font-size: 13px; color: rgba(20,22,27,0.55); }
-      .gr-stores a {
-        display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 7px;
-        text-decoration: none; color: var(--gr-ink); font-weight: 500; min-height: 32px;
-      }
-      .gr-stores a:hover { background: rgba(20,22,27,0.05); }
-      .gr-hero-stats { margin-top: 24px; display: flex; align-items: center; gap: 16px; }
-      .gr-hero-stats .v { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; }
-      .gr-hero-stats .l { display: block; font-size: 12.5px; color: rgba(20,22,27,0.6); line-height: 1.35; }
-      .gr-hero-stats .sep { width: 1px; height: 32px; background: rgba(20,22,27,0.1); }
-
-      /* ---------- Hero backdrop: faint topic words on paper ---------- */
-      .gr-hero-words { position: absolute; inset: 0; overflow: hidden; }
-      .gr-hero-glow {
-        position: absolute; width: 760px; height: 760px; right: -180px; top: -200px; pointer-events: none;
-        background: radial-gradient(closest-side, rgba(246,181,30,0.22), transparent);
-      }
-      .gr-hero-words span {
-        position: absolute; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em;
-        line-height: 1; white-space: nowrap; color: rgba(20,22,27,0.055); user-select: none;
-      }
-
-      /* ---------- Phone ---------- */
-      .gr-phone-spot {
-        position: absolute; z-index: 20;
-        top: calc(var(--gr-copy-bottom, 600px) + 40px);
-        left: calc(50% - var(--gr-phone) / 2);
-        border-radius: calc(var(--gr-phone) * 0.165);
-      }
-      @media (min-width: 768px) {
-        .gr-phone-spot { top: calc(50% + var(--gr-nav) / 2 - var(--gr-phone) * 1.03); left: auto; right: 40px; }
-      }
-      @media (min-width: 1024px) {
-        .gr-phone-spot { right: calc((100% - min(100% - 152px, var(--gr-max))) / 2 - 10px); }
-      }
-      .gr-phone-glow {
-        position: absolute; inset: 8% -55%; pointer-events: none;
-        background: radial-gradient(closest-side, rgba(246,181,30,0.26), transparent);
-        filter: blur(12px);
-      }
-      .gr-phone-drop { position: relative; }
-      .gr-phone-drop.drop-in { animation: phoneDrop 0.9s cubic-bezier(0.34,1.3,0.64,1) 0.15s both; }
-      @keyframes phoneDrop { from { opacity: 0; transform: translateY(-70px) rotate(-5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
-      .gr-phone {
-        position: relative; width: var(--gr-phone);
-        padding: calc(var(--gr-phone) * 0.026);
-        border-radius: calc(var(--gr-phone) * 0.165);
-        background: linear-gradient(150deg, #d8c9b1 0%, #8a7b67 22%, #3b352e 52%, #a8977c 100%);
-        box-shadow: 0 60px 90px -45px rgba(60,45,20,0.5), 0 22px 40px -26px rgba(60,45,20,0.45);
-      }
-      .gr-bezel { padding: calc(var(--gr-phone) * 0.022); border-radius: calc(var(--gr-phone) * 0.142); background: #0d0e10; }
-      .gr-screen {
-        position: relative; overflow: hidden; container-type: inline-size;
-        aspect-ratio: 0.46; border-radius: calc(var(--gr-phone) * 0.12);
-        background: #F8F5EE; color: var(--gr-ink); isolation: isolate;
-        font-size: 13px;
-      }
-      .gr-study-mid {
-        position: absolute; inset-inline: 12px; top: 196px; z-index: 9;
-      }
-      .study-continue {
-        background: var(--gr-card); border: 1px solid var(--gr-line); border-radius: 14px;
-        padding: 10px 11px 11px; box-shadow: 0 8px 20px -14px rgba(20,22,27,0.35);
-      }
-      .study-continue .kicker { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #9a7200; display: flex; justify-content: space-between; }
-      .study-continue .kicker span:last-child { color: var(--gr-grey); letter-spacing: 0; text-transform: none; font-weight: 600; }
-      .study-continue .q { font-size: 12.5px; font-weight: 700; line-height: 1.35; margin: 6px 0 4px; letter-spacing: -0.01em; }
-      .study-continue .a { font-size: 11px; line-height: 1.45; color: var(--gr-grey); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      .study-progress { height: 6px; border-radius: 999px; background: #EFE8DC; margin-top: 9px; overflow: hidden; }
-      .study-progress i { display: block; height: 100%; width: 68%; background: var(--gr-accent); border-radius: 999px; }
-      .study-progress-meta { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 600; color: var(--gr-grey); margin-top: 5px; }
-      .study-progress-meta b { color: var(--gr-ink); }
-      .study-chips { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
-      .study-chips span { font-size: 10px; font-weight: 700; padding: 5px 8px; border-radius: 999px; background: var(--gr-card); border: 1px solid var(--gr-line); }
-      .study-chips span.on { background: var(--gr-ink); color: #fff; border-color: var(--gr-ink); }
-      .gr-screen-top {
-        position: absolute; inset-inline: 0; top: 0; z-index: 10; height: 118px; pointer-events: none;
-        background: linear-gradient(to bottom, #F8F5EE 55%, rgba(248,245,238,0.85) 78%, transparent);
-      }
-      .gr-statusbar {
-        position: absolute; inset-inline: 0; top: 0; z-index: 11; pointer-events: none;
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 11px 20px 0; font-size: 11px; font-weight: 600;
-      }
-      .gr-statusbar .sicons { display: flex; align-items: center; gap: 4px; }
-      .gr-notch { position: absolute; top: 8px; left: 50%; z-index: 11; width: 72px; height: 20px; transform: translateX(-50%); border-radius: 999px; background: #000; }
-      .gr-app-head { position: absolute; inset-inline: 12px; top: 38px; z-index: 11; }
-      .gr-app-head .row1 { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
-      .gr-app-head .brandline { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
-      .gr-avatar {
-        display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-        border: 1.5px solid var(--gr-accent); background: var(--gr-accent-soft);
-        font-size: 9px; font-weight: 700; color: var(--gr-ink);
-      }
-      .gr-search {
-        margin-top: 8px; border-radius: 12px; padding: 8px 12px; background: var(--gr-card);
-        box-shadow: 0 0 0 1px var(--gr-line), 0 10px 20px -14px rgba(20,22,27,0.5);
-      }
-      .gr-search .srow { display: flex; align-items: center; gap: 8px; min-width: 0; }
-      .gr-search .srow + .srow { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--gr-line); }
-      .gr-search .lab { display: block; font-size: 9.5px; line-height: 1.3; color: var(--gr-grey); }
-      .gr-search .val { display: block; font-size: 12.5px; line-height: 1.3; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .gr-search .val.dim { font-weight: 400; color: var(--gr-grey); font-size: 11.5px; }
-      .gr-search .roll { position: relative; display: grid; overflow: hidden; }
-      .gr-search .roll > span { grid-area: 1 / 1; }
-      .gr-search .roll .live-name { animation: rollIn 0.25s var(--gr-ease) both; }
-
-      /* Phone sheet */
-      .gr-sheet {
-        position: absolute; inset-inline: 0; bottom: 0; z-index: 11;
-        display: flex; flex-direction: column; min-height: 33%;
-        border-radius: 22px 22px 0 0; padding: 8px 14px 12px;
-        background: var(--gr-card); box-shadow: 0 -12px 24px -18px rgba(20,22,27,0.45);
-        font-size: 13px;
-      }
-      .gr-sheet-grab { width: 32px; height: 4px; margin: 0 auto 8px; border-radius: 999px; background: rgba(20,22,27,0.15); flex: 0 0 auto; }
-      .sheet-view { display: flex; flex-direction: column; flex: 1; min-height: 0; animation: sheetIn 0.3s var(--gr-ease) both; }
-      @keyframes sheetIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-      .sheet-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-      .sheet-title { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .sheet-meta { font-size: 10.5px; color: var(--gr-grey); white-space: nowrap; flex: 0 0 auto; }
-      .mode-grid { margin-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-      .mode-btn {
-        display: flex; flex-direction: column; align-items: center; padding: 6px 2px; cursor: pointer;
-        border: 1px solid var(--gr-line); border-radius: 12px; background: transparent; color: var(--gr-ink);
-        font-family: var(--font); transition: border-color 0.2s, background-color 0.2s; min-height: 0;
-      }
-      .mode-btn:hover { border-color: rgba(20,22,27,0.3); }
-      .mode-btn[aria-checked="true"] { border-color: var(--gr-ink); background: rgba(246,181,30,0.1); }
-      .mode-btn .mlab { margin-top: 2px; font-size: 11px; font-weight: 600; }
-      .mode-btn .mmeta { font-size: 10px; color: var(--gr-grey); }
-      .sheet-row {
-        margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gr-line);
-        display: flex; align-items: center; gap: 8px; font-size: 11px;
-      }
-      .pay-mark {
-        display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 6px; flex: 0 0 auto;
-        border-radius: 5px; background: var(--gr-ink); color: #fff; font-size: 9px; font-weight: 600;
-      }
-      .sheet-row .note { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--gr-grey); }
-      .sheet-row .note b { color: var(--gr-ink); font-weight: 600; }
-      .gr-start {
-        margin-top: 12px; display: flex; width: 100%; height: 40px;
-        align-items: center; justify-content: center; gap: 8px; border-radius: 11px;
-        background: var(--gr-ink); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none;
-        transition: transform 0.15s var(--gr-ease), background-color 0.2s;
-      }
-      .gr-start:hover { background: #2a2d34; }
-      .gr-start:active { transform: scale(0.97); }
 
       /* ---------- Sections below the hero (same paper theme) ---------- */
-      section.block { padding: 104px 0; border-top: 1px solid var(--gr-line); }
+      section.block { padding: 104px 0; border-top: 1px solid var(--gr-line); scroll-margin-top: calc(var(--gr-nav) + 16px); }
+      @media (max-width: 640px) { section.block { padding: 72px 0; } .wrap { padding: 0 20px; } .demo-card { padding: 22px; } .xp-card { padding: 22px; } }
       .sec-head { max-width: 720px; margin-bottom: 52px; }
       .sec-head h2 {
         font-family: var(--font-display);
@@ -631,7 +519,7 @@
       .lang-toggle { display: inline-flex; background: var(--gr-panel); border: 1px solid var(--gr-line); border-radius: 999px; padding: 4px; gap: 4px; }
       .lang-toggle button {
         border: none; background: transparent; color: var(--gr-grey); font-family: var(--font);
-        font-weight: 600; font-size: 14.5px; border-radius: 999px; padding: 9px 18px; cursor: pointer; min-height: 40px;
+        font-weight: 600; font-size: 14.5px; border-radius: 999px; padding: 9px 18px; cursor: pointer; min-height: 44px;
       }
       .lang-toggle button[aria-pressed="true"] { background: var(--gr-accent); color: var(--gr-ink); }
       .demo-a { color: rgba(20,22,27,0.72); font-size: 16.5px; margin: 0 0 18px; }
@@ -651,6 +539,7 @@
 
       /* Companies */
       .company-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (min-width: 1024px) { .company-grid { grid-template-columns: repeat(4, 1fr); } .company { padding: 20px; } }
       @media (max-width: 900px) { .company-grid { grid-template-columns: 1fr 1fr; } }
       @media (max-width: 560px) { .company-grid { grid-template-columns: 1fr; } }
       .company { border: 1px solid var(--gr-line); border-radius: 14px; background: var(--gr-card); padding: 22px; }
@@ -662,12 +551,12 @@
       .honest-note { margin-top: 22px; border-left: 3px solid var(--gr-accent); padding: 4px 0 4px 18px; color: rgba(20,22,27,0.72); font-size: 15.5px; max-width: 68ch; }
 
       /* Gamification */
-      .game-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: start; }
+      .game-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: stretch; }
       @media (max-width: 900px) { .game-grid { grid-template-columns: 1fr; gap: 40px; } }
-      .xp-card { border: 1px solid var(--gr-line); border-radius: 20px; background: var(--gr-card); padding: 28px; box-shadow: 0 20px 40px -30px rgba(60,45,20,0.35); }
-      .xp-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+      .xp-card { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--gr-line); border-radius: 20px; background: var(--gr-card); padding: 28px; box-shadow: 0 20px 40px -30px rgba(60,45,20,0.35); }
+      .xp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
       .xp-top .lvl { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
-      .xp-top .xp { font-size: 13px; font-weight: 600; color: var(--gr-grey); }
+      .xp-top .xp { font-size: 13px; font-weight: 600; color: var(--gr-grey); white-space: nowrap; }
       .xp-bar { height: 10px; border-radius: 999px; background: var(--gr-panel); overflow: hidden; margin: 12px 0 22px; }
       .xp-bar i { display: block; height: 100%; width: 68%; background: var(--gr-accent); border-radius: 999px; }
       .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
@@ -683,7 +572,7 @@
       .heatmap i { aspect-ratio: 1; border-radius: 3px; background: #E9E2D2; display: block; }
       .heatmap i.l1 { background: #F3DFA0; } .heatmap i.l2 { background: #EFC95C; }
       .heatmap i.l3 { background: #F6B51E; } .heatmap i.l4 { background: #C98F04; }
-      .streak-line { display: flex; gap: 26px; margin-top: 22px; flex-wrap: wrap; }
+      .streak-line { display: flex; gap: 26px; margin-top: auto; padding-top: 22px; flex-wrap: wrap; }
       .streak-line div .n { font-family: var(--font-display); font-size: 22px; font-weight: 700; display: block; }
       .streak-line div .t { font-size: 13px; color: var(--gr-grey); }
 
@@ -709,8 +598,9 @@
       @media (max-width: 640px) { .particle-stage { height: 280px; } }
       .particle-stage canvas { display: block; width: 100%; height: 100%; }
       .particle-caption {
-        position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; pointer-events: none;
-        color: rgba(255,255,255,0.55); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+        position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; text-align: center; pointer-events: none;
+        color: rgba(255,255,255,0.75); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+        background: rgba(16,18,22,0.78); padding: 7px 16px; border-radius: 999px; white-space: nowrap; max-width: calc(100% - 32px);
       }
 
       /* Download */
@@ -739,7 +629,7 @@
 
       footer { border-top: 1px solid var(--gr-line); padding: 34px 0 44px; }
       .foot { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; color: var(--gr-grey); font-size: 14.5px; }
-      .foot a { text-decoration: none; padding: 8px 4px; min-height: 36px; display: inline-flex; align-items: center; }
+      .foot a { text-decoration: none; padding: 8px 4px; min-height: 44px; display: inline-flex; align-items: center; }
       .foot a:hover { color: var(--gr-ink); text-decoration: underline; text-underline-offset: 4px; }
 
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -765,6 +655,30 @@
       .faq { border: 1px solid var(--gr-line); border-radius: 14px; background: var(--gr-card); padding: 22px 24px; }
       .faq h3 { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px; }
       .faq p { margin: 0; color: rgba(20,22,27,0.72); font-size: 16px; line-height: 1.6; }
+      details.faq { padding: 0; }
+      details.faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 20px 24px; }
+      details.faq summary::-webkit-details-marker { display: none; }
+      details.faq summary h3 { margin: 0; }
+      details.faq summary::after { content: "+"; font-size: 22px; font-weight: 600; color: #9a7200; flex: 0 0 auto; line-height: 1; }
+      details.faq[open] summary::after { content: "\2212"; }
+      details.faq .faq-a { padding: 0 24px 22px; }
+      .app-search input { border: none; background: transparent; font: inherit; color: var(--gr-ink); width: 100%; min-width: 0; min-height: 36px; outline: none; }
+      .app-search input::placeholder { color: var(--gr-grey); }
+      .app-search:focus-within { border-color: rgba(20,22,27,0.35); }
+      .q-list { max-height: 372px; overflow-y: auto; }
+      .q-empty { padding: 16px 2px; color: var(--gr-grey); font-size: 14px; border-top: 1px solid var(--gr-line); }
+      .q-count { padding: 12px 2px 0; color: var(--gr-grey); font-size: 12.5px; }
+      .trust { max-width: 860px; margin: 44px auto 0; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 720px) { .trust { grid-template-columns: 1fr; } }
+      .trust-card { border: 1px solid var(--gr-line); border-radius: 14px; background: var(--gr-card); padding: 22px; }
+      .trust-card h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+      .trust-card p, .trust-card li { color: rgba(20,22,27,0.72); font-size: 15px; line-height: 1.6; }
+      .trust-card p { margin: 0; }
+      .trust-card ul { margin: 0; padding-left: 18px; }
+      .sha-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .sha-row code { font-size: 13px; background: var(--gr-panel); border: 1px solid var(--gr-line); border-radius: 8px; padding: 8px 10px; word-break: break-all; }
+      .copy-btn { border: 1px solid var(--gr-line); background: var(--gr-panel); color: var(--gr-ink); font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+      .copy-btn:hover { border-color: rgba(20,22,27,0.35); }
 </style>
   </head>
   <body>
@@ -832,172 +746,54 @@
     </header>
 
     <main>
-      <!-- ============ HERO — study home on paper ============ -->
-      <section class="gr-panel" id="top" aria-labelledby="gr-title">
-        <div class="gr-stage" id="stage">
-          <div class="gr-hero-words" aria-hidden="true">
-            <span class="gr-hero-glow"></span>
-            <span style="top:9%;right:4%;font-size:clamp(44px,6vw,96px)">Aptitude</span>
-            <span style="top:16%;left:44%;font-size:clamp(30px,3.6vw,58px)">DSA</span>
-            <span style="bottom:20%;left:2%;font-size:clamp(38px,5vw,84px)">Operating Systems</span>
-            <span style="bottom:6%;right:26%;font-size:clamp(40px,5.4vw,88px)">DBMS</span>
-            <span style="top:44%;left:-1%;font-size:clamp(28px,3.2vw,52px)">HR Round</span>
-            <span style="bottom:34%;right:1%;font-size:clamp(26px,3vw,48px)">Networks</span>
+      <!-- ============ HERO — orbit of subjects around the app ============ -->
+      <section class="orbit" id="top" aria-labelledby="ob-title">
+        <svg class="ob-lines" viewBox="0 0 1440 981" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M219 446C219 520 262 598 420 612" />
+          <path d="M1216 548C1214 604 1176 646 1016 662" />
+          <path class="pulse" d="M219 446C219 520 262 598 420 612" />
+          <path class="pulse r" d="M1216 548C1214 604 1176 646 1016 662" />
+        </svg>
+        <div class="ob-badge" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 90 90"><defs><path id="ob-circ" d="M45 45m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs>
+            <text><textPath href="#ob-circ" textLength="222">882 QUESTIONS • 16 SECTIONS •</textPath></text></svg>
+          <svg class="star" viewBox="-15 -15 30 30"><path d="M0-15C1-4 3-1.6 13 0C3 1.6 1 4 0 15C-1 4-3 1.6-13 0C-3-1.6-1-4 0-15Z" fill="#141414" /></svg>
+        </div>
+        <h1 id="ob-title"><span class="l1">Placement interview prep,</span><span class="l2">in your pocket.</span></h1>
+        <p class="ob-sub">882 questions with answers in English and Hinglish, across 16 sections and 20 companies.
+          Core prep works offline, no login. Voice mock and question-pack updates are optional online extras.</p>
+        <div class="ob-ctas">
+          <a class="ob-btn go" href="/fynn.apk" download>Download the APK
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5" /></svg></a>
+          <a class="ob-btn watch" href="#bank">See the question bank</a>
+        </div>
+        <div class="ob-mode">
+          <div class="ob-seg" role="radiogroup" aria-label="Session mode">
+            <button type="button" role="radio" data-mode="Learn" aria-checked="true">Learn</button>
+            <button type="button" role="radio" data-mode="Mock" aria-checked="false">Mock</button>
+            <button type="button" role="radio" data-mode="Quiz" aria-checked="false">Quiz</button>
           </div>
-
-          <!-- The phone: Fynn's study home -->
-          <div class="gr-phone-spot" id="phone-spot">
-            <span class="gr-phone-glow" aria-hidden="true"></span>
-            <div class="gr-phone-drop" id="phone-drop">
-              <div class="gr-phone">
-                <div class="gr-bezel">
-                  <div class="gr-screen" id="phone-screen">
-
-                    <span class="gr-screen-top" aria-hidden="true"></span>
-                    <div class="gr-statusbar" aria-hidden="true">
-                      <span>9:41</span>
-                      <span class="sicons">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M2 17h3v4H2zM7.5 13h3v8h-3zM13 9h3v12h-3zM18.5 5h3v16h-3z"/></svg>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="17" height="8" rx="2"/><rect x="4" y="10" width="12" height="4" fill="currentColor" stroke="none"/><path d="M21 11v2" stroke-linecap="round"/></svg>
-                      </span>
-                    </div>
-                    <span class="gr-notch" aria-hidden="true"></span>
-
-                    <div class="gr-app-head">
-                      <div class="row1">
-                        <span class="brandline">
-                          <img src="assets/fynn-logo.png" alt="" width="18" height="18" style="display:block" />
-                          Fynn
-                        </span>
-                        <span class="gr-avatar" aria-hidden="true">You</span>
-                      </div>
-                      <div class="gr-search">
-                        <span class="srow">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
-                          <span style="min-width:0">
-                            <span class="lab">Search the question bank</span>
-                            <span class="val dim" style="font-weight:500">Search 882 questions…</span>
-                          </span>
-                        </span>
-                        <span class="srow">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                          <span style="min-width:0">
-                            <span class="lab">Continue learning</span>
-                            <span class="val">DBMS</span>
-                          </span>
-                          <span style="margin-left:auto;font-size:10px;font-weight:700;color:#9a7200;white-space:nowrap">68% done</span>
-                        </span>
-                        <span class="srow">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-                          <span style="min-width:0">
-                            <span class="lab">Today's goal</span>
-                            <span class="val dim" style="min-width:0">DBMS — crack it today</span>
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div class="gr-study-mid" aria-hidden="true">
-                      <div class="study-continue">
-                        <div class="kicker"><span>Continue • DBMS</span><span>Q 18 / 26</span></div>
-                        <p class="q">Explain normalisation in DBMS with an example.</p>
-                        <p class="a">Normalisation data ko is tarah organise karta hai ki duplication khatm ho jaye — har fact sirf ek jagah…</p>
-                        <div class="study-progress"><i></i></div>
-                        <div class="study-progress-meta"><span><b>18 of 26</b> questions done</span><span>EN + Hinglish</span></div>
-                      </div>
-                      <div class="study-chips"><span class="on">DBMS</span><span>DSA</span><span>OS</span><span>Networks</span><span>HR</span></div>
-                    </div>
-
-                    <div class="gr-sheet" id="sheet">
-                      <span class="gr-sheet-grab" aria-hidden="true"></span>
-                      <div class="sheet-view">
-                        <div class="sheet-title-row"><p class="sheet-title">Today's practice</p><span class="sheet-meta">882 questions · 16 sections</span></div>
-                        <div class="mode-grid" role="radiogroup" aria-label="Session mode">
-                          <button type="button" class="mode-btn" role="radio" data-mode-label="Learn" aria-checked="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                            <span class="mlab">Learn</span><span class="mmeta">26 Qs · 15 min</span>
-                          </button>
-                          <button type="button" class="mode-btn" role="radio" data-mode-label="Mock" aria-checked="false">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><path d="M9 2h6"/></svg>
-                            <span class="mlab">Mock</span><span class="mmeta">20 Qs · timed</span>
-                          </button>
-                          <button type="button" class="mode-btn" role="radio" data-mode-label="Quiz" aria-checked="false">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                            <span class="mlab">Quiz</span><span class="mmeta">15 Qs · 10 min</span>
-                          </button>
-                        </div>
-                        <div class="sheet-row">
-                          <span class="pay-mark"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Streak</span>
-                          <span class="note"><b>12-day streak</b> — keep it alive</span>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gr-grey)" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
-                        </div>
-                        <a class="gr-start" href="#practice">See <span id="start-mode">Learn</span> practice in the app
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <a class="ob-mode-link" href="#practice">See <span id="ob-mode-name">Learn</span> practice in the app →</a>
+        </div>
+        <div class="ob-scene" aria-hidden="true">
+          <img class="ob-shot" src="assets/screen-home.webp" alt="" width="390" height="844" />
+          <div class="ob-ringwrap"><div class="ob-orb" id="ob-orb"><div class="ob-spin" id="ob-spin"></div></div></div>
+        </div>
+        <div class="ob-cards">
+          <div class="ob-card ob-cardL">
+            <span class="ob-wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>
+            <h4>Voice mock, out loud.</h4>
+            <p>Feedback on speed and filler words. Optional — may need internet.</p>
+          </div>
+          <div class="ob-card ob-cardR">
+            <span class="ob-stack" aria-hidden="true"><i>TCS</i><i>INF</i><i>WIP</i><i class="plus">+</i></span>
+            <h4>20 companies, one plan.</h4>
+            <p>Question sets, rounds and test patterns for each drive.</p>
           </div>
         </div>
-
-        <!-- Copy column -->
-        <div class="gr-frame gr-layout">
-          <div class="gr-inset" style="width:100%">
-            <div class="gr-container">
-              <div class="gr-copy" id="hero-copy">
-                <p class="gr-ticker rise" style="--d:0s">
-                  <span class="gr-ticker-tag"><span class="gr-live-dot" aria-hidden="true"></span>LIVE</span>
-                  <span class="dim"><b id="ticker-count">882</b> questions · now practising
-                    <span class="roll"><span class="ghost" aria-hidden="true">Aptitude</span><span class="live-name" id="ticker-name">DBMS</span></span>
-                  </span>
-                </p>
-
-                <h1 class="gr-title" id="gr-title">
-                  <span class="mask-line"><span style="--d:0.08s">Placement interview prep,</span></span>
-                  <span class="sr-only">in your pocket.</span>
-                  <span class="gr-title-line" aria-hidden="true"><span class="mask-line"><span style="--d:0.2s"><span class="gr-phrase" id="phrase-slot"></span></span></span></span>
-                </h1>
-
-                <p class="gr-lede rise" style="--d:0.3s">Fynn is the offline-first Android app for B.Tech placements — 882 questions with answers in English <em>and</em> Hinglish, company-wise sets, timed mock interviews and aptitude practice. Open it on the bus or in the hostel; it never asks for a connection or an account.</p>
-
-                <div class="gr-cta-row rise" style="--d:0.42s">
-                  <a class="gr-cta" href="/fynn.apk" download>
-                    <span class="gr-cta-fill" aria-hidden="true"></span>
-                    <span class="gr-cta-labels"><span class="gr-cta-label gr-cta-label-rest">Download the APK</span><span class="gr-cta-label gr-cta-label-hover" aria-hidden="true">Get Fynn — it's free</span></span>
-                    <span class="gr-cta-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
-                  </a>
-                  <a class="gr-ghost" href="#bank">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    See the question bank
-                  </a>
-                </div>
-
-                <p class="gr-stores rise" style="--d:0.48s">
-                  Available on
-                  <a href="#download">
-                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 2.6 13.6 12l-9.4 9.4a1.6 1.6 0 0 1-.7-1.35V3.95c0-.56.27-1.06.7-1.35Z" fill="#00d7fe"/><path d="m16.8 8.8-3.2 3.2-9.4-9.4c.5-.33 1.17-.38 1.73-.06L16.8 8.8Z" fill="#00f076"/><path d="m16.8 15.2-11.07 6.26c-.56.32-1.23.27-1.73-.06l9.6-9.4 3.2 3.2Z" fill="#ff3a44"/><path d="m20.5 10.6-3.7-1.8-3.2 3.2 3.2 3.2 3.7-1.8c1.1-.62 1.1-2.18 0-2.8Z" fill="#ffd500"/></svg>
-                    Android APK
-                  </a>
-                </p>
-
-                <div class="gr-hero-stats rise" style="--d:0.56s">
-                  <span>
-                    <span class="v">882 questions</span>
-                    <span class="l">each with a worked answer</span>
-                  </span>
-                  <span class="sep" aria-hidden="true"></span>
-                  <span>
-                    <span class="v">16 sections · 20 companies</span>
-                    <span class="l">DSA to HR, TCS to Cognizant</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="ob-corners">
+          <p class="ob-corner l"><b>882 questions</b><br />16 sections · 20 companies</p>
+          <p class="ob-corner r">Less panic.<br />More practice.</p>
         </div>
       </section>
 
@@ -1036,17 +832,18 @@
                 </li>
               </ul>
             </div>
-            <div class="phone-stage" aria-hidden="true">
+            <div class="phone-stage">
               <div class="app-phone">
                 <div class="app-phone-bezel">
                   <div class="app-screen">
                     <div class="app-status"><span>9:41</span><span>4G&nbsp;&nbsp;▰▰▰▱</span></div>
                     <div class="app-body">
                       <div class="app-head"><span class="t">Questions</span><span class="xp-pill">LVL 6 · 1,240 XP</span></div>
-                      <div class="app-search">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
-                        Search 882 questions…
-                      </div>
+                      <label class="app-search">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+                        <input id="bank-search" type="search" placeholder="Search 882 questions…" aria-label="Search sample questions" autocomplete="off" />
+                      </label>
+                      <div class="q-list" id="bank-list">
                       <div class="q-row">
                         <p class="q">What is the difference between TCP and UDP?</p>
                         <div class="q-meta"><span class="dot med"></span> Medium · Networks
@@ -1067,8 +864,35 @@
                         <p class="q">Tell me about a challenge you faced in a project.</p>
                         <div class="q-meta"><span class="dot med"></span> Medium · HR</div>
                       </div>
+                      <div class="q-row" data-sample hidden>
+                        <p class="q">What is the difference between a process and a thread?</p>
+                        <div class="q-meta"><span class="dot med"></span> Medium · OS</div>
+                      </div>
+                      <div class="q-row" data-sample hidden>
+                        <p class="q">What are the ACID properties in a database?</p>
+                        <div class="q-meta"><span class="dot med"></span> Medium · DBMS</div>
+                      </div>
+                      <div class="q-row" data-sample hidden>
+                        <p class="q">What is the time complexity of binary search, and why?</p>
+                        <div class="q-meta"><span class="dot easy"></span> Easy · DSA</div>
+                      </div>
+                      <div class="q-row" data-sample hidden>
+                        <p class="q">What are the four pillars of OOP?</p>
+                        <div class="q-meta"><span class="dot easy"></span> Easy · OOP</div>
+                      </div>
+                      <div class="q-row" data-sample hidden>
+                        <p class="q">How is HTTPS different from HTTP?</p>
+                        <div class="q-meta"><span class="dot med"></span> Medium · Networks</div>
+                      </div>
+                      <div class="q-row" data-sample hidden>
+                        <p class="q">Tell me about yourself.</p>
+                        <div class="q-meta"><span class="dot easy"></span> Easy · HR</div>
+                      </div>
+                      <p class="q-empty" id="bank-empty" hidden>No sample matches that. The app searches all 882.</p>
+                      </div>
+                      <p class="q-count" id="bank-count">Try it: 10 sample questions here, all 882 in the app.</p>
                     </div>
-                    <div class="app-nav">
+                    <div class="app-nav" aria-hidden="true">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="on"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
@@ -1205,11 +1029,11 @@
                 </li>
                 <li>
                   <span class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></span>
-                  <div><h3>Voice mock + resume viva</h3><p>Bolke jawab do — speed, filler words aur missing points par feedback milega. Resume paste karo, tumhare projects par viva sawal bhi bante hain, phone par hi.</p></div>
+                  <div><h3>Voice mock + resume viva</h3><p>Answer out loud and get feedback on speed, filler words and missing points. Paste your resume and Fynn builds viva questions from your own projects, right on your phone. Voice mock may need internet for speech recognition.</p></div>
                 </li>
                 <li>
                   <span class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
-                  <div><h3>Gentle reminders, no spam</h3><p>Subah 9 baje Question of the Day, streak tootne se pehle ek nudge, drive countdown. Din me zyada se zyada 2, raat ko bilkul nahi — aur ek switch se sab band.</p></div>
+                  <div><h3>Gentle reminders, no spam</h3><p>Question of the Day at 9 AM, a nudge before your streak breaks, and a drive countdown. At most 2 a day, never at night — and one switch turns them all off.</p></div>
                 </li>
               </ul>
             </div>
@@ -1241,10 +1065,10 @@
             <div>
               <span class="sec-tag">Offline-first</span>
               <h2>Hostel Wi-Fi down? Fynn doesn't care.</h2>
-              <p>The entire app — questions, answers, mocks, your progress — lives on your phone. It was built for patchy campus networks and long train journeys, not for perfect broadband.</p>
+              <p>Core prep — questions, answers, mocks, your progress — lives on your phone. It was built for patchy campus networks and long train journeys, not for perfect broadband.</p>
             </div>
             <ul class="offline-points">
-              <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>No internet needed.</strong> Everything works in airplane mode.</span></li>
+              <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Core prep works offline.</strong> Questions, answers, mocks and progress work in airplane mode. Voice mock and question-pack updates are optional online extras.</span></li>
               <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>No login, no account.</strong> Install the APK and start practising.</span></li>
               <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Progress stays on your device.</strong> Bookmarks, XP and streaks are stored locally on the phone.</span></li>
             </ul>
@@ -1270,13 +1094,13 @@
           <div class="sec-head">
             <span class="sec-tag">About</span>
             <h2>About Fynn</h2>
-            <p>Fynn is an offline-first Android app for B.Tech placement prep, built by Rishabh Sharma — 882 interview questions with English + Hinglish answers, company-wise sets for 20 companies, timed mock interviews and aptitude quizzes, with no login and no internet needed. This live app page is:</p>
+            <p>Fynn is an offline-first Android app for B.Tech placement prep, built by Rishabh Sharma — 882 interview questions with English + Hinglish answers, company-wise sets for 20 companies, timed mock interviews and aptitude quizzes, with no login; core prep works offline, and voice mock and question-pack updates are optional online extras. This live app page is:</p>
           </div>
           <div class="about-links">
             <a class="about-link" href="#top">
               <span class="al-text">
                 <span class="al-k">Live link</span>
-                <span class="al-n">Fynn Vercal app</span>
+                <span class="al-n">Fynn</span>
                 <span class="al-d">The live Fynn app page — you are on it.</span>
               </span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
@@ -1311,30 +1135,30 @@
             <p>The things people ask before they install — answered straight, with the real numbers.</p>
           </div>
           <div class="faq-list">
-            <div class="faq">
-              <h3>What is Fynn?</h3>
-              <p>Fynn is a free, offline-first Android app for B.Tech placement interview prep: 882 interview questions across 16 sections, each with an answer in English and Hinglish.</p>
-            </div>
-            <div class="faq">
-              <h3>Does Fynn work without the internet?</h3>
-              <p>Yes. The full question bank, answers, mock interviews and your progress live on your phone and work in airplane mode — no internet needed.</p>
-            </div>
-            <div class="faq">
-              <h3>Do I need an account or login to use Fynn?</h3>
-              <p>No. Install the APK and start practising. There is no login and no account, and your bookmarks, XP and streaks stay on your device.</p>
-            </div>
-            <div class="faq">
-              <h3>Which companies does Fynn cover?</h3>
-              <p>Company-wise sets for 20 companies — TCS, Infosys, Wipro, Accenture, Cognizant, HCLTech, Tech Mahindra, Capgemini, Deloitte, IBM, LTIMindtree, Mphasis, Hexaware, Persistent Systems, Zensar, Coforge, Virtusa, Birlasoft, Nagarro and Happiest Minds — with question sets, hiring rounds, test patterns and interview experiences.</p>
-            </div>
-            <div class="faq">
-              <h3>Is Fynn on the Play Store?</h3>
-              <p>No. Fynn is distributed as a free Android APK you download directly from this page. Tap Download, then allow installation from your browser if Android asks.</p>
-            </div>
-            <div class="faq">
-              <h3>What data does Fynn collect?</h3>
-              <p>Your bookmarks, XP and streaks stay on your phone. The app sends anonymous usage counts (app opens, screens viewed) through Firebase Analytics so we know which sections students use. No login, no personal data sold or shared. Full details in the <a href="privacy.html">privacy policy</a>.</p>
-            </div>
+            <details class="faq" open>
+              <summary><h3>What is Fynn?</h3></summary>
+              <div class="faq-a"><p>Fynn is a free, offline-first Android app for B.Tech placement interview prep: 882 interview questions across 16 sections, each with an answer in English and Hinglish.</p></div>
+            </details>
+            <details class="faq">
+              <summary><h3>Does Fynn work without the internet?</h3></summary>
+              <div class="faq-a"><p>Core prep does. The full question bank, answers, mock interviews and your progress live on your phone and work in airplane mode. Voice mock and question-pack updates are optional extras that may need internet.</p></div>
+            </details>
+            <details class="faq">
+              <summary><h3>Do I need an account or login to use Fynn?</h3></summary>
+              <div class="faq-a"><p>No. Install the APK and start practising. There is no login and no account, and your bookmarks, XP and streaks stay on your device.</p></div>
+            </details>
+            <details class="faq">
+              <summary><h3>Which companies does Fynn cover?</h3></summary>
+              <div class="faq-a"><p>Company-wise sets for 20 companies — TCS, Infosys, Wipro, Accenture, Cognizant, HCLTech, Tech Mahindra, Capgemini, Deloitte, IBM, LTIMindtree, Mphasis, Hexaware, Persistent Systems, Zensar, Coforge, Virtusa, Birlasoft, Nagarro and Happiest Minds — with question sets, hiring rounds, test patterns and interview experiences.</p></div>
+            </details>
+            <details class="faq">
+              <summary><h3>Is Fynn on the Play Store?</h3></summary>
+              <div class="faq-a"><p>No. Fynn is built by one student, and a Play Store developer account costs $25, so for now the APK comes straight from this page — free, no account. Tap Download, then allow installation from your browser if Android asks. You can check the file against the SHA-256 checksum in the download section below.</p></div>
+            </details>
+            <details class="faq">
+              <summary><h3>What data does Fynn collect?</h3></summary>
+              <div class="faq-a"><p>Your bookmarks, XP and streaks stay on your phone. The app sends anonymous usage counts (app opens, screens viewed) through Firebase Analytics so we know which sections students use. No login, no personal data sold or shared. Full details in the <a href="privacy.html">privacy policy</a>.</p></div>
+            </details>
           </div>
         </div>
       </section>
@@ -1350,7 +1174,33 @@
             <span class="gr-cta-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
           </a>
           <div class="dl-meta">
-            <span>Android APK</span><span>Version 1.4.0</span><span>Updated 19 December 2026</span><span>≈ 23 MB</span><span>Free</span><span>No account needed</span>
+            <span>Android APK</span><span>Version 1.4.0</span><span>Updated 19 December 2026</span><span>24.8 MB</span><span>Free</span><span>No account needed</span>
+          </div>
+          <div class="trust">
+            <div class="trust-card">
+              <h3>Why no Play Store?</h3>
+              <p>Fynn is built by one student. A Play Store developer account costs $25, so for now the APK comes straight from this page — the same app, free, no account needed. Android may ask you to allow installation from your browser; that is normal for direct APKs.</p>
+            </div>
+            <div class="trust-card">
+              <h3>Check your download</h3>
+              <p>Version 1.4.0 is a 24.8 MB download. Its SHA-256 checksum is:</p>
+              <div class="sha-row">
+                <code id="apk-sha">0d77ac3a004ff832…7a1ce326</code>
+                <button class="copy-btn" id="copy-sha" type="button" data-sha="0d77ac3a004ff832004b127231ce1b18a0406e5d586b255695d48d3a7a1ce326">Copy full checksum</button>
+              </div>
+            </div>
+            <div class="trust-card">
+              <h3>What it asks for</h3>
+              <ul>
+                <li>Notifications — only for the optional reminders, one switch turns them off.</li>
+                <li>Microphone — only while you use the voice mock.</li>
+                <li>Internet — anonymous usage counts, plus the optional voice mock and question-pack updates. Core prep works offline.</li>
+              </ul>
+            </div>
+            <div class="trust-card">
+              <h3>Your data stays yours</h3>
+              <p>No login. Bookmarks, XP and streaks stay on your phone. The app sends anonymous usage counts through Firebase Analytics so we know which sections students use. Full details in the <a href="privacy.html">privacy policy</a>.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -1376,22 +1226,22 @@
       var SPLASH = { hold: 1.7, shrink: 0.9, fade: 0.45 };
       var INTRO_AT = SPLASH.hold + SPLASH.shrink * 0.6;
 
-      /* ================= Shared hero elements ================= */
-      var panel = document.querySelector(".gr-panel");
-      var copyEl = document.getElementById("hero-copy");
-      var phoneScreen = document.getElementById("phone-screen");
-
-      /* ================= Phone sheet: practice mode picker ================= */
+      /* ================= Hero: Learn / Mock / Quiz picker ================= */
       (function () {
-        var startMode = document.getElementById("start-mode");
-        var btns = document.querySelectorAll("#sheet [data-mode-label]");
+        var name = document.getElementById("ob-mode-name");
+        var btns = document.querySelectorAll(".ob-seg [data-mode]");
         btns.forEach(function (btn) {
           btn.addEventListener("click", function () {
-            btns.forEach(function (b) { b.setAttribute("aria-checked", b === btn ? "true" : "false"); });
-            if (startMode) startMode.textContent = btn.getAttribute("data-mode-label");
+            btns.forEach(function (x) { x.setAttribute("aria-checked", x === btn ? "true" : "false"); });
+            if (name) name.textContent = btn.getAttribute("data-mode");
           });
         });
       })();
+
+      /* Hero cards/badge: drop the entrance animation once done so they repaint cleanly */
+      document.querySelectorAll(".ob-card, .ob-badge").forEach(function (el) {
+        el.addEventListener("animationend", function () { el.style.animation = "none"; });
+      });
 
       /* ================= Nav: height var, scrolled state, mobile menu ================= */
       (function () {
@@ -1427,129 +1277,105 @@
         });
       })();
 
-      /* Keep the copy's bottom edge in a variable: on phones the panel and phone are sized from it */
-      (function () {
-        function measure() {
-          var r = copyEl.getBoundingClientRect();
-          var pr = panel.getBoundingClientRect();
-          panel.style.setProperty("--gr-copy-bottom", Math.round(r.bottom - pr.top) + "px");
-        }
-        var ro = new ResizeObserver(measure);
-        ro.observe(copyEl);
-        ro.observe(panel);
-        measure();
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-      })();
-
-      /* ================= Entrances + splash ================= */
+      /* ================= Splash: first visit only, then fade ================= */
       (function () {
         var small = window.matchMedia("(max-width: 767px)").matches;
-        var skip = REDUCED || small;
+        var seen = false;
+        try { seen = window.sessionStorage.getItem("fynn-splash-seen") === "1"; } catch (err) { seen = false; }
         var splash = document.getElementById("splash");
-        var start = skip ? 0 : INTRO_AT;
-
-        if (!skip) {
-          document.querySelectorAll("#hero-copy [style]").forEach(function (el) {
-            var v = el.style.getPropertyValue("--d");
-            if (v) el.style.setProperty("--d", (parseFloat(v) + start) + "s");
-          });
-        }
-
-        function entrances() {
-          panel.classList.add("play");
-          document.getElementById("phone-drop").classList.add("drop-in");
-        }
-
-        if (skip) { entrances(); return; }
-
+        if (REDUCED || small || seen) { splash.hidden = true; document.querySelector(".orbit").classList.add("no-splash"); return; }
+        try { window.sessionStorage.setItem("fynn-splash-seen", "1"); } catch (err) {}
         splash.hidden = false;
         var done = false;
         function finish() { if (!done) { done = true; splash.hidden = true; } }
         setTimeout(function () {
-          var screen = phoneScreen.getBoundingClientRect();
-          var W = window.innerWidth, H = window.innerHeight;
-          var inner = document.getElementById("splash-inner");
-          if (screen && screen.bottom < H + 20 && screen.width > 0) {
-            var inset = [screen.top, W - screen.right, H - screen.bottom, screen.left];
-            var target = "inset(" + inset.map(function (v) { return Math.round(v) + "px"; }).join(" ") + " round " + Math.round(screen.width * 0.13) + "px)";
-            try {
-              inner.animate(
-                [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(0.42)", opacity: 0 }],
-                { duration: SPLASH.shrink * 700, easing: EASE_OUT, fill: "forwards" }
-              );
-              var clipAnim = splash.animate(
-                [{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: target }],
-                { duration: SPLASH.shrink * 1000, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
-              );
-              var p = clipAnim.finished || Promise.resolve();
-              p.then(function () {
-                var fade = splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPLASH.fade * 1000, easing: "ease-out", fill: "forwards" });
-                (fade.finished || Promise.resolve()).then(finish);
-                setTimeout(finish, SPLASH.fade * 1000 + 120);
-              });
-            } catch (err) {
-              setTimeout(finish, SPLASH.shrink * 1000);
-            }
-          } else {
-            var fade2 = splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPLASH.fade * 1000, easing: "ease-out", fill: "forwards" });
-            (fade2.finished || Promise.resolve()).then(finish);
-            setTimeout(finish, SPLASH.fade * 1000 + 120);
-          }
-          entrances();
+          var fade = splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPLASH.fade * 1000, easing: "ease-out", fill: "forwards" });
+          (fade.finished || Promise.resolve()).then(finish);
+          setTimeout(finish, SPLASH.fade * 1000 + 120);
         }, SPLASH.hold * 1000);
-        /* Hard cap: the splash can never trap the page */
-        setTimeout(finish, (SPLASH.hold + SPLASH.shrink + SPLASH.fade + 1.5) * 1000);
+        setTimeout(finish, (SPLASH.hold + SPLASH.fade + 1.5) * 1000);
       })();
 
-      /* ================= Live ticker + rotating headline phrases ================= */
+      /* ================= Hero orbit: curved subject panels on a ring ================= */
       (function () {
-        if (REDUCED) return;
-        var heroVisible = true;
-        var io = new IntersectionObserver(function (entries) { heroVisible = entries[0].isIntersecting; });
-        io.observe(copyEl);
-
-        /* Ticker: the topic being practised rotates, count stays Fynn's real 882 */
-        var names = ["Aptitude", "DSA", "DBMS", "Computer Networks", "Operating Systems", "HR Round"];
-        var nameEl = document.getElementById("ticker-name");
-        var ni = Math.max(0, names.indexOf("DBMS"));
-        setInterval(function () {
-          if (document.hidden || !heroVisible) return;
-          ni = (ni + 1) % names.length;
-          nameEl.textContent = names[ni];
-          nameEl.classList.remove("live-name"); void nameEl.offsetWidth; nameEl.classList.add("live-name");
-        }, 3200);
-
-        /* Phrases: word by word in, word by word out */
-        var PHRASES = ["in your pocket.", "100% offline.", "Hinglish me bhi.", "no login. Ever."];
-        var slot = document.getElementById("phrase-slot");
-        var pi = 0, rotating = false;
-        function renderPhrase(text, animateIn) {
-          slot.innerHTML = "";
-          text.split(" ").forEach(function (word, idx) {
-            var s = document.createElement("span");
-            s.className = "w";
-            s.textContent = word;
-            if (animateIn && !REDUCED) s.style.animationDelay = (0.15 + idx * 0.09) + "s";
-            slot.appendChild(s);
+        var spin = document.getElementById("ob-spin");
+        var orb = document.getElementById("ob-orb");
+        if (!spin || !orb) return;
+        var CHAT = '<svg viewBox="0 0 12 12"><path d="M6 1.3C3.2 1.3 1.2 3.1 1.2 5.4c0 1.2.6 2.3 1.6 3l-.4 2 2.1-1.1c.5.1 1 .2 1.5.2 2.8 0 4.8-1.8 4.8-4.1S8.8 1.3 6 1.3z" fill="#fff"/></svg>';
+        // [angle, arc, y, height, kind, extra] — subjects from the real question bank
+        var P = [
+          [-18.1, 33.5, -34.3, 84.2, "card", ["ic-g", "DBMS", "Normalisation, with examples."]],
+          [-4.9, 29.2, 102, 74.5, "card", ["ic-p", "DSA", "Patterns, not memorised code."]],
+          [47.3, 38.9, 43.6, 74.1, "card", ["ic-o", "Networks", "TCP vs UDP, explained simply."]],
+          [-41.5, 29.6, 86.4, 89.7, "tile", "linear-gradient(140deg,#f6d488,#e8a33d)"],
+          [44.3, 29, 157.6, 75.6, "tile", "linear-gradient(140deg,#cfd8c9,#8fa583)"],
+          [-103.8, 24, -30, 92, "card", ["ic-b", "OS", "Process vs thread."]],
+          [112.6, 20.8, -22, 90, "drk"],
+          [-105.2, 21, 90.9, 73, "tile", "linear-gradient(140deg,#e8dcc3,#c9b48a)"],
+          [-127.3, 16, 72.5, 78, "glass"],
+          [115.5, 25, 120, 70, "card", ["ic-k", "HR", "Tell me about yourself."]],
+          [150, 22, -30, 92, "card", ["ic-t", "Java", "How HashMap works inside."]],
+          [178, 26, 70, 84, "tile", "linear-gradient(140deg,#d9d3e8,#a79bc9)"],
+          [-150, 22, -25, 100, "glass"],
+          [-175, 18, 150, 50, "glass"]
+        ];
+        function inner(k, x, W, H) {
+          if (k === "card") {
+            return '<div class="ob-pn glass" style="width:' + W + 'px;height:' + H + 'px"><div class="ct"><i class="' + x[0] + '">' + CHAT +
+              '</i><b style="top:' + (H / 2 - 21) + 'px">' + x[1] + '</b><small style="top:' + (H / 2 + 4) + 'px">' + x[2] + '</small></div></div>';
+          }
+          if (k === "tile") return '<div class="ob-pn tile" style="width:' + W + 'px;height:' + H + 'px;background:' + x + '"></div>';
+          return '<div class="ob-pn ' + k + '" style="width:' + W + 'px;height:' + H + 'px"></div>';
+        }
+        var R = 339, MAXSTEP = 3.4, SPEED = 360 / 46;
+        var path = document.createElement("div");
+        path.className = "ob-path";
+        path.style.cssText = "width:" + 2 * (R + 3) + "px;height:" + 2 * (R + 3) + "px;left:" + -(R + 3) + "px;top:" + -(R + 3) + "px;transform:translateY(-52px) rotateX(90deg)";
+        orb.insertBefore(path, spin);
+        var panels = P.map(function (p) {
+          var phi = p[0], arc = p[1], y = p[2], H = p[3], k = p[4];
+          var n = Math.ceil(arc / MAXSTEP), d = arc / n, rad = Math.PI / 180;
+          var W = R * arc * rad, slice = W / n, chord = 2 * R * Math.sin(d * rad / 2) + 1.2;
+          var el = document.createElement("div");
+          el.className = "ob-pnl";
+          var html = "";
+          for (var i = 0; i < n; i++) {
+            var ang = phi - arc / 2 + d * (i + 0.5);
+            html += '<div class="ob-st" style="width:' + chord.toFixed(2) + 'px;height:' + H + 'px;left:' + (-chord / 2).toFixed(2) +
+              'px;top:' + (y - H / 2) + 'px;transform:rotateY(' + ang.toFixed(3) + 'deg) translateZ(' + (R * Math.cos(d * rad / 2)).toFixed(2) +
+              'px)"><div style="position:absolute;top:0;left:' + (-(i * slice) - (chord - slice) / 2).toFixed(2) + 'px">' +
+              inner(k, p[5], W.toFixed(1), H) + "</div></div>";
+          }
+          el.innerHTML = html;
+          spin.appendChild(el);
+          return { el: el, phi: phi, back: null };
+        });
+        function fit() {
+          var w = document.querySelector(".orbit").clientWidth;
+          var scale = Math.max(0.36, Math.min(1, w / 1080));
+          orb.style.transform = "scale(" + scale + ") rotateX(15.7deg) rotateZ(-2.8deg)";
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        function place(a) {
+          spin.style.transform = "rotateY(" + a.toFixed(2) + "deg)";
+          panels.forEach(function (p) {
+            var back = Math.cos((p.phi + a) * Math.PI / 180) < 0.02;
+            if (back !== p.back) { p.back = back; p.el.classList.toggle("ob-bk", back); }
           });
         }
-        renderPhrase(PHRASES[0], true);
-        setTimeout(function () {
-          setInterval(function () {
-            if (document.hidden || !heroVisible || rotating) return;
-            rotating = true;
-            var words = slot.querySelectorAll(".w");
-            words.forEach(function (w, idx) {
-              w.style.animationDelay = (idx * 0.05) + "s";
-              w.classList.add("out");
-            });
-            setTimeout(function () {
-              pi = (pi + 1) % PHRASES.length;
-              renderPhrase(PHRASES[pi], true);
-              rotating = false;
-            }, 550);
-          }, 2800);
-        }, (REDUCED ? 0 : INTRO_AT + 1.4) * 1000);
+        place(0);
+        if (REDUCED) return;
+        var visible = true;
+        new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(spin);
+        var t0 = performance.now(), offset = 0, last = t0;
+        function frame(now) {
+          if (visible && !document.hidden) offset += (now - last) / 1000 * SPEED;
+          last = now;
+          place(offset);
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
       })();
 
       /* ================= Cursor-driven particle typography: "Fynn" ================= */
@@ -1708,6 +1534,62 @@
           html += '<i class="' + lvl + '"></i>';
         }
         el.innerHTML = html;
+      })();
+
+      /* ================= Back to top: always lands at 0 ================= */
+      (function () {
+        document.querySelectorAll('a[href="#top"]').forEach(function (a) {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (REDUCED) { window.scrollTo(0, 0); return; }
+            var from = window.scrollY, t0 = null;
+            function step(ts) {
+              if (!t0) t0 = ts;
+              var p = Math.min(1, (ts - t0) / 650);
+              window.scrollTo(0, Math.round(from * (1 - (1 - Math.pow(1 - p, 3)))));
+              if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          });
+        });
+      })();
+
+      /* ================= Question-bank sample search ================= */
+      (function () {
+        var input = document.getElementById("bank-search");
+        var list = document.getElementById("bank-list");
+        if (!input || !list) return;
+        var rows = Array.prototype.slice.call(list.querySelectorAll(".q-row"));
+        var empty = document.getElementById("bank-empty");
+        var count = document.getElementById("bank-count");
+        input.addEventListener("input", function () {
+          var q = input.value.trim().toLowerCase();
+          var shown = 0;
+          rows.forEach(function (row, i) {
+            var hit = q ? row.textContent.toLowerCase().indexOf(q) !== -1 : i < 4;
+            row.hidden = !hit;
+            if (hit) shown++;
+          });
+          empty.hidden = shown !== 0;
+          count.textContent = q
+            ? shown + " of 10 samples match. The app searches all 882."
+            : "Try it: 10 sample questions here, all 882 in the app.";
+        });
+      })();
+
+      /* ================= Copy the APK checksum ================= */
+      (function () {
+        var btn = document.getElementById("copy-sha");
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          var sha = btn.getAttribute("data-sha");
+          function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy full checksum"; }, 2000); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(sha).then(done, function () { window.prompt("Copy the checksum:", sha); });
+          } else {
+            window.prompt("Copy the checksum:", sha);
+          }
+        });
       })();
     </script>
   </body>

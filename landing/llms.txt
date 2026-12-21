@@ -1,8 +1,8 @@
 # Fynn
-> Fynn is a free, offline-first Android app for B.Tech placement interview prep: 882 interview questions with English and Hinglish answers, company-wise sets for 20 companies, timed mock interviews and aptitude quizzes. No login, no internet needed.
+> Fynn is a free, offline-first Android app for B.Tech placement interview prep: 882 interview questions with English and Hinglish answers, company-wise sets for 20 companies, timed mock interviews and aptitude quizzes. No login. Core app works offline; voice mock and question-pack updates need internet.
 
 ## Pages
-- [Fynn — B.Tech Placement Interview Prep | Offline, No Login](https://fynn-vercal-app.pages.dev/): The landing page and APK download.
+- [Fynn — B.Tech Placement Interview Prep | Offline, No Login](https://fynn.r1shabh.me/): The landing page and APK download.
 
 ## Key facts
 - 882 interview questions across 16 sections, each with English and Hinglish answers.
@@ -10,5 +10,5 @@
 - Company prep for 20 companies (15 curated questions each), with company-wise mocks.
 - Full timed mock interviews and aptitude quizzes.
 - Company test patterns, Question of the Day, XP, levels and badges, resume checklist.
-- 100% offline, no login, Android APK only, free.
+- Core offline (voice mock and pack updates online), no login, Android APK only, free.
 - Built by Rishabh Sharma.

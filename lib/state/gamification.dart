@@ -7,8 +7,8 @@ import 'practice_store.dart';
 /// never incremented on tap, so nothing can be double-counted.
 ///
 /// XP formula: questions done x 10 + quizzes finished x 20 + mocks done x 30.
-/// Levels: 1 Beginner (0-99), 2 Learner (100-299), 3 Practitioner (300-599),
-/// 4 Pro (600-999), 5 Interview Ready (1000+).
+/// Levels: 1 Beginner (0-99), 2 Learner (100-299), 3 Achiever (300-599),
+/// 4 Pro (600-999), 5 Legend (1000+).
 class Gamification {
   Gamification._();
 
@@ -17,7 +17,7 @@ class Gamification {
 
   // XP at which each level starts (index = level - 1).
   static const _levelStarts = <int>[0, 100, 300, 600, 1000];
-  static const _levelNames = <String>['Beginner', 'Learner', 'Practitioner', 'Pro', 'Interview Ready'];
+  static const _levelNames = <String>['Beginner', 'Learner', 'Achiever', 'Pro', 'Legend'];
 
   /// XP rule: a mock/quiz counts only when at least half was actually
   /// answered (rated in mock, correct in quiz). Skip-all earns nothing.

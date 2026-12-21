@@ -8,9 +8,9 @@ void main() {
     expect(compareVersions('1.4.9', '1.5.0'), lessThan(0));
   });
   test('update available when latest newer', () async {
-    final info = await checkAppUpdate(httpGet: (_) async => '{"version":"1.6.0","apk":"https://fynn.r1shabh.me/fynn.apk"}');
+    final info = await checkAppUpdate(httpGet: (_) async => '{"version":"1.7.0","apk":"https://fynn.r1shabh.me/fynn.apk"}');
     expect(info!.updateAvailable, isTrue);
-    final same = await checkAppUpdate(httpGet: (_) async => '{"version":"1.5.0"}');
+    final same = await checkAppUpdate(httpGet: (_) async => '{"version":"1.6.0"}');
     expect(same!.updateAvailable, isFalse);
   });
 }

@@ -43,7 +43,7 @@ class ProgressShareCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const SizedBox(width: 40, height: 40, child: CustomPaint(painter: _FynnMarkPainter(1))),
+            ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/fynn-logo.png', width: 40, height: 40, fit: BoxFit.cover)),
             const SizedBox(width: 12),
             const Text('Fynn', style: TextStyle(color: _white, fontSize: 17, fontWeight: FontWeight.w700, fontFamily: 'Roboto', letterSpacing: 1.1)),
             const Spacer(),
@@ -100,52 +100,3 @@ class _ShareStat extends StatelessWidget {
       );
 }
 
-/// Silver steps F, copied from lib/app.dart's _FynnMarkPainter.
-/// progress 1 draws the mark fully — the share card is a static image.
-class _FynnMarkPainter extends CustomPainter {
-  const _FynnMarkPainter(this.progress);
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paths = <Path>[
-      Path()..moveTo(size.width * .30, size.height * .82)..lineTo(size.width * .30, size.height * .18)..lineTo(size.width * .75, size.height * .18),
-      Path()..moveTo(size.width * .30, size.height * .47)..lineTo(size.width * .59, size.height * .47),
-      Path()..moveTo(size.width * .36, size.height * .72)..lineTo(size.width * .71, size.height * .37),
-      Path()..moveTo(size.width * .56, size.height * .37)..lineTo(size.width * .71, size.height * .37)..lineTo(size.width * .71, size.height * .52),
-    ];
-    final metrics = paths.expand((path) => path.computeMetrics()).toList();
-    var remaining = metrics.fold<double>(0, (sum, metric) => sum + metric.length) * progress.clamp(0.0, 1.0).toDouble();
-    final glow = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .075
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..color = _silver.withValues(alpha: .17)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13);
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .046
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..shader = const LinearGradient(colors: [Colors.white, Color(0xFFBEBEC3), Color(0xFF77777D)]).createShader(Offset.zero & size);
-    for (final metric in metrics) {
-      final length = remaining.clamp(0.0, metric.length).toDouble();
-      if (length > 0) {
-        final segment = metric.extractPath(0, length);
-        canvas.drawPath(segment, glow);
-        canvas.drawPath(segment, stroke);
-      }
-      remaining -= length;
-    }
-    if (progress > .86) {
-      final fade = ((progress - .86) / .14).clamp(0.0, 1.0).toDouble();
-      final point = Offset(size.width * .71, size.height * .37);
-      canvas.drawCircle(point, size.width * .09, Paint()..color = _white.withValues(alpha: .2 * fade)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9));
-      canvas.drawCircle(point, size.width * .027, Paint()..color = _white.withValues(alpha: fade));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _FynnMarkPainter oldDelegate) => oldDelegate.progress != progress;
-}

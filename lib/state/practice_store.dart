@@ -16,6 +16,7 @@ class PracticeStore extends ChangeNotifier {
   static const _reviseKey = 'fynn_revise_v1';
   static const _activityKey = 'fynn_activity_v1';
   static const _revisionKey = 'fynn_revision_v1';
+  static const _doneTodayKey = 'fynn_done_today_v1';
 
   final Set<String> bookmarks = {};
   final Set<String> done = {};
@@ -29,6 +30,15 @@ class PracticeStore extends ChangeNotifier {
   // due tomorrow. Self-rating drives the gap: Again +1d, Good +3/+7/+14d
   // then it leaves the queue, Easy jumps a stage.
   final Map<String, RevisionEntry> revisionQueue = {};
+
+  // Questions marked done today ('yyyy-MM-dd:count'), for the home
+  // prep card's "Today x/5". Stale dates read as 0.
+  String _doneTodayRaw = '';
+  int get doneToday {
+    final parts = _doneTodayRaw.split(':');
+    if (parts.length != 2 || parts[0] != dateKey(DateTime.now())) return 0;
+    return int.tryParse(parts[1]) ?? 0;
+  }
 
   static String dateKey(DateTime day) =>
       '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -58,6 +68,7 @@ class PracticeStore extends ChangeNotifier {
     activityDays
       ..clear()
       ..addAll(prefs.getStringList(_activityKey) ?? const []);
+    _doneTodayRaw = prefs.getString(_doneTodayKey) ?? '';
     revisionQueue.clear();
     final rawRevision = prefs.getString(_revisionKey);
     if (rawRevision != null) {
@@ -269,10 +280,15 @@ class PracticeStore extends ChangeNotifier {
   }
 
   Future<void> toggleDone(String id) async {
-    done.contains(id) ? done.remove(id) : done.add(id);
+    final adding = !done.contains(id);
+    adding ? done.add(id) : done.remove(id);
+    final today = doneToday + (adding ? 1 : -1);
+    _doneTodayRaw =
+        '${dateKey(DateTime.now())}:${today < 0 ? 0 : today}';
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_doneKey, done.toList());
+    await prefs.setString(_doneTodayKey, _doneTodayRaw);
   }
 
   Future<void> toggleRevise(String id) async {
@@ -292,11 +308,13 @@ class PracticeStore extends ChangeNotifier {
 
   Future<void> resetProgress() async {
     done.clear();
+    _doneTodayRaw = '';
     revise.clear();
     revisionQueue.clear();
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_doneKey);
+    await prefs.remove(_doneTodayKey);
     await prefs.remove(_reviseKey);
     await prefs.remove(_revisionKey);
     // XP counters reset with progress, else level survives a "reset".

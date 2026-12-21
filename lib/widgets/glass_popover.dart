@@ -51,8 +51,7 @@ class _RemindMePopoverState extends State<RemindMePopover> {
     if (!mounted) return;
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content:
-            Text('Notifications are off. Turn them on in Settings first.'),
+        content: Text('Notifications are off. Turn them on in Settings first.'),
       ));
       return;
     }
@@ -68,110 +67,123 @@ class _RemindMePopoverState extends State<RemindMePopover> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Small black-tinted glass button, 36 tall.
+        // Black-tinted glass button, 36 tall, full column width so
+        // it matches the button above it exactly.
         GestureDetector(
           onTap: () => setState(() => _open = !_open),
           child: Container(
+            key: const ValueKey('detail-button-Remind me'),
             height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [Color(0xFF2A2A2E), Color(0xFF101012)],
               ),
-              borderRadius: BorderRadius.circular(18),
-              border:
-                  Border.all(color: Colors.white.withValues(alpha: 0.28)),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               const Icon(Icons.alarm_rounded,
                   size: 15, color: Color(0xFFF6F6F7)),
-              const SizedBox(width: 8),
-              Text(_picked ?? 'Remind me',
-                  style: const TextStyle(
-                      color: Color(0xFFF6F6F7),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600)),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(_picked ?? 'Remind me',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Color(0xFFF6F6F7),
+                        fontSize: 15,
+                        height: 20 / 15,
+                        fontWeight: FontWeight.w600)),
+              ),
             ]),
           ),
         ),
         AnimatedSize(
           duration: const Duration(milliseconds: 260),
           curve: Curves.easeOutCubic,
-          alignment: Alignment.topLeft,
+          alignment: Alignment.topRight,
           child: !_open
               ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Container(
-                    width: 264,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF232327), Color(0xFF131315)],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.28)),
-                      boxShadow: const [
-                        BoxShadow(
-                            color: Colors.black54,
-                            blurRadius: 18,
-                            offset: Offset(0, 8)),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('Remind me',
-                            style: TextStyle(
-                                color: Color(0xFFF6F6F7),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 4),
-                        const Text(
-                            'We will send one notification, then leave you alone.',
-                            style: TextStyle(
-                                color: Color(0xFF99999F),
-                                fontSize: 12,
-                                height: 1.4)),
-                        const SizedBox(height: 8),
-                        for (final (choice, label, icon) in _options) ...[
-                          GestureDetector(
-                            onTap: () => _pick(choice, label),
-                            child: Container(
-                              height: 40,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.14)),
-                              ),
-                              child: Row(children: [
-                                Icon(icon,
-                                    size: 16, color: const Color(0xFFD8D8DC)),
-                                const SizedBox(width: 8),
-                                Text(label,
-                                    style: const TextStyle(
-                                        color: Color(0xFFF6F6F7),
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ]),
-                            ),
+              : IntrinsicHeight(
+                  child: OverflowBox(
+                    alignment: Alignment.topRight,
+                    minWidth: 264,
+                    maxWidth: 264,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Container(
+                        width: 264,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFF232327), Color(0xFF131315)],
                           ),
-                          if (choice != _options.last.$1)
-                            const SizedBox(height: 6),
-                        ],
-                      ],
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.28)),
+                          boxShadow: const [
+                            BoxShadow(
+                                color: Colors.black54,
+                                blurRadius: 18,
+                                offset: Offset(0, 8)),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Remind me',
+                                style: TextStyle(
+                                    color: Color(0xFFF6F6F7),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 4),
+                            const Text(
+                                'We will send one notification, then leave you alone.',
+                                style: TextStyle(
+                                    color: Color(0xFF99999F),
+                                    fontSize: 12,
+                                    height: 1.4)),
+                            const SizedBox(height: 8),
+                            for (final (choice, label, icon) in _options) ...[
+                              GestureDetector(
+                                onTap: () => _pick(choice, label),
+                                child: Container(
+                                  height: 40,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.06),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.14)),
+                                  ),
+                                  child: Row(children: [
+                                    Icon(icon,
+                                        size: 16,
+                                        color: const Color(0xFFD8D8DC)),
+                                    const SizedBox(width: 8),
+                                    Text(label,
+                                        style: const TextStyle(
+                                            color: Color(0xFFF6F6F7),
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600)),
+                                  ]),
+                                ),
+                              ),
+                              if (choice != _options.last.$1)
+                                const SizedBox(height: 6),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),

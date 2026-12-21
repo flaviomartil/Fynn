@@ -8,6 +8,7 @@ import 'features/question_packs.dart';
 import 'state/notifications.dart';
 import 'state/practice_store.dart';
 import 'state/question_of_day.dart';
+import 'state/user_data.dart';
 
 // Firebase config arrives as --dart-define values from CI secrets.
 // Empty defines (local builds, tests) mean no analytics — the app must
@@ -54,6 +55,10 @@ Future<void> main() async {
   final analyticsObserver = await _setupAnalytics()
       .timeout(const Duration(seconds: 3), onTimeout: () => null);
   try {
+    // Update safety: restore any user key an update dropped, snapshot
+    // the rest. Runs before anything reads user data.
+    await DataGuard.guardOnStartup();
+    await UserProfile.load();
     await QuestionPackStore.instance.load();
     await PracticeStore.instance.load();
     await PracticeStore.instance.recordAppOpen();

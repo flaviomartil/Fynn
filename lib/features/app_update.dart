@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Keep in sync with pubspec version.
-const currentAppVersion = '1.5.0';
+const currentAppVersion = '1.6.0';
 const versionJsonUrl = 'https://fynn.r1shabh.me/version.json';
 const apkUrl = 'https://fynn.r1shabh.me/fynn.apk';
 

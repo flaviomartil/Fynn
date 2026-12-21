@@ -54,7 +54,7 @@ All screenshots are real captures of the app — no mockups.
 - **Daily activity** — a GitHub-style activity calendar shows the days you opened the app, with your current streak.
 - **Gentle notifications** — Question of the Day at 09:00, streak-at-risk nudge at 20:00, funny Hinglish inactivity reminders after 2/4/6 days away, drive countdown (7/3/1 days), weekly weak-topic and Sunday progress summary. Hard cap: max 2 per day, quiet hours 23:00–07:00, one off switch in Settings, controlled by a glass switch in Settings.
 - **Streak, quests and share progress** — a streak screen on open, monthly and solo quests, and a shareable progress card with your real stats.
-- **Liquid-glass controls** — black glass buttons, a glass notification switch, glass checkboxes in mock and resume checklists, and a glass search with Sections / Companies / Questions scopes. Home, Questions and Settings follow one-height rows and even spacing.
+- **Liquid-glass controls** — black glass buttons, a glass notification switch, glass checkboxes in mock and resume checklists, and a glass search with Sections / Companies / Questions scopes. Home and Profile are exact liquid-glass rebuilds; Questions shows the 16 sections as glass cards with a section preview sheet, each section opens its question list with difficulty chips, and tapping a question opens the answer sheet (reveal, English/Hinglish, Bookmark, Mark done, Revise later, Remind me).
 - **Remind me** — on any question, pick In an hour, Tonight at 8, or Tomorrow morning and get one notification for that question.
 - **Check for update** — Settings checks the latest app version (landing/version.json) plus question packs; old versions get an Update button to the new APK.
 - **Settings About** — Share Fynn, Privacy Policy and the app version in Settings.
@@ -74,7 +74,7 @@ All screenshots are real captures of the app — no mockups.
 - **Voice mock** — speak your answer; get feedback on speed, filler words, and missing key points. Optional feature: speech recognition may need internet; everything else stays offline.
 - **Question-pack updates** — check for new question packs from the landing site and merge them in without reinstalling (append-only, bookmarks safe).
 - **Share a question** — turn any question into a branded card image and share it with friends.
-- **Tools tab** — a dedicated tab in the bottom navigation for the app's tools.
+- **Tools tab** — a dedicated tab in the bottom navigation: 10 tools in Practice / Career / Track glass cards (full mock, voice mock, aptitude, test patterns, drive plan, interview experiences, resume checklist, resume viva, your level, goals & streak). Home shows today's done count (Today x/5), your target drive countdown, and a continue-practice card for the section you are working through.
 - **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
 - **Streak & quests** — opening the app shows a once-a-day streak celebration (real streak, week view, share/continue); the Quests screen tracks a monthly open-days challenge and a solo question quest from your real progress, and the share page shows level, longest streak, total XP, and questions done. No login, so no friends list — quests are you vs your best.
 - **Offline core** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync. Only voice recognition and the manual question-pack check may use the internet, and both say so in the app.
@@ -146,3 +146,4 @@ Version 1.4.0 (19 December 2026) also includes: package name is now `com.rishabh
 
 - **20 Dec 2026:** Landing page redesigned in portfolio style (paper/serif/red, GSAP + Lenis, phone mockups, interactive sections) at https://fynn.r1shabh.me — new og-image, Cloudflare Web Analytics active.
 - **21 Dec 2026 — v1.5.0:** streak/quests/share screens, liquid-glass buttons, switch, checkboxes, search and Remind me popover; Home, Questions and Settings rebuilt on one spacing scale; Settings About with Share Fynn and Privacy Policy.
+- **21 Dec 2026 — v1.6.0:** new Home, Questions, question detail, Tools and Profile screens (liquid-glass design), username on first open with editable profile (photo, email, college, branch, year, LinkedIn, GitHub), 5 level share cards with per-level cats, new black logo everywhere, update data-loss guard so streak/XP/progress survive updates, and a redesigned landing page.

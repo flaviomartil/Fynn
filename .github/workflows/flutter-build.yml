@@ -33,6 +33,14 @@ jobs:
               "targetCompatibility = JavaVersion.VERSION_17\n"
               "        isCoreLibraryDesugaringEnabled = true\n    }",
           )
+          # Compress native libs in the APK so it fits Cloudflare Pages'
+          # 25 MiB per-file limit (libflutter+libapp are ~23 MB stored).
+          s = s.replace(
+              "    buildTypes {",
+              "    packaging { jniLibs { useLegacyPackaging = true } }\n    buildTypes {",
+              1,
+          )
+          assert "useLegacyPackaging = true" in s, "packaging block not added"
           assert "compileSdk = 37" in s, "compileSdk line not found"
           assert "isCoreLibraryDesugaringEnabled = true" in s, "compileOptions block not found"
           s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\n}\n'

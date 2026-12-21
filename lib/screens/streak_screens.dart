@@ -602,7 +602,7 @@ class _CardTheme {
     required this.socialBorder,
     required this.starColor,
     required this.stars,
-    this.catAsset = 'assets/cat.png',
+    this.catAsset = 'assets/cat.webp',
   });
 
   final Color pageBg;
@@ -713,7 +713,7 @@ class _CardTheme {
       socialBorder: Color(0xFF6B5A34),
       starColor: Color(0xFFD8D8DC),
       stars: 2,
-      catAsset: 'assets/cat-level2.png',
+      catAsset: 'assets/cat-level2.webp',
     ),
     // L3 Achiever — emerald premium, matching the logo green.
     _CardTheme(
@@ -751,7 +751,7 @@ class _CardTheme {
       socialBorder: Color(0xFF1F6B45),
       starColor: Color(0xFF19E68C),
       stars: 3,
-      catAsset: 'assets/cat-level3.png',
+      catAsset: 'assets/cat-level3.webp',
     ),
     // L4 Pro — royal blue/violet, premium badge, star accents.
     _CardTheme(
@@ -789,7 +789,7 @@ class _CardTheme {
       socialBorder: Color(0xFF4A3FA3),
       starColor: Color(0xFFFFC93A),
       stars: 4,
-      catAsset: 'assets/cat-level4.png',
+      catAsset: 'assets/cat-level4.webp',
     ),
     // L5 Legend — black + gold ultimate, brightest glow, double border.
     _CardTheme(
@@ -827,7 +827,7 @@ class _CardTheme {
       socialBorder: Color(0xFF8A6A1F),
       starColor: Color(0xFFFFC21C),
       stars: 5,
-      catAsset: 'assets/cat-level5.png',
+      catAsset: 'assets/cat-level5.webp',
     ),
   ];
 
@@ -874,7 +874,7 @@ class _ShareProgressPageState extends State<ShareProgressPage> {
                   children: [
                     ClipRRect(
                         borderRadius: BorderRadius.circular(7),
-                        child: Image.asset('assets/fynn-logo.png',
+                        child: Image.asset('assets/fynn-logo.webp',
                             width: 26, height: 26, fit: BoxFit.cover)),
                     const SizedBox(width: 8),
                     const Text('fynn',

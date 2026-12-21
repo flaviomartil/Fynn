@@ -43,7 +43,7 @@ class ProgressShareCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/fynn-logo.png', width: 40, height: 40, fit: BoxFit.cover)),
+            ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/fynn-logo.webp', width: 40, height: 40, fit: BoxFit.cover)),
             const SizedBox(width: 12),
             const Text('Fynn', style: TextStyle(color: _white, fontSize: 17, fontWeight: FontWeight.w700, fontFamily: 'Roboto', letterSpacing: 1.1)),
             const Spacer(),

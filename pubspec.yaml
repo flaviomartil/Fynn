@@ -31,12 +31,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/cat.png
-    - assets/cat-level2.png
-    - assets/cat-level3.png
-    - assets/cat-level4.png
-    - assets/cat-level5.png
-    - assets/fynn-logo.png
+    - assets/cat.webp
+    - assets/cat-level2.webp
+    - assets/cat-level3.webp
+    - assets/cat-level4.webp
+    - assets/cat-level5.webp
+    - assets/fynn-logo.webp
     - assets/profile-cat.jpg
     - assets/profile-fox.jpg
     - assets/profile-owl.jpg

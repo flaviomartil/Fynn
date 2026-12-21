@@ -188,7 +188,7 @@ class _SplashScreen extends StatelessWidget {
                   scale: Tween<double>(begin: .92, end: 1).animate(mark),
                   child: ClipRRect(
                       borderRadius: BorderRadius.circular(28),
-                      child: Image.asset('assets/fynn-logo.png',
+                      child: Image.asset('assets/fynn-logo.webp',
                           width: 132, height: 132, fit: BoxFit.cover)))),
           const SizedBox(height: 17),
           FadeTransition(

@@ -8,7 +8,7 @@ import 'mock_interview_screen.dart';
 import 'plan_screen.dart';
 import 'resume_viva_screen.dart';
 import 'resume_screen.dart';
-import 'share_progress_screen.dart';
+import 'streak_screens.dart';
 import 'test_patterns_screen.dart';
 import 'voice_mock_screen.dart';
 
@@ -67,7 +67,9 @@ class ToolsScreen extends StatelessWidget {
               const _SectionLabel('TRACK'),
               _ToolRow(icon: Icons.emoji_events_outlined, title: 'Your level', subtitle: 'XP, levels & badges', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'gamification'), builder: (_) => const GamificationScreen()))),
               const SizedBox(height: 10),
-              _ToolRow(icon: Icons.share_outlined, title: 'Share progress', subtitle: 'Your streak card, ready to post', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'share_progress'), builder: (_) => const ShareProgressScreen()))),
+              _ToolRow(icon: Icons.local_fire_department_outlined, title: 'Quests & streak', subtitle: 'Monthly challenge, solo quest', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'quests'), builder: (_) => const QuestsScreen()))),
+              const SizedBox(height: 10),
+              _ToolRow(icon: Icons.share_outlined, title: 'Share progress', subtitle: 'Your streak card, ready to post', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'share_progress'), builder: (_) => const ShareProgressPage()))),
             ],
           ),
         ),

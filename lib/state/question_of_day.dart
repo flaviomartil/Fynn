@@ -4,6 +4,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../data/question_bank.dart';
+import 'notifications.dart';
 
 /// Deterministic daily pick: the same question all day, a different one
 /// tomorrow. Index wraps around the bank, so it never goes out of range.
@@ -31,6 +32,8 @@ String notificationBody(PlacementQuestion q) {
 /// on resume, so the window keeps rolling. Best-effort: never throws.
 Future<void> scheduleQuestionOfDayNotifications() async {
   try {
+    // Settings toggle OFF means no notifications at all.
+    if (!await notificationsEnabled()) return;
     tzdata.initializeTimeZones();
     try {
       final zone = await FlutterTimezone.getLocalTimezone();
@@ -72,4 +75,20 @@ Future<void> scheduleQuestionOfDayNotifications() async {
   } catch (_) {
     // Best-effort; a failure here must never break the app.
   }
+}
+
+/// Cancel the 7 scheduled Question-of-the-Day notifications
+/// (Settings toggle OFF). Best-effort: never throws.
+Future<void> cancelQuestionOfDayNotifications() async {
+  try {
+    final plugin = FlutterLocalNotificationsPlugin();
+    await plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+    );
+    for (var id = 1; id <= 7; id++) {
+      await plugin.cancel(id: id);
+    }
+  } catch (_) {}
 }

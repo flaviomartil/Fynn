@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/aptitude_bank.dart';
 import '../data/question_bank.dart';
 import '../state/practice_store.dart';
+import '../widgets/glass_button.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -131,7 +132,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
             SizedBox(
               height: 49,
               width: double.infinity,
-              child: FilledButton(
+              child: GlassButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 style: FilledButton.styleFrom(
                   backgroundColor: _silver,
@@ -210,7 +211,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: () => _rate(RevisionRating.again), style: OutlinedButton.styleFrom(foregroundColor: _white, side: const BorderSide(color: _border), minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Again · 1d'))),
               const SizedBox(width: 8),
-              Expanded(child: FilledButton(onPressed: () => _rate(RevisionRating.good), style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Good', style: TextStyle(fontWeight: FontWeight.w600)))),
+              Expanded(child: GlassButton(onPressed: () => _rate(RevisionRating.good), style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Good', style: TextStyle(fontWeight: FontWeight.w600)))),
               const SizedBox(width: 8),
               Expanded(child: OutlinedButton(onPressed: () => _rate(RevisionRating.easy), style: OutlinedButton.styleFrom(foregroundColor: _green, side: const BorderSide(color: _green), minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Easy'))),
             ]),

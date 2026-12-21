@@ -242,6 +242,25 @@ class PracticeStore extends ChangeNotifier {
 
   static int daysInMonth(int year, int month) => DateTime(year, month + 1, 0).day;
 
+  /// Longest run of consecutive opened days, ever.
+  int get longestStreak {
+    final days = activityDays
+        .map(parseKey)
+        .whereType<DateTime>()
+        .map((d) => DateTime(d.year, d.month, d.day))
+        .toSet()
+        .toList()
+      ..sort();
+    var best = 0, run = 0;
+    DateTime? prev;
+    for (final day in days) {
+      run = (prev != null && day.difference(prev).inDays == 1) ? run + 1 : 1;
+      if (run > best) best = run;
+      prev = day;
+    }
+    return best;
+  }
+
   Future<void> toggleBookmark(String id) async {
     bookmarks.contains(id) ? bookmarks.remove(id) : bookmarks.add(id);
     notifyListeners();

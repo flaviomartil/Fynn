@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/question_bank.dart';
 import '../features/resume_viva.dart';
+import '../widgets/glass_button.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -105,7 +106,7 @@ class _ResumeVivaScreenState extends State<ResumeVivaScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: GlassButton(
                 onPressed: _build,
                 style: FilledButton.styleFrom(
                   backgroundColor: _white,

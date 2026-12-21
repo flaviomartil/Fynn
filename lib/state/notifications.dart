@@ -5,6 +5,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'practice_store.dart';
+import 'question_of_day.dart';
 import 'study_plan.dart';
 
 /// Local notification system. Funny Hinglish, hard anti-spam rules:
@@ -23,7 +24,11 @@ Future<bool> notificationsEnabled() async {
 Future<void> setNotificationsEnabled(bool enabled) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setBool(_enabledKey, enabled);
-  if (!enabled) await cancelEngagementNotifications();
+  if (!enabled) {
+    await cancelEngagementNotifications();
+    await cancelQuestionOfDayNotifications();
+    await cancelQuestionReminders();
+  }
 }
 
 class PlannedNotification {
@@ -233,28 +238,95 @@ Future<bool> requestNotificationPermission() async {
   }
 }
 
-/// Immediate test notification so the user can verify delivery on
-/// device (Settings button). Returns false if permission is missing.
-Future<bool> sendTestNotification() async {
+
+/// "Remind me" on a question: one user-picked notification for that
+/// exact question. Ids 1000+numeric question id, clear of QoD (1-7)
+/// and engagement (10-50).
+enum RemindChoice { inAnHour, tonight, tomorrowMorning }
+
+/// Pure time logic — unit tested. Tonight 20:00 rolls to tomorrow if
+/// already past; an in-an-hour pick landing in quiet hours (23-07)
+/// waits until 07:00 so it never buzzes at night.
+DateTime remindTime(RemindChoice choice, DateTime now) {
+  switch (choice) {
+    case RemindChoice.inAnHour:
+      final t = now.add(const Duration(hours: 1));
+      if (!_inQuietHours(t)) return t;
+      final morning = DateTime(t.year, t.month, t.day, 7);
+      return morning.isAfter(t)
+          ? morning
+          : DateTime(t.year, t.month, t.day + 1, 7);
+    case RemindChoice.tonight:
+      final t = DateTime(now.year, now.month, now.day, 20);
+      return t.isAfter(now)
+          ? t
+          : DateTime(now.year, now.month, now.day + 1, 20);
+    case RemindChoice.tomorrowMorning:
+      return DateTime(now.year, now.month, now.day + 1, 9);
+  }
+}
+
+const _remindIdsKey = 'fynn_remind_ids_v1';
+
+/// Schedules the reminder; false when notifications are switched off
+/// in Settings (caller tells the user). Never throws otherwise.
+Future<bool> scheduleQuestionReminder({
+  required String questionId,
+  required String questionText,
+  required RemindChoice choice,
+}) async {
+  if (!await notificationsEnabled()) return false;
   try {
-    if (!await requestNotificationPermission()) return false;
+    final numeric = int.tryParse(questionId.replaceFirst('q', '')) ?? 0;
+    final id = 1000 + numeric;
+    final when = remindTime(choice, DateTime.now());
     final plugin = await _plugin();
-    await plugin.show(
-      id: 99,
-      title: 'Fynn — test',
-      body: 'Notification chal raha hai bhai. Subah 9 baje Question of the Day aayega.',
+    await plugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.requestNotificationsPermission();
+    await plugin.cancel(id: id);
+    final body = questionText.length <= 140
+        ? questionText
+        : '${String.fromCharCodes(questionText.runes.take(139))}…';
+    await plugin.zonedSchedule(
+      id: id,
+      title: 'Fynn — revise this question',
+      body: body,
+      scheduledDate: tz.TZDateTime(
+          tz.local, when.year, when.month, when.day, when.hour, when.minute),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
-          'fynn_daily',
-          'Daily question',
-          channelDescription: 'One interview question every morning at 09:00.',
+          'fynn_reminders',
+          'Placement reminders',
+          channelDescription:
+              'Gentle nudges to keep your placement prep going.',
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         ),
       ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_remindIdsKey) ?? [];
+    if (!ids.contains('$id')) {
+      await prefs.setStringList(_remindIdsKey, [...ids, '$id']);
+    }
     return true;
   } catch (_) {
     return false;
   }
+}
+
+Future<void> cancelQuestionReminders() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_remindIdsKey) ?? [];
+    if (ids.isEmpty) return;
+    final plugin = await _plugin();
+    for (final id in ids) {
+      await plugin.cancel(id: int.parse(id));
+    }
+    await prefs.remove(_remindIdsKey);
+  } catch (_) {}
 }

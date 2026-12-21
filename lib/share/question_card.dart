@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/question_bank.dart';
+import '../widgets/glass_button.dart';
 
 // Same palette as lib/app.dart / progress_card.dart.
 const _background = Color(0xFF050505);
@@ -166,7 +167,7 @@ class _ShareQuestionScreenState extends State<ShareQuestionScreen> {
               const SizedBox(height: 24),
               SizedBox(
                 height: 52,
-                child: FilledButton.icon(
+                child: GlassButton.icon(
                   onPressed: _sharing ? null : _share,
                   icon: _sharing
                       ? const SizedBox(

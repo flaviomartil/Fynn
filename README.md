@@ -52,7 +52,12 @@ All screenshots are real captures of the app — no mockups.
 - **Search and filters** — search the whole bank, filter by Easy, Medium, or Hard.
 - **Bookmarks, Done, Revise** — bookmark questions, mark them complete, and keep a revise list. Your preparation % and streak live on the Home screen.
 - **Daily activity** — a GitHub-style activity calendar shows the days you opened the app, with your current streak.
-- **Gentle notifications** — Question of the Day at 09:00, streak-at-risk nudge at 20:00, funny Hinglish inactivity reminders after 2/4/6 days away, drive countdown (7/3/1 days), weekly weak-topic and Sunday progress summary. Hard cap: max 2 per day, quiet hours 23:00–07:00, one off switch in Settings, plus a test-notification button.
+- **Gentle notifications** — Question of the Day at 09:00, streak-at-risk nudge at 20:00, funny Hinglish inactivity reminders after 2/4/6 days away, drive countdown (7/3/1 days), weekly weak-topic and Sunday progress summary. Hard cap: max 2 per day, quiet hours 23:00–07:00, one off switch in Settings, controlled by a glass switch in Settings.
+- **Streak, quests and share progress** — a streak screen on open, monthly and solo quests, and a shareable progress card with your real stats.
+- **Liquid-glass controls** — black glass buttons, a glass notification switch, glass checkboxes in mock and resume checklists, and a glass search with Sections / Companies / Questions scopes. Home, Questions and Settings follow one-height rows and even spacing.
+- **Remind me** — on any question, pick In an hour, Tonight at 8, or Tomorrow morning and get one notification for that question.
+- **Check for update** — Settings checks the latest app version (landing/version.json) plus question packs; old versions get an Update button to the new APK.
+- **Settings About** — Share Fynn, Privacy Policy and the app version in Settings.
 - **Quick mock interview** — 5 random questions, answer out loud, rate yourself.
 - **Full timed mock interview** — 10 questions, 90 seconds each, mixed or from one section. Timeout or skip counts as Skipped. Rate each answer 1–5 and get a scorecard, with your last 5 results saved on the device.
 - **Aptitude quizzes** — 45 questions across Quants, Logical Reasoning, and Verbal (15 each). 10 questions per quiz, 60 seconds each, with English and Hinglish explanations and your best score saved per category.
@@ -71,6 +76,7 @@ All screenshots are real captures of the app — no mockups.
 - **Share a question** — turn any question into a branded card image and share it with friends.
 - **Tools tab** — a dedicated tab in the bottom navigation for the app's tools.
 - **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
+- **Streak & quests** — opening the app shows a once-a-day streak celebration (real streak, week view, share/continue); the Quests screen tracks a monthly open-days challenge and a solo question quest from your real progress, and the share page shows level, longest streak, total XP, and questions done. No login, so no friends list — quests are you vs your best.
 - **Offline core** — the whole question bank ships in the app. Progress is stored on your device only. No login, no account, no sync. Only voice recognition and the manual question-pack check may use the internet, and both say so in the app.
 - **Anonymous usage analytics** — Firebase Analytics counts app opens and screens (uploaded when the device is online) so the app can improve. No login, no account, no name, email, or personal data.
 
@@ -139,3 +145,4 @@ Version 1.4.0 (19 December 2026) also includes: package name is now `com.rishabh
 ## Changelog
 
 - **20 Dec 2026:** Landing page redesigned in portfolio style (paper/serif/red, GSAP + Lenis, phone mockups, interactive sections) at https://fynn.r1shabh.me — new og-image, Cloudflare Web Analytics active.
+- **21 Dec 2026 — v1.5.0:** streak/quests/share screens, liquid-glass buttons, switch, checkboxes, search and Remind me popover; Home, Questions and Settings rebuilt on one spacing scale; Settings About with Share Fynn and Privacy Policy.

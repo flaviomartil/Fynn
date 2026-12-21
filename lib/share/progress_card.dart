@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 // Same palette as lib/app.dart — copied so the card matches the app
 // without importing its private constants.
 const _surface = Color(0xFF111113);
-const _raised = Color(0xFF19191C);
 const _border = Color(0xFF303034);
 const _silver = Color(0xFFD8D8DC);
 const _muted = Color(0xFF99999F);
@@ -35,7 +34,7 @@ class ProgressShareCard extends StatelessWidget {
       width: 340,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_raised, _surface]),
+        color: _surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _border),
       ),
@@ -46,12 +45,12 @@ class ProgressShareCard extends StatelessWidget {
           Row(children: [
             const SizedBox(width: 40, height: 40, child: CustomPaint(painter: _FynnMarkPainter(1))),
             const SizedBox(width: 12),
-            const Text('Fynn', style: TextStyle(color: _white, fontSize: 21, fontWeight: FontWeight.w600, letterSpacing: 1.1)),
+            const Text('Fynn', style: TextStyle(color: _white, fontSize: 17, fontWeight: FontWeight.w700, fontFamily: 'Roboto', letterSpacing: 1.1)),
             const Spacer(),
             const Text('PLACEMENT PREP', style: TextStyle(color: _muted, fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.w600)),
           ]),
           const SizedBox(height: 28),
-          Text('$percent%', style: const TextStyle(color: _white, fontSize: 56, height: 1, fontWeight: FontWeight.w600, letterSpacing: -1.5)),
+          Text('$percent%', style: const TextStyle(color: _white, fontSize: 64, height: 1, fontWeight: FontWeight.w700, fontFamily: 'Roboto', letterSpacing: -1.5)),
           const SizedBox(height: 8),
           Text('$completed of $total questions completed', style: const TextStyle(color: _muted, fontSize: 13)),
           const SizedBox(height: 18),
@@ -88,11 +87,15 @@ class _ShareStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: _border)),
+        decoration: BoxDecoration(
+          color: _surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _border),
+        ),
         child: Row(children: [
           Icon(icon, color: _green, size: 17),
           const SizedBox(width: 8),
-          Expanded(child: Text(label, style: const TextStyle(color: _silver, fontSize: 11, fontWeight: FontWeight.w600, height: 1.3))),
+          Expanded(child: Text(label, style: const TextStyle(color: _silver, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: 'Roboto', height: 1.3))),
         ]),
       );
 }

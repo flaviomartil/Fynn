@@ -4,7 +4,6 @@ import '../data/question_bank.dart';
 import '../screens/question_bank_screen.dart';
 import '../state/question_of_day.dart';
 
-const _raised = Color(0xFF19191C);
 const _surface = Color(0xFF111113);
 const _border = Color(0xFF303034);
 const _silver = Color(0xFFD8D8DC);
@@ -20,21 +19,21 @@ class QuestionOfDayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final question = questionOfTheDay();
     return Material(
-      color: _raised,
-      borderRadius: BorderRadius.circular(17),
+      color: _surface,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'question_detail'), builder: (_) => QuestionDetailScreen(question: question))),
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: _border)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
           child: Row(children: [
-            Container(width: 40, height: 40, decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.lightbulb_outline_rounded, color: _silver)),
-            const SizedBox(width: 12),
+            const Icon(Icons.lightbulb_outline_rounded, color: _silver, size: 20),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('QUESTION OF THE DAY', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 5),
+                const SizedBox(height: 8),
                 Text(question.question, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _white, fontSize: 13, height: 1.35, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Text('${placementSections[int.parse(question.section)].name}  ·  ${question.difficulty.toUpperCase()}', style: const TextStyle(color: _muted, fontSize: 10)),

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/aptitude_bank.dart';
 import '../state/gamification.dart';
 import '../state/practice_store.dart';
+import '../widgets/glass_button.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -318,7 +319,7 @@ class _AptitudeQuizScreenState extends State<_AptitudeQuizScreen> {
               const SizedBox(height: 18),
               SizedBox(
                 height: 49,
-                child: FilledButton(
+                child: GlassButton(
                   onPressed: _next,
                   style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                   child: Text(isLast ? 'See score' : 'Next question'),
@@ -471,7 +472,7 @@ class _AptitudeScoreScreen extends StatelessWidget {
             const SizedBox(height: 12),
             SizedBox(
               height: 49,
-              child: FilledButton(
+              child: GlassButton(
                 onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(settings: const RouteSettings(name: 'aptitude_quiz'), builder: (_) => _AptitudeQuizScreen(category: category))),
                 style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 child: const Text('Retry quiz'),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/resume_checklist.dart';
+import '../widgets/glass_checkbox.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -10,7 +11,6 @@ const _border = Color(0xFF303034);
 const _silver = Color(0xFFD8D8DC);
 const _muted = Color(0xFF99999F);
 const _white = Color(0xFFF6F6F7);
-const _green = Color(0xFF3FB950);
 
 /// Resume checklist + score. Checked items persist on-device under
 /// 'fynn_resume_checklist_v1' as a string list of item ids.
@@ -38,7 +38,8 @@ class _ResumeScreenState extends State<ResumeScreen> {
     setState(() {
       _checked
         ..clear()
-        ..addAll(saved.where((id) => resumeChecklistItems.any((item) => item.id == id)));
+        ..addAll(saved
+            .where((id) => resumeChecklistItems.any((item) => item.id == id)));
       _loaded = true;
     });
   }
@@ -68,35 +69,53 @@ class _ResumeScreenState extends State<ResumeScreen> {
       appBar: AppBar(
         backgroundColor: _background,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Resume checklist', style: TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w600)),
+        title: const Text('Resume checklist',
+            style: TextStyle(
+                color: _white, fontSize: 18, fontWeight: FontWeight.w600)),
       ),
       body: SafeArea(
         child: !_loaded
             ? const Center(child: CircularProgressIndicator(color: _silver))
             : ListView(
-                padding: const EdgeInsets.fromLTRB(21, 12, 21, 28),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_raised, _surface]),
-                      borderRadius: BorderRadius.circular(20),
+                      gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [_raised, _surface]),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: _border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('YOUR RESUME SCORE', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w600)),
+                        const Text('YOUR RESUME SCORE',
+                            style: TextStyle(
+                                color: _muted,
+                                fontSize: 10,
+                                letterSpacing: 1.7,
+                                fontWeight: FontWeight.w600)),
                         const SizedBox(height: 12),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text('${(progress * 100).round()}%', style: const TextStyle(color: _white, fontSize: 31, height: 1, fontWeight: FontWeight.w600, letterSpacing: -1)),
+                            Text('${(progress * 100).round()}%',
+                                style: const TextStyle(
+                                    color: _white,
+                                    fontSize: 31,
+                                    height: 1,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -1)),
                             const SizedBox(width: 9),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 3),
-                              child: Text('$done of $total checks done', style: const TextStyle(color: _muted, fontSize: 11)),
+                              child: Text('$done of $total checks done',
+                                  style: const TextStyle(
+                                      color: _muted, fontSize: 11)),
                             ),
                           ],
                         ),
@@ -107,47 +126,50 @@ class _ResumeScreenState extends State<ResumeScreen> {
                             value: progress.clamp(0, 1).toDouble(),
                             minHeight: 5,
                             backgroundColor: const Color(0xFF343438),
-                            valueColor: const AlwaysStoppedAnimation<Color>(_silver),
+                            valueColor:
+                                const AlwaysStoppedAnimation<Color>(_silver),
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Text(_verdict, style: const TextStyle(color: _silver, fontSize: 11)),
+                        Text(_verdict,
+                            style:
+                                const TextStyle(color: _silver, fontSize: 11)),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  const Text('TAP EACH ITEM YOUR RESUME ALREADY HAS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 24),
+                  const Text('TAP EACH ITEM YOUR RESUME ALREADY HAS',
+                      style: TextStyle(
+                          color: _muted,
+                          fontSize: 10,
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 12),
                   ...resumeChecklistItems.map((item) {
                     final isChecked = _checked.contains(item.id);
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 9),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Material(
                         color: _surface,
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(16),
                         child: InkWell(
                           onTap: () => _toggle(item.id),
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: BorderRadius.circular(16),
                           child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(border: Border.all(color: _border), borderRadius: BorderRadius.circular(15)),
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                                border: Border.all(
+                                    color: isChecked ? _silver : _border),
+                                borderRadius: BorderRadius.circular(16)),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    color: isChecked ? _green : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(7),
-                                    border: Border.all(color: isChecked ? _green : _muted),
-                                  ),
-                                  child: isChecked ? const Icon(Icons.check_rounded, color: Color(0xFF06210F), size: 16) : null,
-                                ),
+                                GlassCheckbox(checked: isChecked, size: 22),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         item.title,
@@ -155,11 +177,14 @@ class _ResumeScreenState extends State<ResumeScreen> {
                                           color: isChecked ? _muted : _white,
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          decoration: isChecked ? TextDecoration.lineThrough : null,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(item.why, style: const TextStyle(color: _muted, fontSize: 11, height: 1.4)),
+                                      const SizedBox(height: 8),
+                                      Text(item.why,
+                                          style: const TextStyle(
+                                              color: _muted,
+                                              fontSize: 11,
+                                              height: 1.4)),
                                     ],
                                   ),
                                 ),

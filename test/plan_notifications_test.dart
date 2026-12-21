@@ -144,4 +144,26 @@ void main() {
       expect(weekly.when.weekday, DateTime.sunday);
     });
   });
+
+  group('remind me times', () {
+    test('tonight rolls to tomorrow after 8pm', () {
+      expect(remindTime(RemindChoice.tonight, DateTime(2026, 12, 21, 10)),
+          DateTime(2026, 12, 21, 20));
+      expect(remindTime(RemindChoice.tonight, DateTime(2026, 12, 21, 21)),
+          DateTime(2026, 12, 22, 20));
+    });
+    test('in an hour waits out quiet hours', () {
+      expect(remindTime(RemindChoice.inAnHour, DateTime(2026, 12, 21, 10)),
+          DateTime(2026, 12, 21, 11));
+      expect(remindTime(RemindChoice.inAnHour, DateTime(2026, 12, 21, 23, 30)),
+          DateTime(2026, 12, 22, 7));
+      expect(remindTime(RemindChoice.inAnHour, DateTime(2026, 12, 21, 5, 30)),
+          DateTime(2026, 12, 21, 7));
+    });
+    test('tomorrow morning is 9am next day', () {
+      expect(
+          remindTime(RemindChoice.tomorrowMorning, DateTime(2026, 12, 21, 23)),
+          DateTime(2026, 12, 22, 9));
+    });
+  });
 }

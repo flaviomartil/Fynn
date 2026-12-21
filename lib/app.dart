@@ -1,19 +1,26 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'data/question_bank.dart';
 import 'screens/companies_screen.dart';
 import 'screens/gamification_screen.dart';
 import 'screens/question_bank_screen.dart';
 import 'screens/revision_screen.dart';
+import 'screens/streak_screens.dart';
 import 'screens/tools_screen.dart';
 import 'state/gamification.dart';
 import 'features/question_packs.dart';
+import 'features/app_update.dart';
 import 'state/notifications.dart';
 import 'state/practice_store.dart';
 import 'state/question_of_day.dart';
+import 'widgets/glass_switch.dart';
 import 'widgets/question_of_day_card.dart';
+import 'widgets/glass_button.dart';
 
 const _background = Color(0xFF050505);
 const _surface = Color(0xFF111113);
@@ -64,6 +71,24 @@ class _FynnExperienceState extends State<_FynnExperience> with SingleTickerProvi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
+    _maybeShowStreak();
+  }
+
+  // Streak celebration on app open, once per day only — Continue
+  // dismisses it and it stays away until tomorrow.
+  Future<void> _maybeShowStreak() async {
+    await Future<void>.delayed(const Duration(milliseconds: 2750));
+    if (!mounted || PracticeStore.instance.currentStreak < 1) return;
+    final prefs = await SharedPreferences.getInstance();
+    final today = PracticeStore.dateKey(DateTime.now());
+    if (prefs.getString('fynn_streak_shown_v1') == today) return;
+    await prefs.setString('fynn_streak_shown_v1', today);
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'streak'),
+      fullscreenDialog: true,
+      builder: (_) => const StreakCelebrationScreen(),
+    ));
   }
 
   // Android may keep the process alive in recents overnight, so main()
@@ -222,35 +247,40 @@ class _HomeScreenState extends State<_HomeScreen> {
                 final progress = placementQuestions.isEmpty ? 0.0 : finished / placementQuestions.length;
                 return CustomScrollView(slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(21, 16, 21, 28),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     sliver: SliverList(delegate: SliverChildListDelegate([
                       _BrandHeader(onSettings: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'settings'), builder: (_) => const _SettingsScreen()))),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
                       const Text('Your placement prep,\none step at a time.', style: TextStyle(color: _white, fontSize: 29, height: 1.14, fontWeight: FontWeight.w600, letterSpacing: -.8)),
-                      const SizedBox(height: 9),
+                      const SizedBox(height: 8),
                       const Text('Short answers. Clear thinking. Better interviews.', style: TextStyle(color: _muted, fontSize: 13, height: 1.4)),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 24),
                       _ProgressCard(completed: finished, total: placementQuestions.length, progress: progress),
-                      const SizedBox(height: 15),
+                      const SizedBox(height: 12),
                       Row(children: [
                         Expanded(child: _ShortcutCard(icon: Icons.bookmarks_outlined, title: 'Bookmarks', count: _store.bookmarks.length, onTap: () => _openSaved(bookmarks: true))),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Expanded(child: _ShortcutCard(icon: Icons.replay_rounded, title: 'Revise', count: _store.revise.length, onTap: () => _openSaved(revise: true))),
                       ]),
                       if (_store.dueRevisionCount > 0) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         _ReviseTodayCard(
                           count: _store.dueRevisionCount,
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'revision'), builder: (_) => const RevisionScreen())),
                         ),
                       ],
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       const QuestionOfDayCard(),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       _MockPracticeCard(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'quick_mock'), builder: (_) => const _MockInterviewScreen()))),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: 24),
                       const _ActivityCard(),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
+                      _QuestEntryCard(
+                        streak: _store.currentStreak,
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'quests'), builder: (_) => const QuestsScreen())),
+                      ),
+                      const SizedBox(height: 12),
                       _OfflineNote(),
                     ])),
                   ),
@@ -268,13 +298,13 @@ class _BrandHeader extends StatelessWidget {
   const _BrandHeader({required this.onSettings});
   final VoidCallback onSettings;
   @override
-  Widget build(BuildContext context) => Row(children: [
-        Container(width: 43, height: 43, decoration: BoxDecoration(color: _raised, borderRadius: BorderRadius.circular(13), border: Border.all(color: _border)), child: const CustomPaint(painter: _FynnMarkPainter(1))),
+  Widget build(BuildContext context) => SizedBox(height: 48, child: Row(children: [
+        Container(width: 40, height: 40, decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)), child: const CustomPaint(painter: _FynnMarkPainter(1))),
         const SizedBox(width: 12),
         const Text('Fynn', style: TextStyle(color: _white, fontSize: 21, fontWeight: FontWeight.w600, letterSpacing: 1.1)),
         const Spacer(),
-        IconButton(tooltip: 'Settings', onPressed: onSettings, icon: Container(width: 38, height: 38, decoration: BoxDecoration(shape: BoxShape.circle, color: _surface, border: Border.all(color: _border)), child: const Icon(Icons.tune_rounded, color: _silver, size: 18))),
-      ]);
+        IconButton(tooltip: 'Settings', onPressed: onSettings, icon: Container(width: 40, height: 40, decoration: BoxDecoration(shape: BoxShape.circle, color: _surface, border: Border.all(color: _border)), child: const Icon(Icons.tune_rounded, color: _silver, size: 18))),
+      ]));
 }
 
 class _ProgressCard extends StatelessWidget {
@@ -285,15 +315,15 @@ class _ProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_raised, _surface]), borderRadius: BorderRadius.circular(20), border: Border.all(color: _border)),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Expanded(child: Text('YOUR PREPARATION', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w600))), const Icon(Icons.north_east_rounded, color: _muted, size: 17)]),
           const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${(progress * 100).round()}%', style: const TextStyle(color: _white, fontSize: 31, height: 1, fontWeight: FontWeight.w600, letterSpacing: -1)), const SizedBox(width: 9), Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('$completed of $total questions completed', style: const TextStyle(color: _muted, fontSize: 11))))]),
-          const SizedBox(height: 15),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${(progress * 100).round()}%', style: const TextStyle(color: _white, fontSize: 31, height: 1, fontWeight: FontWeight.w600, letterSpacing: -1)), const Spacer(), Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('$completed of $total questions completed', textAlign: TextAlign.end, style: const TextStyle(color: _muted, fontSize: 11))))]),
+          const SizedBox(height: 12),
           ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress.clamp(0, 1).toDouble(), minHeight: 5, backgroundColor: const Color(0xFF343438), valueColor: const AlwaysStoppedAnimation<Color>(_silver))),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           const Text('A little practice, every day.', style: TextStyle(color: _silver, fontSize: 11)),
           const SizedBox(height: 12),
           const Divider(color: _border, height: 1),
@@ -342,7 +372,7 @@ class _ShortcutCard extends StatelessWidget {
   final int count;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Material(color: _surface, borderRadius: BorderRadius.circular(15), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(15), child: Container(padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13), decoration: BoxDecoration(border: Border.all(color: _border), borderRadius: BorderRadius.circular(15)), child: Row(children: [Icon(icon, color: _silver, size: 19), const SizedBox(width: 9), Expanded(child: Text(title, style: const TextStyle(color: _white, fontSize: 12, fontWeight: FontWeight.w500))), Text('$count', style: const TextStyle(color: _muted, fontSize: 11))]))));
+  Widget build(BuildContext context) => Material(color: _surface, borderRadius: BorderRadius.circular(16), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(16), child: Container(height: 48, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: BoxDecoration(border: Border.all(color: _border), borderRadius: BorderRadius.circular(16)), child: Row(children: [Icon(icon, color: _silver, size: 19), const SizedBox(width: 8), Expanded(child: Text(title, style: const TextStyle(color: _white, fontSize: 12, fontWeight: FontWeight.w500))), Text('$count', style: const TextStyle(color: _muted, fontSize: 11))]))));
 }
 
 const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -360,8 +390,8 @@ class _ActivityCardState extends State<_ActivityCard> {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: _border)),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
         child: AnimatedBuilder(
           animation: _store,
           builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -383,7 +413,7 @@ class _ActivityCardState extends State<_ActivityCard> {
                 ),
               ),
             ]),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             if (_range == 'this' || _range == 'last') _monthGrid(_range == 'this' ? DateTime.now() : DateTime(DateTime.now().year, DateTime.now().month - 1, 1))
             else _monthTotals(int.parse(_range)),
           ]),
@@ -465,27 +495,87 @@ class _ActivityCardState extends State<_ActivityCard> {
   }
 }
 
+class _QuestEntryCard extends StatelessWidget {
+  const _QuestEntryCard({required this.streak, required this.onTap});
+  final int streak;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: _surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: _border),
+            ),
+            child: Row(children: [
+              const Icon(Icons.local_fire_department_rounded,
+                  color: Color(0xFF8FE000), size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('$streak day streak · Quests',
+                        style: const TextStyle(
+                            color: _white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700)),
+                    const Text('See your monthly challenge and solo quests',
+                        style: TextStyle(color: _muted, fontSize: 11)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: _muted, size: 18),
+            ]),
+          ),
+        ),
+      );
+}
+
 class _OfflineNote extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(15), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.offline_bolt_outlined, color: _silver, size: 19), SizedBox(width: 10), Expanded(child: Text('Question bank works offline. Your saved progress stays on this device.', style: TextStyle(color: _muted, fontSize: 11, height: 1.4)))]));
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.offline_bolt_outlined, color: _silver, size: 19), SizedBox(width: 12), Expanded(child: Text('Question bank works offline. Your saved progress stays on this device.', style: TextStyle(color: _muted, fontSize: 11, height: 1.4)))]));
 }
 
 class _MockPracticeCard extends StatelessWidget {
   const _MockPracticeCard({required this.onTap});
   final VoidCallback onTap;
+
+  // Plain panel; the screen's one glass control is the black
+  // tinted Start button (40 md row).
   @override
-  Widget build(BuildContext context) => Material(
-        color: _raised,
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17), child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: _border)), child: Row(children: [
-          Container(width: 40, height: 40, decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.play_arrow_rounded, color: _silver)),
-          const SizedBox(width: 12),
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Quick mock interview', style: TextStyle(color: _white, fontSize: 13, fontWeight: FontWeight.w600)), SizedBox(height: 4), Text('5 random questions · rate your answers', style: TextStyle(color: _muted, fontSize: 10))])),
-          const Icon(Icons.arrow_forward_rounded, color: _silver, size: 17),
-        ]))),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            Icon(Icons.play_arrow_rounded, color: _silver, size: 20),
+            SizedBox(width: 8),
+            Expanded(child: Text('Quick mock interview', style: TextStyle(color: _white, fontSize: 14, fontWeight: FontWeight.w600))),
+          ]),
+          const SizedBox(height: 8),
+          const Text('5 random questions · rate your answers', style: TextStyle(color: _muted, fontSize: 11)),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: GlassButton.icon(
+              height: 40,
+              fontSize: 13,
+              horizontalPadding: 14,
+              onPressed: onTap,
+              icon: const Icon(Icons.play_arrow_rounded, size: 16),
+              label: const Text('Start mock'),
+            ),
+          ),
+        ]),
       );
 }
-
 
 class _MockInterviewScreen extends StatefulWidget {
   const _MockInterviewScreen();
@@ -522,7 +612,7 @@ class _MockInterviewScreenState extends State<_MockInterviewScreen> {
         const SizedBox(height: 13),
         Text('${placementSections[int.parse(question.section)].name}  ·  ${question.difficulty.toUpperCase()}', style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: .4)),
         const SizedBox(height: 27),
-        if (!_showAnswer) OutlinedButton.icon(onPressed: () => setState(() => _showAnswer = true), icon: const Icon(Icons.visibility_outlined), label: const Text('Reveal sample answer'), style: OutlinedButton.styleFrom(foregroundColor: _white, side: const BorderSide(color: _border), minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))))
+        if (!_showAnswer) OutlinedButton.icon(onPressed: () => setState(() => _showAnswer = true), icon: const Icon(Icons.visibility_outlined), label: const Text('Reveal sample answer'), style: OutlinedButton.styleFrom(foregroundColor: _white, side: const BorderSide(color: _border), minimumSize: const Size.fromHeight(48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))))
         else ...[
           Row(children: [const Expanded(child: Text('SAMPLE ANSWER', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w700))), _LanguageMini(label: 'EN', active: !_hinglish, onTap: () => setState(() => _hinglish = false)), const SizedBox(width: 6), _LanguageMini(label: 'HI', active: _hinglish, onTap: () => setState(() => _hinglish = true))]),
           const SizedBox(height: 10),
@@ -580,7 +670,7 @@ class _MockScorecardScreen extends StatelessWidget {
       const SizedBox(height: 10),
       ...List.generate(questions.length, (i) => Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: _border)), child: Row(children: [Expanded(child: Text(questions[i].question, style: const TextStyle(color: _white, fontSize: 12.5, height: 1.35))), const SizedBox(width: 10), Text('${ratings[i]}/5', style: const TextStyle(color: _silver, fontSize: 13, fontWeight: FontWeight.w700))]))),
       const SizedBox(height: 12),
-      SizedBox(height: 49, child: FilledButton(onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst), style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Back to home'))),
+      SizedBox(height: 49, child: GlassButton(onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst), style: FilledButton.styleFrom(backgroundColor: _silver, foregroundColor: _background, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: const Text('Back to home'))),
     ]));
   }
 }
@@ -588,22 +678,27 @@ class _MockScorecardScreen extends StatelessWidget {
 class _SettingsScreen extends StatelessWidget {
   const _SettingsScreen();
   @override
-  Widget build(BuildContext context) => Scaffold(backgroundColor: _background, appBar: AppBar(title: const Text('Settings')), body: Padding(padding: const EdgeInsets.all(21), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => Scaffold(backgroundColor: _background, appBar: AppBar(title: const Text('Settings')), body: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     const Text('APP PREFERENCES', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
-    const SizedBox(height: 13),
-    Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.dark_mode_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Black & silver theme', style: TextStyle(color: _white, fontSize: 14))), Text('ON', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.2))])),
-    const SizedBox(height: 11),
-    Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.cloud_off_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Questions available offline', style: TextStyle(color: _white, fontSize: 14)))])),
-    const SizedBox(height: 11),
+    const SizedBox(height: 12),
+    Container(height: 48, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: const Row(children: [Icon(Icons.cloud_off_outlined, color: _silver, size: 20), SizedBox(width: 8), Expanded(child: Text('Questions available offline', style: TextStyle(color: _white, fontSize: 14)))])),
+    const SizedBox(height: 12),
     const _NotificationSettings(),
-    const SizedBox(height: 11),
+    const SizedBox(height: 12),
     const _PackUpdateSettings(),
     const SizedBox(height: 24),
     const Text('PROGRESS', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
-    const SizedBox(height: 10),
-    OutlinedButton.icon(onPressed: () => _confirmReset(context), icon: const Icon(Icons.restart_alt_rounded), label: const Text('Reset completed and revise marks'), style: OutlinedButton.styleFrom(foregroundColor: _silver, side: const BorderSide(color: _border), minimumSize: const Size.fromHeight(49), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
-    const SizedBox(height: 25),
-    const Text('Fynn', style: TextStyle(color: _muted, fontSize: 12)),
+    const SizedBox(height: 12),
+    OutlinedButton.icon(onPressed: () => _confirmReset(context), icon: const Icon(Icons.restart_alt_rounded), label: const Text('Reset completed and revise marks'), style: OutlinedButton.styleFrom(foregroundColor: _silver, side: const BorderSide(color: _border), minimumSize: const Size.fromHeight(48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
+    const SizedBox(height: 24),
+    const Text('ABOUT', style: TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+    const SizedBox(height: 12),
+    _SettingsRow(icon: Icons.share_outlined, label: 'Share Fynn', onTap: () => Share.share('Preparing for placement interviews? Try Fynn — 882 interview questions with simple English + Hinglish answers, works offline. Download: https://fynn.r1shabh.me')),
+    const SizedBox(height: 12),
+    _SettingsRow(icon: Icons.lock_outline_rounded, label: 'Privacy Policy', onTap: () => launchUrl(Uri.parse('https://fynn.r1shabh.me/privacy'), mode: LaunchMode.externalApplication)),
+    const SizedBox(height: 12),
+    // Keep in sync with pubspec version.
+    const Text('Fynn v1.5.0', style: TextStyle(color: _muted, fontSize: 12)),
   ])));
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -613,7 +708,16 @@ class _SettingsScreen extends StatelessWidget {
 }
 
 
-/// Notifications on/off + test button. Max 2/day, quiet hours
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(16), child: Container(height: 48, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)), child: Row(children: [Icon(icon, color: _silver, size: 20), const SizedBox(width: 8), Expanded(child: Text(label, style: const TextStyle(color: _white, fontSize: 14))), const Icon(Icons.chevron_right_rounded, color: _muted, size: 18)])));
+}
+
+/// Notifications on/off glass switch. Max 2/day, quiet hours
 /// 11pm-7am — the copy says so, so the user trusts the switch.
 class _NotificationSettings extends StatefulWidget {
   const _NotificationSettings();
@@ -633,44 +737,22 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.notifications_outlined, color: _silver),
-            const SizedBox(width: 12),
-            const Expanded(child: Text('Notifications', style: TextStyle(color: _white, fontSize: 14))),
-            Switch(
-              value: _enabled ?? true,
-              activeThumbColor: _green,
-              onChanged: (v) async {
-                setState(() => _enabled = v);
-                await setNotificationsEnabled(v);
-                if (v) {
-                  await requestNotificationPermission();
-                  await scheduleEngagementNotifications();
-                }
-              },
-            ),
-          ]),
-          const Text('Subah 9 baje Question of the Day, streak aur drive reminders. Din me zyada se zyada 2, raat 11 se subah 7 tak bilkul nahi.',
-              style: TextStyle(color: _muted, fontSize: 11, height: 1.45)),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () async {
-              final ok = await sendTestNotification();
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(ok
-                    ? 'Test notification bhej diya — upar dekho.'
-                    : 'Notification permission band hai. Phone Settings > Apps > Fynn > Notifications on karo.'),
-              ));
+        child: Center(child: GlassSwitch(
+            value: _enabled ?? true,
+            label: 'Notifications',
+            onChanged: (v) async {
+              setState(() => _enabled = v);
+              await setNotificationsEnabled(v);
+              if (v) {
+                await requestNotificationPermission();
+                await scheduleQuestionOfDayNotifications();
+                await scheduleEngagementNotifications();
+              }
             },
-            icon: const Icon(Icons.send_outlined, size: 16),
-            label: const Text('Test notification bhejo'),
-            style: OutlinedButton.styleFrom(foregroundColor: _silver, side: const BorderSide(color: _border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-          ),
-        ]),
+          )),
       );
 }
 
@@ -683,30 +765,57 @@ class _PackUpdateSettings extends StatefulWidget {
 
 class _PackUpdateSettingsState extends State<_PackUpdateSettings> {
   bool _checking = false;
+  AppUpdateInfo? _update;
+  String? _status;
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: _border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [Icon(Icons.system_update_outlined, color: _silver), SizedBox(width: 12), Expanded(child: Text('Question updates', style: TextStyle(color: _white, fontSize: 14)))]),
-          const SizedBox(height: 6),
-          Text('Pack v${QuestionPackStore.instance.version} installed. Naye sawal bina app update kiye aa sakte hain — check karne par hi internet use hoga.',
+          const Row(children: [Icon(Icons.system_update_outlined, color: _silver, size: 20), SizedBox(width: 8), Expanded(child: Text('Updates', style: TextStyle(color: _white, fontSize: 14)))]),
+          const SizedBox(height: 12),
+          Text('Pack v${QuestionPackStore.instance.version} installed. Tap below to get new questions. Internet is used only when you tap.',
               style: const TextStyle(color: _muted, fontSize: 11, height: 1.45)),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
+          const SizedBox(height: 12),
+          GlassButton.icon(
+            height: 40,
+            fontSize: 13,
+            horizontalPadding: 14,
             onPressed: _checking
                 ? null
                 : () async {
-                    setState(() => _checking = true);
+                    setState(() { _checking = true; _status = null; });
+                    final update = await checkAppUpdate();
                     final outcome = await QuestionPackStore.instance.checkForUpdates();
                     if (!mounted) return;
-                    setState(() => _checking = false);
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(outcome.message)));
+                    setState(() {
+                      _checking = false;
+                      _update = (update != null && update.updateAvailable) ? update : null;
+                      _status = update == null
+                          ? 'Could not check for updates. ${outcome.message}'
+                          : update.updateAvailable
+                              ? 'Version ${update.latestVersion} is available. ${outcome.message}'
+                              : 'You are on the latest version. ${outcome.message}';
+                    });
                   },
-            icon: const Icon(Icons.refresh_rounded, size: 16),
-            label: Text(_checking ? 'Check kar raha hun…' : 'Naye sawal check karo'),
-            style: OutlinedButton.styleFrom(foregroundColor: _silver, side: const BorderSide(color: _border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-          ),
+            icon: const Icon(Icons.refresh_rounded, size: 15),
+            label: Text(_checking ? 'Checking…' : 'Check for update'),
+                      ),
+          if (_status != null) ...[
+            const SizedBox(height: 12),
+            Text(_status!, style: const TextStyle(color: _muted, fontSize: 11, height: 1.45)),
+          ],
+          if (_update != null) ...[
+            const SizedBox(height: 12),
+            GlassButton.icon(
+              height: 40,
+              fontSize: 13,
+              horizontalPadding: 14,
+              onPressed: () => launchUrl(Uri.parse(_update!.downloadUrl), mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.download_rounded, size: 15),
+              label: Text('Update to v${_update!.latestVersion}'),
+            ),
+          ],
         ]),
       );
 }
@@ -719,21 +828,21 @@ class _ReviseTodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: _surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: _green)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: _green)),
             child: Row(children: [
               const Icon(Icons.replay_rounded, color: _green, size: 22),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Revise today: $count ${count == 1 ? 'question' : 'questions'}', style: const TextStyle(color: _white, fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 3),
-                  const Text('Weak wale questions wapas aaye hain. 2 minute lagega.', style: TextStyle(color: _muted, fontSize: 11, height: 1.35)),
+                  const SizedBox(height: 4),
+                  const Text('Weak questions are back. It takes 2 minutes.', style: TextStyle(color: _muted, fontSize: 11, height: 1.35)),
                 ]),
               ),
               const Icon(Icons.arrow_outward_rounded, color: _muted, size: 16),

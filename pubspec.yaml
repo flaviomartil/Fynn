@@ -1,7 +1,7 @@
 name: fynn_placement_prep
 description: Offline-first placement interview practice with bilingual answers.
 publish_to: 'none'
-version: 1.4.0+8
+version: 1.5.0+9
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -19,6 +19,7 @@ dependencies:
   share_plus: ^10.1.4
   path_provider: ^2.1.5
   speech_to_text: ^7.5.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

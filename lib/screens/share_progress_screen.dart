@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../data/question_bank.dart';
 import '../share/progress_card.dart';
 import '../state/practice_store.dart';
+import '../widgets/glass_button.dart';
 
 // Same palette as lib/app.dart — copied so the screen matches the app
 // without importing its private constants.
@@ -67,7 +68,7 @@ class _ShareProgressScreenState extends State<ShareProgressScreen> {
                   const SizedBox(height: 24),
                   SizedBox(
                     height: 52,
-                    child: FilledButton.icon(
+                    child: GlassButton.icon(
                       onPressed: _sharing ? null : _share,
                       icon: _sharing
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _background))

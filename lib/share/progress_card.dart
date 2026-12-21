@@ -43,16 +43,42 @@ class ProgressShareCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/fynn-logo.webp', width: 40, height: 40, fit: BoxFit.cover)),
+            ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset('assets/fynn-logo.webp',
+                    width: 40,
+                    height: 40,
+                    cacheWidth: 80,
+                    cacheHeight: 80,
+                    fit: BoxFit.cover)),
             const SizedBox(width: 12),
-            const Text('Fynn', style: TextStyle(color: _white, fontSize: 17, fontWeight: FontWeight.w700, fontFamily: 'Roboto', letterSpacing: 1.1)),
+            const Text('Fynn',
+                style: TextStyle(
+                    color: _white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Roboto',
+                    letterSpacing: 1.1)),
             const Spacer(),
-            const Text('PLACEMENT PREP', style: TextStyle(color: _muted, fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.w600)),
+            const Text('PLACEMENT PREP',
+                style: TextStyle(
+                    color: _muted,
+                    fontSize: 8,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600)),
           ]),
           const SizedBox(height: 28),
-          Text('$percent%', style: const TextStyle(color: _white, fontSize: 64, height: 1, fontWeight: FontWeight.w700, fontFamily: 'Roboto', letterSpacing: -1.5)),
+          Text('$percent%',
+              style: const TextStyle(
+                  color: _white,
+                  fontSize: 64,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Roboto',
+                  letterSpacing: -1.5)),
           const SizedBox(height: 8),
-          Text('$completed of $total questions completed', style: const TextStyle(color: _muted, fontSize: 13)),
+          Text('$completed of $total questions completed',
+              style: const TextStyle(color: _muted, fontSize: 13)),
           const SizedBox(height: 18),
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
@@ -65,14 +91,23 @@ class ProgressShareCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Row(children: [
-            Expanded(child: _ShareStat(icon: Icons.local_fire_department_rounded, label: '$streak-day streak')),
+            Expanded(
+                child: _ShareStat(
+                    icon: Icons.local_fire_department_rounded,
+                    label: '$streak-day streak')),
             const SizedBox(width: 10),
-            Expanded(child: _ShareStat(icon: Icons.calendar_month_rounded, label: daysThisMonth == 1 ? '1 day active this month' : '$daysThisMonth days active this month')),
+            Expanded(
+                child: _ShareStat(
+                    icon: Icons.calendar_month_rounded,
+                    label: daysThisMonth == 1
+                        ? '1 day active this month'
+                        : '$daysThisMonth days active this month')),
           ]),
           const SizedBox(height: 24),
           const Divider(color: _border, height: 1),
           const SizedBox(height: 14),
-          const Text('Fynn — placement prep', style: TextStyle(color: _muted, fontSize: 11)),
+          const Text('Fynn — placement prep',
+              style: TextStyle(color: _muted, fontSize: 11)),
         ],
       ),
     );
@@ -95,8 +130,14 @@ class _ShareStat extends StatelessWidget {
         child: Row(children: [
           Icon(icon, color: _green, size: 17),
           const SizedBox(width: 8),
-          Expanded(child: Text(label, style: const TextStyle(color: _silver, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: 'Roboto', height: 1.3))),
+          Expanded(
+              child: Text(label,
+                  style: const TextStyle(
+                      color: _silver,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Roboto',
+                      height: 1.3))),
         ]),
       );
 }
-

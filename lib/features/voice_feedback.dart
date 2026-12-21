@@ -225,36 +225,36 @@ String _verdict({
   required int total,
 }) {
   if (wordCount == 0) {
-    return 'Kuch suna nahi — mic check karke phir se bolo.';
+    return 'Nothing heard — check your mic and try again.';
   }
   if (wordCount < 15) {
-    return 'Bahut chhota jawab hai — 4-5 line me example ke saath bolo.';
+    return 'That answer is very short — speak 4-5 lines with an example.';
   }
 
   final parts = <String>[];
   final coverage = total == 0 ? 0.0 : covered / total;
   if (coverage >= 0.6) {
-    parts.add('Main points cover ho gaye, solid jawab');
+    parts.add('Main points covered, solid answer');
   } else if (coverage >= 0.3) {
-    parts.add('Kuch main points aaye, kuch reh gaye');
+    parts.add('Some main points covered, some missed');
   } else {
-    parts.add('Main points miss ho gaye — model answer dekh ke retry karo');
+    parts.add('Main points missed — check the model answer and retry');
   }
 
   if (wordsPerMinute > 0 && wordsPerMinute < 90) {
-    parts.add('speed thodi slow hai, flow badhao');
+    parts.add('pace is a little slow, pick up the flow');
   } else if (wordsPerMinute > 170) {
-    parts.add('bahut tez bol rahe ho, thoda slow karo');
+    parts.add('you are speaking too fast, slow down a little');
   } else if (wordsPerMinute > 0) {
-    parts.add('speed sahi hai');
+    parts.add('pace is right');
   }
 
   if (fillerCount >= 6) {
-    parts.add('filler words ($fillerCount) kam karo, pause lena better hai');
+    parts.add('reduce filler words ($fillerCount), pausing is better');
   } else if (fillerCount > 0) {
-    parts.add('filler words control me hain');
+    parts.add('filler words are under control');
   } else {
-    parts.add('ek bhi filler nahi, clean bola');
+    parts.add('zero fillers, clean delivery');
   }
 
   return '${parts.join('; ')}.';

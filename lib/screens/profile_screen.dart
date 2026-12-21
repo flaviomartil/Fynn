@@ -1,13 +1,17 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/perf_glass.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../state/cloud_backup.dart';
 import '../state/gamification.dart';
 import '../state/practice_store.dart';
 import '../state/user_data.dart';
+import '../widgets/scroll_reveal.dart';
+import 'streak_screens.dart';
 
 // Exact recreation of Rishabh's Student Profile — LiquidGlass code:
 // ambient blue/green glow bg, floating glass pill header, glass identity
@@ -30,6 +34,8 @@ const _avatars = [
   ('cat', 'Cool Cat', 'assets/profile-cat.jpg'),
   ('fox', 'Coder Fox', 'assets/profile-fox.jpg'),
   ('owl', 'Grad Owl', 'assets/profile-owl.jpg'),
+  ('cat2', 'Green Cat', 'assets/cat-level2.webp'),
+  ('cat5', 'Legend Cat', 'assets/cat-level5.webp'),
 ];
 const _years = ['1st year', '2nd year', '3rd year', '4th year', 'Passed out'];
 const _tracks = ['SDE Intern', 'Full-Stack', 'Data & ML', 'Core CS'];
@@ -53,7 +59,8 @@ BoxDecoration _glass({double radius = 24, bool subtle = false}) =>
       border: Border.all(
           color: Colors.white.withValues(alpha: subtle ? 0.16 : 0.20)),
       boxShadow: const [
-        BoxShadow(color: Color(0x5C000000), blurRadius: 36, offset: Offset(0, 16)),
+        BoxShadow(
+            color: Color(0x5C000000), blurRadius: 36, offset: Offset(0, 16)),
       ],
     );
 
@@ -69,7 +76,8 @@ BoxDecoration _pill() => BoxDecoration(
       borderRadius: BorderRadius.circular(999),
       border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
       boxShadow: const [
-        BoxShadow(color: Color(0x42000000), blurRadius: 18, offset: Offset(0, 6)),
+        BoxShadow(
+            color: Color(0x42000000), blurRadius: 18, offset: Offset(0, 6)),
       ],
     );
 
@@ -82,16 +90,9 @@ BoxDecoration _cta({double radius = 999}) => BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: const Color(0x73ADC6FF)),
       boxShadow: const [
-        BoxShadow(color: Color(0x73004493), blurRadius: 28, offset: Offset(0, 10)),
+        BoxShadow(
+            color: Color(0x73004493), blurRadius: 28, offset: Offset(0, 10)),
       ],
-    );
-
-Widget _blurred(Widget child, double radius) => ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: child,
-      ),
     );
 
 class ProfileScreen extends StatefulWidget {
@@ -101,11 +102,13 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final _username = TextEditingController(text: UserProfile.username.value ?? '');
+  final _username =
+      TextEditingController(text: UserProfile.username.value ?? '');
   final _email = TextEditingController(text: UserProfile.email.value ?? '');
   final _college = TextEditingController(text: UserProfile.college.value ?? '');
   final _branch = TextEditingController(text: UserProfile.branch.value ?? '');
-  final _linkedin = TextEditingController(text: UserProfile.linkedin.value ?? '');
+  final _linkedin =
+      TextEditingController(text: UserProfile.linkedin.value ?? '');
   final _github = TextEditingController(text: UserProfile.github.value ?? '');
   String? _year = UserProfile.year.value;
   final _focusNodes = <TextEditingController, FocusNode>{};
@@ -124,17 +127,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final saved = UserProfile.status.value;
     final i = _statuses.indexWhere((s) => s.$1 == saved);
     if (i >= 0) _statusIdx = i;
-    for (final c in [_username, _college, _branch, _email, _linkedin, _github]) {
+    for (final c in [
+      _username,
+      _college,
+      _branch,
+      _email,
+      _linkedin,
+      _github
+    ]) {
       c.addListener(() => setState(() {}));
     }
-    Gamification.totalXp().then((xp) {
-      if (mounted) setState(() => _xp = xp);
-    });
+    Gamification.refreshXp();
+    Gamification.xpNotifier.addListener(_onXp);
+  }
+
+  void _onXp() {
+    if (mounted) setState(() => _xp = Gamification.xpNotifier.value);
   }
 
   @override
   void dispose() {
-    for (final c in [_username, _email, _college, _branch, _linkedin, _github]) {
+    Gamification.xpNotifier.removeListener(_onXp);
+    for (final c in [
+      _username,
+      _email,
+      _college,
+      _branch,
+      _linkedin,
+      _github
+    ]) {
       c.dispose();
     }
     for (final node in _focusNodes.values) {
@@ -160,14 +181,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const Icon(Icons.check_circle_outline_rounded,
             color: _secondary, size: 18),
         const SizedBox(width: 8),
-        Text(msg, style: const TextStyle(color: _onSurface, fontSize: 12)),
+        Text(msg, style: const TextStyle(color: _onSurface, fontSize: 10)),
       ]),
     ));
   }
 
   Future<void> _pickPhoto() async {
     final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery, maxWidth: 512, maxHeight: 512, imageQuality: 70);
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 70);
     if (picked == null) return;
     await UserProfile.savePhoto(base64Encode(await picked.readAsBytes()));
     if (mounted) setState(() {});
@@ -184,13 +208,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _saving = true;
       _error = null;
     });
+    // Signed in and name changed? It must stay unique across users.
+    if (CloudBackup.normalizeUsername(_username.text) !=
+        CloudBackup.normalizeUsername(UserProfile.username.value ?? '')) {
+      final claimed = await CloudBackup.claimUsername(_username.text);
+      if (claimed == false) {
+        if (mounted) {
+          setState(() {
+            _saving = false;
+            _error = 'That username is taken. Try another one.';
+          });
+        }
+        return;
+      }
+    }
     await UserProfile.save(_username.text);
+    CloudBackup.backupSoon();
     await UserProfile.saveEmail(_email.text);
-    await UserProfile.saveField(UserProfile.collegeKey, UserProfile.college, _college.text);
-    await UserProfile.saveField(UserProfile.branchKey, UserProfile.branch, _branch.text);
-    await UserProfile.saveField(UserProfile.yearKey, UserProfile.year, _year ?? '');
-    await UserProfile.saveField(UserProfile.linkedinKey, UserProfile.linkedin, _linkedin.text);
-    await UserProfile.saveField(UserProfile.githubKey, UserProfile.github, _github.text);
+    await UserProfile.saveField(
+        UserProfile.collegeKey, UserProfile.college, _college.text);
+    await UserProfile.saveField(
+        UserProfile.branchKey, UserProfile.branch, _branch.text);
+    await UserProfile.saveField(
+        UserProfile.yearKey, UserProfile.year, _year ?? '');
+    await UserProfile.saveField(
+        UserProfile.linkedinKey, UserProfile.linkedin, _linkedin.text);
+    await UserProfile.saveField(
+        UserProfile.githubKey, UserProfile.github, _github.text);
     await UserProfile.saveField(
         UserProfile.statusKey, UserProfile.status, _statuses[_statusIdx].$1);
     await UserProfile.saveTracks(_selectedTracks.toList());
@@ -211,7 +255,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           color: _primary.withValues(alpha: 0.3),
           image: photo != null
               ? DecorationImage(
-                  image: MemoryImage(base64Decode(photo)), fit: BoxFit.cover)
+                  image: ResizeImage(MemoryImage(base64Decode(photo)),
+                      width: (size * 2).round(), height: (size * 2).round()),
+                  fit: BoxFit.cover)
               : null,
         ),
         child: photo == null
@@ -223,6 +269,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       .$3,
                   width: size,
                   height: size,
+                  cacheWidth: (size * 2).round(),
+                  cacheHeight: (size * 2).round(),
                   fit: BoxFit.cover,
                 ),
               )
@@ -234,10 +282,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _avatarModal(int level) {
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: fynnSheetAnimation,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(16),
-        child: _blurred(
+        child: blurredSheet(
           Container(
             padding: const EdgeInsets.all(20),
             decoration: _glass(),
@@ -245,10 +294,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 const Text('Choose your avatar',
                     style: TextStyle(
-                        color: _onSurface, fontSize: 17, fontWeight: FontWeight.w600)),
+                        color: _onSurface,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600)),
                 IconButton(
                     onPressed: () => Navigator.pop(ctx),
-                    icon: const Icon(Icons.close_rounded, color: _variant, size: 20)),
+                    icon: const Icon(Icons.close_rounded,
+                        color: _variant, size: 20)),
               ]),
               const SizedBox(height: 16),
               Row(children: [
@@ -279,22 +331,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Column(children: [
                           ClipOval(
                             child: Image.asset(asset,
-                                width: 64, height: 64, fit: BoxFit.cover),
+                                width: 48,
+                                height: 48,
+                                cacheWidth: 96,
+                                cacheHeight: 96,
+                                fit: BoxFit.cover),
                           ),
                           const SizedBox(height: 4),
                           Text(label,
-                              style: const TextStyle(color: _onSurface, fontSize: 12)),
+                              style: const TextStyle(
+                                  color: _onSurface, fontSize: 12)),
                         ]),
                       ),
                     ),
                   ),
-                  if (id != 'owl') const SizedBox(width: 12),
+                  if (id != 'cat5') const SizedBox(width: 8),
                 ],
               ]),
               const SizedBox(height: 8),
             ]),
           ),
           24,
+          sigma: 18,
         ),
       ),
     );
@@ -309,14 +367,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         border: divider
             ? Border(
-                bottom: BorderSide(color: _outlineVariant.withValues(alpha: 0.25)))
+                bottom:
+                    BorderSide(color: _outlineVariant.withValues(alpha: 0.25)))
             : null,
       ),
       child: Row(children: [
         Icon(icon, color: _primary, size: 20),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: const TextStyle(color: _variant, fontSize: 12)),
             TextField(
               controller: c,
@@ -338,16 +398,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           behavior: HitTestBehavior.opaque,
           onTap: () {
             setState(() => _editing.add(c));
-            c.selection =
-                TextSelection.collapsed(offset: c.text.length);
+            c.selection = TextSelection.collapsed(offset: c.text.length);
             focusNode.requestFocus();
           },
           child: Padding(
             padding: const EdgeInsets.only(left: 8),
             child: Icon(Icons.edit_outlined,
-                color: editing
-                    ? _primary
-                    : _variant.withValues(alpha: 0.55),
+                color: editing ? _primary : _variant.withValues(alpha: 0.55),
                 size: 14),
           ),
         ),
@@ -365,7 +422,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             : BoxDecoration(
                 color: _surfaceHigh.withValues(alpha: 0.55),
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: _outlineVariant.withValues(alpha: 0.4)),
+                border:
+                    Border.all(color: _outlineVariant.withValues(alpha: 0.4)),
               ),
         child: Text(label,
             style: TextStyle(
@@ -381,18 +439,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final store = PracticeStore.instance;
     final level = Gamification.levelForXp(_xp);
     final since = UserProfile.memberSince.value;
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     final collegeBranch = [
       if (_college.text.trim().isNotEmpty) _college.text.trim(),
       if (_branch.text.trim().isNotEmpty) _branch.text.trim(),
     ].join(' · ');
     final statDetails = {
-      'xp': ('XP Breakdown',
-          'Earn XP by solving DSA, Aptitude, and Core CS placement questions. Reach 500 XP for Level 2.'),
-      'streak': ('Daily Streak',
-          'Solve at least 1 placement question every day to light up your streak flame.'),
-      'questions': ('Questions Done',
-          'Track your solved count across Arrays, Trees, DBMS, OS, and Quantitative Aptitude.'),
+      'xp': (
+        'XP Breakdown',
+        'Earn XP by solving DSA, Aptitude, and Core CS placement questions. Reach 500 XP for Level 2.'
+      ),
+      'streak': (
+        'Daily Streak',
+        'Solve at least 1 placement question every day to light up your streak flame.'
+      ),
+      'questions': (
+        'Questions Done',
+        'Track your solved count across Arrays, Trees, DBMS, OS, and Quantitative Aptitude.'
+      ),
     };
 
     return Scaffold(
@@ -435,27 +512,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         SafeArea(
           child: ListView(
+            physics: const SmoothScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 128),
             children: [
               // Floating glass pill navigation
-              _blurred(
+              glassCard(
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: _pill(),
                   child: Row(children: [
-                    const Text('Profile',
-                        style: TextStyle(
-                            color: _onSurface,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.3)),
+                    const Expanded(
+                      child: Text('Profile',
+                          style: TextStyle(
+                              color: _onSurface,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3)),
+                    ),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              settings:
+                                  const RouteSettings(name: 'share_progress'),
+                              builder: (_) => const ShareProgressPage())),
+                      child: const Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Icon(Icons.share_rounded,
+                            color: _onSurface, size: 20),
+                      ),
+                    ),
                   ]),
                 ),
                 999,
               ),
               const SizedBox(height: 16),
               // Identity hero card
-              _blurred(
+              glassCard(
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: _glass(),
@@ -507,7 +601,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                               ]),
                               const SizedBox(height: 4),
-                              Text('Level $level · ${Gamification.levelName(level)}',
+                              Text(
+                                  'Level $level · ${Gamification.levelName(level)}',
                                   style: const TextStyle(
                                       color: _onSurface,
                                       fontSize: 14,
@@ -519,8 +614,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   if (since != null)
                                     '${months[since.month - 1]} ${since.year}',
                                 ].join(' · '),
-                                style:
-                                    const TextStyle(color: _variant, fontSize: 12),
+                                style: const TextStyle(
+                                    color: _variant, fontSize: 12),
                               ),
                             ]),
                       ),
@@ -538,7 +633,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               const Text('Placement profile completeness',
-                                  style: TextStyle(color: _variant, fontSize: 12)),
+                                  style:
+                                      TextStyle(color: _variant, fontSize: 12)),
                               Text('$_completeness%',
                                   style: const TextStyle(
                                       color: _primary,
@@ -551,7 +647,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: LinearProgressIndicator(
                             value: _completeness / 100,
                             minHeight: 6,
-                            backgroundColor: _surfaceHighest.withValues(alpha: 0.6),
+                            backgroundColor:
+                                _surfaceHighest.withValues(alpha: 0.6),
                             valueColor:
                                 const AlwaysStoppedAnimation(_primaryContainer),
                           ),
@@ -564,53 +661,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 16),
               // 3 metric tiles
-              Row(children: [
-                for (final (key, value, label, icon, color) in [
-                  ('xp', '$_xp', 'XP', Icons.bolt_rounded, _primary),
-                  ('streak', '${store.currentStreak}', 'Day streak',
-                      Icons.local_fire_department_rounded, _secondary),
-                  ('questions', '${store.done.length}', 'Questions',
-                      Icons.task_alt_rounded, _tertiary),
-                ]) ...[
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _statKey = key),
-                      child: _blurred(
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: _glass(radius: 18, subtle: true),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(value,
-                                          style: TextStyle(
-                                              color: key == 'streak'
-                                                  ? _secondary
-                                                  : _onSurface,
-                                              fontSize: 19,
-                                              fontWeight: FontWeight.w600)),
-                                      Icon(icon, color: color, size: 20),
-                                    ]),
-                                const SizedBox(height: 8),
-                                Text(label,
-                                    style: const TextStyle(
-                                        color: _variant, fontSize: 12)),
-                              ]),
-                        ),
-                        18,
+              RevealOnScroll(
+                  delayMs: 60,
+                  child: Row(children: [
+                    for (final (key, value, label, icon, color) in [
+                      ('xp', '$_xp', 'XP', Icons.bolt_rounded, _primary),
+                      (
+                        'streak',
+                        '${store.currentStreak}',
+                        'Day streak',
+                        Icons.local_fire_department_rounded,
+                        _secondary
                       ),
-                    ),
-                  ),
-                  if (key != 'questions') const SizedBox(width: 12),
-                ],
-              ]),
+                      (
+                        'questions',
+                        '${store.done.length}',
+                        'Questions',
+                        Icons.task_alt_rounded,
+                        _tertiary
+                      ),
+                    ]) ...[
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _statKey = key),
+                          child: glassCard(
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: _glass(radius: 18, subtle: true),
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(value,
+                                              style: TextStyle(
+                                                  color: key == 'streak'
+                                                      ? _secondary
+                                                      : _onSurface,
+                                                  fontSize: 19,
+                                                  fontWeight: FontWeight.w600)),
+                                          Icon(icon, color: color, size: 20),
+                                        ]),
+                                    const SizedBox(height: 8),
+                                    Text(label,
+                                        style: const TextStyle(
+                                            color: _variant, fontSize: 12)),
+                                  ]),
+                            ),
+                            18,
+                          ),
+                        ),
+                      ),
+                      if (key != 'questions') const SizedBox(width: 12),
+                    ],
+                  ])),
               if (_statKey != null) ...[
                 const SizedBox(height: 16),
-                _blurred(
+                glassCard(
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: _glass(radius: 18),
@@ -633,8 +742,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ]),
                           const SizedBox(height: 4),
                           Text(statDetails[_statKey]!.$2,
-                              style:
-                                  const TextStyle(color: _variant, fontSize: 12)),
+                              style: const TextStyle(
+                                  color: _variant, fontSize: 12)),
                         ]),
                   ),
                   18,
@@ -642,7 +751,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
               const SizedBox(height: 16),
               // Segmented pill tabs
-              _blurred(
+              glassCard(
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -651,11 +760,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Colors.white.withValues(alpha: 0.03),
                     ]),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.16)),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.16)),
                   ),
                   child: Row(children: [
-                    for (final (i, label) in ['Details', 'Links', 'Badges'].indexed)
+                    for (final (i, label)
+                        in ['Details', 'Links', 'Badges'].indexed)
                       Expanded(
                         child: GestureDetector(
                           onTap: () => setState(() => _tab = i),
@@ -677,12 +787,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               if (_tab == 0) ...[
-                _blurred(
+                glassCard(
                   Container(
                     decoration: _glass(),
                     child: Column(children: [
-                      _field(_username, 'Username', Icons.person_outline_rounded),
-                      _field(_email, 'Email (optional)', Icons.mail_outline_rounded,
+                      _field(
+                          _username, 'Username', Icons.person_outline_rounded),
+                      _field(_email, 'Email (optional)',
+                          Icons.mail_outline_rounded,
                           keyboard: TextInputType.emailAddress),
                       _field(_college, 'College', Icons.school_outlined),
                       _field(_branch, 'Branch', Icons.account_tree_outlined,
@@ -692,7 +804,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   24,
                 ),
                 const SizedBox(height: 12),
-                _blurred(
+                glassCard(
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: _glass(),
@@ -712,7 +824,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   24,
                 ),
               ] else if (_tab == 1) ...[
-                _blurred(
+                glassCard(
                   Container(
                     decoration: _glass(),
                     child: Column(children: [
@@ -728,7 +840,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   24,
                 ),
                 const SizedBox(height: 12),
-                _blurred(
+                glassCard(
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: _glass(),
@@ -753,34 +865,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   24,
                 ),
               ] else ...[
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.25,
-                  children: [
-                    _badge(Icons.verified_rounded, 'Unlocked', 'First Step',
-                        'Created your local placement profile.', true),
-                    _badge(
-                        Icons.local_fire_department_rounded,
-                        '${store.currentStreak} / 7d',
-                        '7-Day Grinder',
-                        'Maintain a 7-day practice streak.',
-                        store.currentStreak >= 7),
-                    _badge(Icons.terminal_rounded, '${store.done.length} / 25',
-                        'DSA Starter', 'Solve 25 placement questions.',
-                        store.done.length >= 25),
-                    _badge(Icons.rocket_launch_rounded, 'Level 5', 'Campus Ready',
-                        'Reach Level 5 across mock sets.', level >= 5),
-                  ],
-                ),
+                // Fixed 4-badge grid as plain rows: no shrinkWrap
+                // grid inside the scrolling column.
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 1.25,
+                      child: _badge(
+                          Icons.verified_rounded,
+                          'Unlocked',
+                          'First Step',
+                          'Created your local placement profile.',
+                          true),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 1.25,
+                      child: _badge(
+                          Icons.local_fire_department_rounded,
+                          '${store.currentStreak} / 7d',
+                          '7-Day Grinder',
+                          'Maintain a 7-day practice streak.',
+                          store.currentStreak >= 7),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 12),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 1.25,
+                      child: _badge(
+                          Icons.terminal_rounded,
+                          '${store.done.length} / 25',
+                          'DSA Starter',
+                          'Solve 25 placement questions.',
+                          store.done.length >= 25),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 1.25,
+                      child: _badge(
+                          Icons.rocket_launch_rounded,
+                          'Level 5',
+                          'Campus Ready',
+                          'Reach Level 5 across mock sets.',
+                          level >= 5),
+                    ),
+                  ),
+                ]),
               ],
               if (_error != null) ...[
                 const SizedBox(height: 12),
                 Text(_error!,
-                    style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 13)),
+                    style: const TextStyle(
+                        color: Color(0xFFFF8A80), fontSize: 13)),
               ],
             ],
           ),
@@ -808,20 +951,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: _cta(),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Icon(Icons.check_circle_outline_rounded,
-                          color: Colors.white, size: 20),
-                      const SizedBox(width: 8),
-                      Text(_saving ? 'Saving…' : 'Save profile',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600)),
-                    ]),
+                    child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.check_circle_outline_rounded,
+                              color: Colors.white, size: 20),
+                          const SizedBox(width: 8),
+                          Text(_saving ? 'Saving…' : 'Save profile',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600)),
+                        ]),
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text('Your details stay on your phone. No account, no login.',
+                const Text(
+                    'Your details stay on your phone. No account, no login.',
                     style: TextStyle(color: _variant, fontSize: 12)),
               ]),
             ),
@@ -844,19 +990,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
         width: 36,
         height: 36,
         decoration: _pill(),
-        child: const Icon(Icons.open_in_new_rounded, color: _onSurface, size: 16),
+        child:
+            const Icon(Icons.open_in_new_rounded, color: _onSurface, size: 16),
       ),
     );
   }
 
-  Widget _badge(IconData icon, String tag, String title, String body, bool unlocked) {
+  Widget _badge(
+      IconData icon, String tag, String title, String body, bool unlocked) {
     return Opacity(
       opacity: unlocked ? 1 : 0.75,
-      child: _blurred(
+      child: glassCard(
         Container(
           padding: const EdgeInsets.all(12),
           decoration: _glass(radius: 18, subtle: !unlocked),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Icon(icon, color: unlocked ? _primary : _variant, size: 24),
               Text(tag,
@@ -866,7 +1015,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 4),
             Text(title,
                 style: const TextStyle(
-                    color: _onSurface, fontSize: 15, fontWeight: FontWeight.w600)),
+                    color: _onSurface,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text(body, style: const TextStyle(color: _variant, fontSize: 12)),
           ]),

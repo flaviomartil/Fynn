@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'features/question_packs.dart';
+import 'state/cloud_backup.dart';
 import 'state/notifications.dart';
 import 'state/practice_store.dart';
 import 'state/question_of_day.dart';
@@ -24,7 +25,8 @@ const _firebaseStorageBucket =
 /// Initializes Firebase Analytics from --dart-define config and returns a
 /// navigator observer for automatic screen tracking. Returns null when no
 /// config is present or init fails. Never throws, never blocks startup.
-/// No login, no auth, no personal data — only anonymous usage counts.
+/// Same Firebase app also powers optional Google login + cloud
+/// backup (lib/state/cloud_backup.dart); without config both stay off.
 Future<FirebaseAnalyticsObserver?> _setupAnalytics() async {
   if (_firebaseApiKey.isEmpty) return null;
   try {
@@ -54,6 +56,8 @@ Future<void> main() async {
   // black-screen the app if prefs fail.
   final analyticsObserver = await _setupAnalytics()
       .timeout(const Duration(seconds: 3), onTimeout: () => null);
+  // Optional cloud backup account state (no-op without Firebase config).
+  CloudBackup.refreshStatus();
   try {
     // Update safety: restore any user key an update dropped, snapshot
     // the rest. Runs before anything reads user data.

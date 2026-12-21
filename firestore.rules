@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// Fynn cloud backup rules.
+//  users/{uid}       — a user can read/write ONLY their own backup.
+//  usernames/{name}  — unique username claims. Any signed-in user may
+//                      check if a name exists, but a claim can only be
+//                      created for yourself and can never be stolen,
+//                      edited or deleted by anyone else.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /usernames/{name} {
+      // Availability check (get) for signed-in users only.
+      // No list/query — nobody can enumerate all usernames.
+      allow get: if request.auth != null;
+      allow list: if false;
+
+      // Claim: create only, and only with your own uid inside.
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+
+      // Claims are permanent: no update, no delete. A taken username
+      // can never be taken over.
+      allow update, delete: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

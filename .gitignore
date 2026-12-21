@@ -1,12 +1,1 @@
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-.packages
-.pub-cache/
-.pub/
-build/
-coverage/
-.idea/
-.vscode/
-*.iml
-*.log
+android/app/google-services.json

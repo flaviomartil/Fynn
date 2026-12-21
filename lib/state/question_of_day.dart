@@ -4,6 +4,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../data/question_bank.dart';
+import 'notification_router.dart';
 import 'notifications.dart';
 
 /// Deterministic daily pick: the same question all day, a different one
@@ -44,6 +45,8 @@ Future<void> scheduleQuestionOfDayNotifications() async {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: (response) =>
+          openNotificationPayload(response.payload),
     );
     for (var id = 1; id <= 7; id++) {
       await plugin.cancel(id: id);
@@ -70,6 +73,7 @@ Future<void> scheduleQuestionOfDayNotifications() async {
           ),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: 'qod',
       );
     }
   } catch (_) {

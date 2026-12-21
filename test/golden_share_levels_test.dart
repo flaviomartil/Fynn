@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fynn_placement_prep/screens/streak_screens.dart';
 import 'package:fynn_placement_prep/state/practice_store.dart';
+import 'package:fynn_placement_prep/state/user_data.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -35,7 +36,8 @@ void main() {
 
   for (final (level, done, streakDays) in seeds) {
     testWidgets('golden share level $level', (tester) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'fynn_username_v1': 'rishabh_hx'});
+      await UserProfile.load();
       final store = PracticeStore.instance;
       final now = DateTime.now();
       store.activityDays
@@ -62,6 +64,7 @@ void main() {
       await tester
           .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1500)));
       await tester.pump();
+      expect(find.text('@rishabh_hx'), findsOneWidget);
       const suffix = {2: '1913', 3: '1914', 4: '1914', 5: '1915'};
       await expectLater(
           find.byType(MaterialApp),

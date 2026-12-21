@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../state/cloud_backup.dart';
 import '../state/user_data.dart';
+import 'cloud_backup_screen.dart';
 import '../widgets/glass_button.dart';
 
 const _background = Color(0xFF050505);
@@ -41,7 +43,21 @@ class _UsernameScreenState extends State<UsernameScreen> {
       return;
     }
     setState(() => _saving = true);
+    // Signed in? The username must be unique — claim it in Firestore
+    // first. Offline/signed-out users save locally as before; the
+    // name is claimed on first sign-in if it is still free.
+    final claimed = await CloudBackup.claimUsername(_controller.text);
+    if (claimed == false) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = 'That username is taken. Try another one.';
+        });
+      }
+      return;
+    }
     await UserProfile.save(_controller.text);
+    CloudBackup.backupSoon();
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -80,7 +96,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
               Text(
                 widget.hasProgress
                     ? 'Pick a username for your profile. Your streak, XP and progress stay exactly as they are.'
-                    : 'Pick a username for your profile. It stays on your phone — no account, no login.',
+                    : 'Pick a unique username, like rishabh_hx. It stays on your phone — sign in later only if you want cloud backup.',
                 style: const TextStyle(color: _muted, fontSize: 14, height: 1.45),
               ),
               const SizedBox(height: 28),
@@ -110,6 +126,9 @@ class _UsernameScreenState extends State<UsernameScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              const Text('Pick a unique username, like rishabh_hx.',
+                  style: TextStyle(color: _muted, fontSize: 13)),
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(_error!,
@@ -127,6 +146,28 @@ class _UsernameScreenState extends State<UsernameScreen> {
                           color: _white,
                           fontSize: 16,
                           fontWeight: FontWeight.w700)),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () async {
+                          await Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                  settings: const RouteSettings(
+                                      name: 'cloud_backup'),
+                                  builder: (_) =>
+                                      const CloudBackupScreen()));
+                          // Restored from cloud? Username is back too.
+                          if (mounted && UserProfile.hasUsername) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                  child: const Text(
+                      'Already have an account? Sign in to restore',
+                      style: TextStyle(color: _muted, fontSize: 14)),
                 ),
               ),
             ],

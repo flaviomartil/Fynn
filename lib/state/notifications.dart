@@ -4,17 +4,39 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'notification_router.dart';
 import 'practice_store.dart';
 import 'question_of_day.dart';
 import 'study_plan.dart';
 
-/// Local notification system. Funny Hinglish, hard anti-spam rules:
+/// Local notification system. English copy, hard anti-spam rules:
 /// max 2 notifications per calendar day total (Question of the Day
 /// counts as one), quiet hours 23:00-07:00, one off switch in Settings.
 /// Everything is scheduled on-device on app open; opening the app
 /// re-arms the schedule, so nudges only fire when the user stays away.
 
 const _enabledKey = 'fynn_notifications_enabled_v1';
+const reminderTimeKey = 'fynn_reminder_time_v1';
+
+/// Daily reminder time (Settings, zip default 20:00). The
+/// streak-at-risk nudge fires at this time.
+Future<(int, int)> reminderTime() async {
+  final prefs = await SharedPreferences.getInstance();
+  final raw = prefs.getString(reminderTimeKey) ?? '20:00';
+  final parts = raw.split(':');
+  final hour = parts.length == 2 ? int.tryParse(parts[0]) : null;
+  final minute = parts.length == 2 ? int.tryParse(parts[1]) : null;
+  if (hour == null || minute == null || hour > 23 || minute > 59) {
+    return (20, 0);
+  }
+  return (hour, minute);
+}
+
+Future<void> setReminderTime(int hour, int minute) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(reminderTimeKey,
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}');
+}
 
 Future<bool> notificationsEnabled() async {
   final prefs = await SharedPreferences.getInstance();
@@ -32,26 +54,28 @@ Future<void> setNotificationsEnabled(bool enabled) async {
 }
 
 class PlannedNotification {
-  const PlannedNotification(this.id, this.when, this.title, this.body);
+  const PlannedNotification(this.id, this.when, this.title, this.body,
+      [this.payload = 'streak']);
   final int id;
   final DateTime when;
   final String title;
   final String body;
+  final String payload;
 }
 
 // Rotating funny lines. Respectful, never harsh guilt-tripping.
 const inactivityLines = <String>[
-  'Bhai, placement ki taiyaari kar le — 5 sawal, bas 5 minute.',
-  'Hostel ki chai thandi ho gayi, streak bhi thanda pad raha hai. Ek sawal kar le?',
-  'Interviewer wait nahi karega bhai. Aaj ek chhota sa mock ho jaye?',
-  'Mummy papa baithe hain, aur Fynn bhi. 2 minute de de, bas.',
-  'DSA ka ek sawal aaj, kal interview me wahi kaam aayega.',
+  'Placement prep time — 5 questions, just 5 minutes.',
+  'Your streak is cooling down. One question to warm it up?',
+  'The interviewer will not wait. How about a quick mock today?',
+  'Two minutes of practice today keeps the streak alive.',
+  'One DSA question today can be the one asked tomorrow.',
 ];
 
 const streakLines = <String>[
-  'Streak tootne wala hai bhai, 2 minute de de.',
-  'Aaj ka din khaali ja raha hai — ek sawal aur streak safe.',
-  'Streak bacha le bhai, kal subah regret hoga warna.',
+  'Your streak is about to break — give it 2 minutes.',
+  'Today is still empty — one question keeps your streak safe.',
+  'Save your streak today, or tomorrow starts from zero.',
 ];
 
 String _pick(List<String> lines, DateTime day) =>
@@ -70,17 +94,21 @@ List<PlannedNotification> planEngagementNotifications({
   String? weakTopicName,
   required int questionsDone,
   Set<String> qodDays = const {},
+  int reminderHour = 20,
+  int reminderMinute = 0,
 }) {
   final today = DateTime(now.year, now.month, now.day);
-  DateTime at(int addDays, int hour) =>
-      DateTime(today.year, today.month, today.day + addDays, hour);
+  DateTime at(int addDays, int hour, [int minute = 0]) =>
+      DateTime(today.year, today.month, today.day + addDays, hour, minute);
   final candidates = <PlannedNotification>[];
 
-  // Streak-at-risk: tomorrow 20:00 (today is covered — app is open now).
+  // Streak-at-risk: tomorrow at the user's daily reminder time
+  // (default 20:00; today is covered — app is open now).
   // Fires only if tomorrow also passes without opening.
   if (streak > 0) {
-    candidates.add(PlannedNotification(10, at(1, 20), 'Fynn — streak',
-        _pick(streakLines, at(1, 20))));
+    final when = at(1, reminderHour, reminderMinute);
+    candidates.add(PlannedNotification(
+        10, when, 'Fynn — streak', _pick(streakLines, when)));
   }
 
   // Inactivity nudges at +2/+4/+6 days, 10:00. Max 1 per 2 days,
@@ -100,7 +128,7 @@ List<PlannedNotification> planEngagementNotifications({
           drive.date.day - daysBefore, 8);
       if (when.isAfter(now)) {
         candidates.add(PlannedNotification(id, when, 'Fynn — drive countdown',
-            '$name drive $daysBefore din me hai bhai, aaj ka plan ready hai.'));
+            'Your $name drive is in $daysBefore days — today\'s plan is ready.'));
       }
       id++;
     }
@@ -111,14 +139,14 @@ List<PlannedNotification> planEngagementNotifications({
     var add = (DateTime.wednesday - today.weekday) % 7;
     if (add == 0) add = 7;
     candidates.add(PlannedNotification(40, at(add, 18), 'Fynn — weak topic',
-        '$weakTopicName thoda weak hai bhai, 5 sawal kar le, pakka ho jayega.'));
+        '$weakTopicName needs work — 5 questions today will fix it.'));
   }
 
   // Weekly progress: next Sunday 19:00, real numbers only.
   var addSunday = (DateTime.sunday - today.weekday) % 7;
   if (addSunday == 0) addSunday = 7;
   candidates.add(PlannedNotification(50, at(addSunday, 19), 'Fynn — weekly',
-      'Is hafte ka haal: $questionsDone sawal done, $streak din ki streak. Lage raho bhai.'));
+      'This week: $questionsDone questions done, $streak-day streak. Keep going.'));
 
   // Anti-spam: future only, no quiet hours, max 2 per calendar day
   // (QoD counts). Earlier-scheduled candidates win the slots.
@@ -150,6 +178,8 @@ Future<FlutterLocalNotificationsPlugin> _plugin() async {
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     ),
+    onDidReceiveNotificationResponse: (response) =>
+        openNotificationPayload(response.payload),
   );
   return plugin;
 }
@@ -181,6 +211,7 @@ Future<void> scheduleEngagementNotifications() async {
           DateTime(firstQod.year, firstQod.month, firstQod.day + i)));
     }
     final weak = weakTopics(store, limit: 1);
+    final (reminderHour, reminderMinute) = await reminderTime();
     final planned = planEngagementNotifications(
       now: now,
       streak: store.currentStreak,
@@ -189,6 +220,8 @@ Future<void> scheduleEngagementNotifications() async {
       weakTopicName: weak.isEmpty ? null : weak.first.name,
       questionsDone: store.done.length,
       qodDays: qodDays,
+      reminderHour: reminderHour,
+      reminderMinute: reminderMinute,
     );
     final plugin = await _plugin();
     await plugin
@@ -216,6 +249,7 @@ Future<void> scheduleEngagementNotifications() async {
           ),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: n.payload,
       );
     }
   } catch (_) {
@@ -306,6 +340,7 @@ Future<bool> scheduleQuestionReminder({
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: 'reminder:$questionId',
     );
     final prefs = await SharedPreferences.getInstance();
     final ids = prefs.getStringList(_remindIdsKey) ?? [];

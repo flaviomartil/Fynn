@@ -58,9 +58,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: QuestsScreen()));
     expect(find.textContaining('Quest'), findsWidgets);
-    expect(find.text('Complete 25 questions'), findsOneWidget);
-    expect(find.text('You'), findsOneWidget);
-    expect(find.text('Your best'), findsOneWidget);
+    // My Journey shows the user's level share card with real stats.
+    expect(find.byType(LevelShareCard), findsOneWidget);
+    expect(find.textContaining('Level'), findsWidgets);
+    expect(find.text('day streak'), findsOneWidget);
   });
 
   testWidgets('share page shows real stats', (tester) async {
@@ -73,6 +74,6 @@ void main() {
     expect(find.text('fynn'), findsOneWidget);
     expect(find.text('longest streak'), findsOneWidget);
     expect(find.text('Total XP'), findsOneWidget);
-    expect(find.text('SHARE MY PROGRESS'), findsOneWidget);
+    expect(find.byIcon(Icons.share), findsOneWidget);
   });
 }

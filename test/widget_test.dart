@@ -29,8 +29,8 @@ void main() {
     expect(find.text('Full mock interview'), findsOneWidget);
     expect(find.text('Aptitude quiz'), findsOneWidget);
     expect(find.text('Interview experiences'), findsOneWidget);
-    expect(find.text('Goals & streak'), findsOneWidget);
-    expect(find.text('10 TOOLS'), findsOneWidget);
+    expect(find.text('My Journey'), findsOneWidget);
+    expect(find.text('11 TOOLS'), findsOneWidget);
     expect(find.text('Resume checklist'), findsOneWidget);
     expect(find.text('Test patterns'), findsOneWidget);
     expect(find.text('Your level'), findsOneWidget);

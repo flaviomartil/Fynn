@@ -24,7 +24,7 @@ class UserProfile {
   static const githubKey = 'fynn_github_v1';
   static const statusKey = 'fynn_profile_status_v1';
   static const tracksKey = 'fynn_target_tracks_v1';
-  static const avatarKey = 'fynn_profile_avatar_v1'; // cat|fox|owl
+  static const avatarKey = 'fynn_profile_avatar_v1'; // cat|fox|owl|cat2|cat5
 
   /// Cached profile for widgets; loaded at startup, updated on save.
   static final ValueNotifier<String?> username = ValueNotifier<String?>(null);
@@ -42,6 +42,15 @@ class UserProfile {
   static final ValueNotifier<String?> avatar = ValueNotifier<String?>(null);
   static final ValueNotifier<DateTime?> memberSince =
       ValueNotifier<DateTime?>(null);
+
+  /// Asset for a chosen profile avatar id (5 selectable options).
+  static String avatarAsset(String? id) => switch (id) {
+        'fox' => 'assets/profile-fox.jpg',
+        'owl' => 'assets/profile-owl.jpg',
+        'cat2' => 'assets/cat-level2.webp',
+        'cat5' => 'assets/cat-level5.webp',
+        _ => 'assets/profile-cat.jpg',
+      };
 
   static bool get hasUsername => (username.value ?? '').isNotEmpty;
 
@@ -215,6 +224,10 @@ class DataGuard {
     'fynn_notifications_enabled_v1',
     'fynn_remind_ids_v1',
     'fynn_streak_shown_v1',
+    'fynn_streak_milestones_v1', // claimed +50 XP streak milestones
+    'fynn_daily_goal_v1', // daily question goal
+    'fynn_reminder_time_v1', // daily reminder time (HH:mm)
+    'fynn_voice_hinglish_v1', // voice mock language
     'fynn_pack_version_v1',
     'fynn_pack_questions_v1',
   ];
@@ -286,6 +299,61 @@ class DataGuard {
       return restored;
     } catch (_) {
       return 0;
+    }
+  }
+
+  /// Local JSON progress file (Settings Export): every protected key.
+  static Future<String> exportJson() async {
+    final prefs = await SharedPreferences.getInstance();
+    final data = <String, Object?>{};
+    for (final key in prefs.getKeys()) {
+      if (!_isProtected(key)) continue;
+      final value = prefs.get(key);
+      if (value is String || value is int || value is double || value is bool) {
+        data[key] = value;
+      } else if (value is List<String>) {
+        data[key] = value;
+      }
+    }
+    return jsonEncode({
+      'schema': schemaVersion,
+      'savedAt': DateTime.now().toIso8601String(),
+      'data': data,
+    });
+  }
+
+  /// Settings Import: write a Fynn backup JSON back. Only protected
+  /// keys are accepted; returns how many keys were restored, or -1
+  /// when the text is not a valid Fynn backup.
+  static Future<int> importJson(String raw) async {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map || decoded['data'] is! Map) return -1;
+      final prefs = await SharedPreferences.getInstance();
+      var restored = 0;
+      for (final entry in (decoded['data'] as Map).entries) {
+        final key = '${entry.key}';
+        if (!_isProtected(key)) continue;
+        final value = entry.value;
+        if (value is String) {
+          await prefs.setString(key, value);
+        } else if (value is int) {
+          await prefs.setInt(key, value);
+        } else if (value is double) {
+          await prefs.setDouble(key, value);
+        } else if (value is bool) {
+          await prefs.setBool(key, value);
+        } else if (value is List) {
+          await prefs.setStringList(key, value.map((e) => '$e').toList());
+        } else {
+          continue;
+        }
+        restored++;
+      }
+      if (restored > 0) await writeBackup();
+      return restored;
+    } catch (_) {
+      return -1;
     }
   }
 

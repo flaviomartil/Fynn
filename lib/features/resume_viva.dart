@@ -215,23 +215,23 @@ List<VivaItem> _projectPrompts(List<String> projects) {
     final prompts = <(String, String)>[
       (
         'Explain your project $project — what problem does it solve?',
-        'Pehle problem bolo, phir solution. Ek line me: kiske liye hai, '
-            'aur bina iske kya dikkat thi.',
+        'Problem first, then solution. In one line: who it is for, '
+            'and what was hard without it.',
       ),
       (
         'What was your role in $project?',
-        '"Humne banaya" mat bolo — apna hissa alag bolo: kaunsi screens, '
-            'APIs ya logic tumne likhi.',
+        'Do not say "we built it" — name your part: which screens, '
+            'APIs or logic you wrote.',
       ),
       (
         'What was the hardest bug in $project, and how did you fix it?',
-        'STAR rakho: bug kya tha, kaise dhunda (logs/debug), fix kya tha, '
-            'aur usse kya seekha.',
+        'Use STAR: what the bug was, how you found it (logs/debug), '
+            'the fix, and what you learned.',
       ),
       (
         'If 10,000 users came to $project tomorrow, what breaks first?',
-        'Pehle bottleneck naam lo — database, server ya API limit — '
-            'phir ek fix bolo: caching, pagination ya indexing.',
+        'Name the bottleneck first — database, server or API limit — '
+            'then give one fix: caching, pagination or indexing.',
       ),
     ];
     for (final (question, hint) in prompts.take(perProject)) {
@@ -242,7 +242,7 @@ List<VivaItem> _projectPrompts(List<String> projects) {
 }
 
 String _hintFrom(PlacementQuestion q) {
-  final firstLine = q.answerHinglish
+  final firstLine = q.answerEnglish
       .split('\n')
       .map((l) => l.trim())
       .firstWhere((l) => l.isNotEmpty, orElse: () => '');

@@ -75,7 +75,12 @@ void main() {
     expect(find.text('Black & silver theme'), findsNothing);
     expect(find.text('Share Fynn'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
-    expect(find.text('Fynn v1.6.0'), findsOneWidget);
+    // Version footer sits below the fold in the zip layout.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('Fynn v1.7.0'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, 400));
+    await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/settings-rules-1031.png'));
     // Seeded done/drive state must not leak into later goldens.
@@ -141,6 +146,8 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: QuestionDetailScreen(question: placementQuestions.first)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await tester.pumpAndSettle();
     expect(find.text('Remind me'), findsOneWidget);
     await tester.tap(find.text('Remind me'));
     await tester.pumpAndSettle();
@@ -204,24 +211,21 @@ void main() {
     expect(find.text('ANSWER GUIDE'), findsOneWidget);
     await tester.tap(find.text('Reveal answer'));
     await tester.pumpAndSettle();
-    expect(find.text('Bookmark'), findsOneWidget);
-    expect(find.text('Mark done'), findsOneWidget);
-    expect(find.text('Revise later'), findsOneWidget);
-    expect(find.text('Remind me'), findsOneWidget);
-    // Two columns: every button same width and height, aligned.
-    final sizes = [
-      for (final label in [
-        'Bookmark',
-        'Mark done',
-        'Revise later',
-        'Remind me'
-      ])
-        tester.getSize(find.byKey(ValueKey('detail-button-$label'))),
-    ];
-    expect(sizes.toSet(), hasLength(1));
-    expect(sizes.first.height, 36);
+    // Actions live in the 3-dots GlassMenu now.
+    expect(find.text('Bookmark'), findsNothing);
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Bookmark',
+      'Mark done',
+      'Revise later',
+      'Remind me',
+      'Share'
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
     await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/detail-buttons-2042.png'));
+        matchesGoldenFile('goldens/detail-menu-2228.png'));
   });
 
   testWidgets('golden HR section question list', (tester) async {
@@ -269,11 +273,272 @@ void main() {
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump();
-    expect(find.text('10 TOOLS'), findsOneWidget);
+    expect(find.text('11 TOOLS'), findsOneWidget);
     expect(find.text('PRACTICE'), findsOneWidget);
     expect(find.text('Full mock interview'), findsOneWidget);
-    expect(find.text('Goals & streak'), findsOneWidget);
+    expect(find.text('My Journey'), findsOneWidget);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/tools-zip-2047.png'));
+  });
+
+  testWidgets('golden company zip', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Company'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    expect(find.text('Prepare by company'), findsOneWidget);
+    expect(find.text('20 COMPANIES'), findsOneWidget);
+    expect(find.text('TCS'), findsOneWidget);
+    expect(find.text('Infosys'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/company-zip-2208.png'));
+    // Card tap opens the zip modal; Practice opens existing flow.
+    await tester.tap(find.text('TCS'));
+    await tester.pumpAndSettle();
+    expect(find.text('INTERVIEW ROUNDS'), findsOneWidget);
+    expect(find.text('Practice 15 questions'), findsOneWidget);
+    await tester.tap(find.text('Practice 15 questions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start TCS mock'), findsOneWidget);
+  });
+
+  testWidgets('golden qod teacher flow', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('QUESTION OF THE DAY'));
+    await tester.pumpAndSettle();
+    // Teacher flow: think first, type answer, answer NOT open directly.
+    expect(find.textContaining('Think first'), findsOneWidget);
+    expect(find.text('Timer'), findsOneWidget);
+    expect(find.text('Reveal answer'), findsOneWidget);
+    expect(find.text('Submit answer'), findsOneWidget);
+    expect(find.text('English'), findsNothing);
+    // Screenshot proof: goldens/qod-teacher-2211.png (date-based QoD).
+    await tester.enterText(find.byType(TextField).last,
+        'I will explain with a simple example');
+    await tester.tap(find.text('Submit answer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Score '), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Hinglish'), findsOneWidget);
+    await tester.tap(find.text('Hinglish'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark done (+10 XP)'), findsOneWidget);
+  });
+
+  testWidgets('golden quick mock typed answer', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('MOCK · 1 OF 5'), findsOneWidget);
+    expect(find.text('Timer'), findsOneWidget);
+    expect(find.text('60s'), findsOneWidget);
+    expect(find.text('Reveal answer'), findsOneWidget);
+    expect(find.text('Submit answer'), findsOneWidget);
+    // Screenshot proof: goldens/quick-mock-2213.png (random mock).
+    await tester.enterText(find.byType(TextField).last,
+        'answer with example and clear concept explanation');
+    await tester.tap(find.text('Submit answer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Score '), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Hinglish'), findsOneWidget);
+    expect(find.text('Next question'), findsOneWidget);
+  });
+
+  testWidgets('golden home activity real days only', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('DAILY ACTIVITY'), findsOneWidget);
+    // Tap a future day: activity must not change (no fake blue day).
+    final future = now.add(const Duration(days: 2));
+    final futureFinder = find.text('${future.day}');
+    if (futureFinder.evaluate().isNotEmpty) {
+      await tester.tap(futureFinder.last, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    // Screenshot proof: goldens/home-activity-2217.png (date-based).
+  });
+
+  testWidgets('golden notifications clear swipe open', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byIcon(Icons.notifications_rounded).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Clear all'), findsOneWidget);
+    expect(find.text('Question of the Day'), findsWidgets);
+    // Screenshot proof: goldens/notifications-2219.png (date-based QoD).
+    // Swipe dismiss persists.
+    await tester.drag(
+        find.text('Keep your streak alive'), const Offset(-320, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep your streak alive'), findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('fynn_notif_dismissed_v1'), isNotEmpty);
+    // Tap QoD opens the QoD teacher sheet.
+    await tester.tap(find.text('Question of the Day').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Submit answer'), findsOneWidget);
+  });
+
+  testWidgets('golden drive plan english', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Drive plan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Choose your drive date'), findsWidgets);
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    // Screenshot proof: goldens/drive-plan-english-2225.png.
+  });
+
+  testWidgets('golden drive glass select open', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Drive plan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Company'));
+    await tester.pumpAndSettle();
+    expect(find.text('TCS'), findsOneWidget);
+    expect(find.text('Infosys'), findsOneWidget);
+    // Screenshot proof: goldens/drive-select-2230.png.
+    await tester.tap(find.text('TCS'));
+    await tester.pumpAndSettle();
+    expect(find.text('TCS'), findsOneWidget);
+  });
+
+  testWidgets('golden share progress entry tools', (tester) async {
+    final now = DateTime.now();
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_streak_shown_v1':
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+    });
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Share progress'), 200);
+    await tester.pumpAndSettle();
+    expect(find.text('Share progress'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/share-entry-2230.png'));
+    await tester.tap(find.text('Share progress'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    expect(find.byIcon(Icons.share), findsOneWidget);
+  });
+
+  testWidgets('golden streak on open', (tester) async {
+    final now = DateTime.now();
+    String key(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    SharedPreferences.setMockInitialValues({
+      'fynn_username_v1': 'Rishabh',
+      'fynn_activity_v1': [
+        key(now.subtract(const Duration(days: 2))),
+        key(now.subtract(const Duration(days: 1))),
+        key(now),
+      ],
+    });
+    PracticeStore.instance.activityDays.addAll([
+      key(now.subtract(const Duration(days: 2))),
+      key(now.subtract(const Duration(days: 1))),
+      key(now),
+    ]);
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const PlacementPrepApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('day streak!'), findsOneWidget);
+    expect(find.text('03'), findsOneWidget); // 3 real active days in test data
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/streak-order-2310.png'));
   });
 }

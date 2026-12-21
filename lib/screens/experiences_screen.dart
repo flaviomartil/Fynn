@@ -56,7 +56,7 @@ class ExperiencesScreen extends StatelessWidget {
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Apna interview experience bhejo — Rishabh use yahan add kar dega.',
+                      'Share your interview experience — Rishabh will add it here.',
                       style: TextStyle(color: _silver, fontSize: 12.5, height: 1.5),
                     ),
                   ),

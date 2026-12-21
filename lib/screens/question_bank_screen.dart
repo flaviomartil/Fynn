@@ -1,7 +1,6 @@
-import 'dart:convert';
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
+
+import '../widgets/perf_glass.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/companies.dart';
@@ -10,9 +9,11 @@ import '../data/question_bank.dart';
 import '../features/question_packs.dart';
 import '../share/question_card.dart';
 import '../state/practice_store.dart';
-import '../state/question_of_day.dart';
 import '../state/user_data.dart';
-import '../widgets/glass_popover.dart';
+import '../state/notifications.dart';
+import '../widgets/glass_menu.dart';
+import '../widgets/scroll_reveal.dart';
+import '../widgets/notifications_sheet.dart';
 import 'companies_screen.dart';
 import 'profile_screen.dart';
 
@@ -87,10 +88,93 @@ BoxDecoration _cta() => BoxDecoration(
       ],
     );
 
-Widget _blurred(Widget child, double radius) => ClipRRect(
+// Bookmark_screen.zip exact surfaces.
+BoxDecoration _zipCapsule() => BoxDecoration(
+      gradient: LinearGradient(
+        begin: const Alignment(-0.6, -1),
+        end: const Alignment(0.6, 1),
+        colors: [
+          Colors.white.withValues(alpha: 0.10),
+          Colors.white.withValues(alpha: 0.03),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: _primary.withValues(alpha: 0.20)),
+      boxShadow: const [
+        BoxShadow(
+            color: Color(0x4D000000), blurRadius: 28, offset: Offset(0, 12)),
+      ],
+    );
+
+BoxDecoration _zipSubtle({double radius = 999}) => BoxDecoration(
+      gradient: LinearGradient(
+        begin: const Alignment(-0.6, -1),
+        end: const Alignment(0.6, 1),
+        colors: [
+          Colors.white.withValues(alpha: 0.09),
+          Colors.white.withValues(alpha: 0.03),
+        ],
+      ),
       borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+      boxShadow: const [
+        BoxShadow(
+            color: Color(0x3D000000), blurRadius: 16, offset: Offset(0, 6)),
+      ],
+    );
+
+BoxDecoration _zipCard() => BoxDecoration(
+      gradient: LinearGradient(
+        begin: const Alignment(-0.6, -1),
+        end: const Alignment(0.6, 1),
+        colors: [
+          Colors.white.withValues(alpha: 0.07),
+          Colors.white.withValues(alpha: 0.02),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: _primary.withValues(alpha: 0.18)),
+      boxShadow: const [
+        BoxShadow(
+            color: Color(0x52000000), blurRadius: 36, offset: Offset(0, 16)),
+      ],
+    );
+
+BoxDecoration _zipChipActive() => BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xEB0058BC), Color(0xFA004493)],
+      ),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: _primary.withValues(alpha: 0.50)),
+      boxShadow: const [
+        BoxShadow(
+            color: Color(0x61004493), blurRadius: 18, offset: Offset(0, 6)),
+      ],
+    );
+
+/// Bookmark zip .ambient-canvas: #111318, blue ellipse top, green
+/// circle bottom-left.
+Widget _bookmarkAmbient(Widget child) => DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Color(0xFF111318),
+        gradient: RadialGradient(
+          center: Alignment(0, -1),
+          radius: 1.0,
+          colors: [Color(0x24007AFF), Colors.transparent],
+          stops: [0, 0.6],
+        ),
+      ),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(-0.6, 0.7),
+            radius: 0.9,
+            colors: [Color(0x1447E266), Colors.transparent],
+            stops: [0, 0.5],
+          ),
+        ),
         child: child,
       ),
     );
@@ -229,7 +313,6 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialSearch);
-    _searchController.addListener(() => setState(() {}));
     // Zip search on the Questions tab filters section cards, so the
     // sections scope is the tab default; pushed search results keep
     // the existing questions scope.
@@ -247,43 +330,73 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   bool get _inTab => widget.showSections && _internalSection == null;
 
   // Built-in bank + any downloaded question pack (append-only).
-  List<PlacementQuestion> get _all =>
-      mergeQuestions(placementQuestions, QuestionPackStore.instance.questions);
+  // Merged list + lowercase search index + per-section counts are
+  // cached and rebuilt only when the pack list identity changes —
+  // never per keystroke or per build.
+  List<PlacementQuestion>? _packCache;
+  List<PlacementQuestion> _allCache = const [];
+  List<String> _questionLower = const [];
+  Map<String, int> _sectionCounts = const {};
 
-  List<PlacementQuestion> get _baseQuestions => _all.where((question) {
-        if (_sectionId != null && question.section != _sectionId) {
-          return false;
-        }
-        if (widget.onlyBookmarks && !_store.bookmarks.contains(question.id)) {
-          return false;
-        }
-        if (widget.onlyRevise && !_store.revise.contains(question.id)) {
-          return false;
-        }
-        return true;
-      }).toList(growable: false);
+  List<PlacementQuestion> get _all {
+    final pack = QuestionPackStore.instance.questions;
+    if (!identical(pack, _packCache)) {
+      _packCache = pack;
+      _allCache = mergeQuestions(placementQuestions, pack);
+      _questionLower = [for (final q in _allCache) q.question.toLowerCase()];
+      final counts = <String, int>{};
+      for (final q in _allCache) {
+        counts[q.section] = (counts[q.section] ?? 0) + 1;
+      }
+      _sectionCounts = counts;
+    }
+    return _allCache;
+  }
 
-  List<PlacementQuestion> get _questions => _baseQuestions.where((question) {
-        if (_difficulty != 'all' && question.difficulty != _difficulty) {
-          return false;
-        }
-        return _query.isEmpty ||
-            question.question.toLowerCase().contains(_query);
-      }).toList(growable: false);
+  int _sectionCount(int index) {
+    _all; // ensure caches are fresh
+    return _sectionCounts['$index'] ?? 0;
+  }
+
+  int get _baseCount => _all
+      .where((q) =>
+          (_sectionId == null || q.section == _sectionId) &&
+          (!widget.onlyBookmarks || _store.bookmarks.contains(q.id)) &&
+          (!widget.onlyRevise || _store.revise.contains(q.id)))
+      .length;
+
+  List<PlacementQuestion> get _questions {
+    final all = _all;
+    final query = _query;
+    return [
+      for (var i = 0; i < all.length; i++)
+        if ((_sectionId == null || all[i].section == _sectionId) &&
+            (!widget.onlyBookmarks || _store.bookmarks.contains(all[i].id)) &&
+            (!widget.onlyRevise || _store.revise.contains(all[i].id)) &&
+            (_difficulty == 'all' || all[i].difficulty == _difficulty) &&
+            (query.isEmpty || _questionLower[i].contains(query)))
+          all[i]
+    ];
+  }
+
+  // Precomputed lowercase haystacks (built once, not per keystroke).
+  static final _sectionLower = [
+    for (final section in placementSections)
+      '${section.name}\n${section.description}'.toLowerCase()
+  ];
+  static final _companyLower = [
+    for (final c in companyPreps) '${c.name}\n${c.tagline}'.toLowerCase()
+  ];
 
   List<int> get _matchingSections => [
         for (var i = 0; i < placementSections.length; i++)
-          if (_query.isEmpty ||
-              placementSections[i].name.toLowerCase().contains(_query) ||
-              placementSections[i].description.toLowerCase().contains(_query))
-            i
+          if (_query.isEmpty || _sectionLower[i].contains(_query)) i
       ];
 
-  List<CompanyPrep> get _matchingCompanies => companyPreps
-      .where((c) =>
-          c.name.toLowerCase().contains(_query) ||
-          c.tagline.toLowerCase().contains(_query))
-      .toList(growable: false);
+  List<CompanyPrep> get _matchingCompanies => [
+        for (var i = 0; i < companyPreps.length; i++)
+          if (_companyLower[i].contains(_query)) companyPreps[i]
+      ];
 
   bool get _showSectionsGrid =>
       (_inTab && (_query.isEmpty || _scope == _Scope.sections)) ||
@@ -292,33 +405,45 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _bg,
-      body: _ambient(
-        SafeArea(
-          bottom: false,
-          child: AnimatedBuilder(
-            animation: _store,
-            builder: (context, _) => Column(children: [
-              // Sticky floating glass pill header.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: _inTab ? _tabHeader() : _listHeader(),
-              ),
-              Expanded(child: _content()),
-            ]),
+    final body = SafeArea(
+      bottom: false,
+      child: AnimatedBuilder(
+        animation: _store,
+        builder: (context, _) => Column(children: [
+          // Sticky floating glass pill header.
+          Padding(
+            padding: widget.onlyBookmarks
+                ? const EdgeInsets.fromLTRB(16, 16, 16, 0)
+                : const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child:
+                RepaintBoundary(child: _inTab ? _tabHeader() : _listHeader()),
           ),
-        ),
+          // Search typing rebuilds only the content below, never
+          // the scaffold/header (leaf ValueListenableBuilder).
+          Expanded(
+            child: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _searchController,
+              builder: (_, __, ___) => _content(),
+            ),
+          ),
+        ]),
       ),
+    );
+    return Scaffold(
+      backgroundColor: widget.onlyBookmarks ? const Color(0xFF111318) : _bg,
+      body: widget.onlyBookmarks ? _bookmarkAmbient(body) : _ambient(body),
     );
   }
 
   Widget _content() {
     final bottomPad = widget.showSections ? 112.0 : 24.0;
     return CustomScrollView(
+      key: const PageStorageKey('questions-scroll'),
+      physics: const SmoothScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding:
+              EdgeInsets.fromLTRB(16, widget.onlyBookmarks ? 12 : 8, 16, 0),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,7 +482,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                   const SizedBox(height: 12),
                 ],
                 _searchBar(),
-                if (_query.isNotEmpty) ...[
+                if (_query.isNotEmpty && !widget.onlyBookmarks) ...[
                   const SizedBox(height: 8),
                   _scopeChips(),
                 ],
@@ -385,16 +510,13 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                 else if (!_showCompanies)
                   _difficultyChips(),
                 if (_showSectionsGrid || !_showCompanies)
-                  const SizedBox(height: 8),
+                  SizedBox(height: widget.onlyBookmarks ? 12 : 8),
               ],
             ),
           ),
         ),
         if (_showSectionsGrid)
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPad),
-            sliver: SliverToBoxAdapter(child: _sectionsGrid()),
-          )
+          _sectionsGrid(bottomPad)
         else if (_showCompanies)
           _companyList(bottomPad)
         else
@@ -404,7 +526,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   }
 
   // ---- Headers.
-  Widget _tabHeader() => _blurred(
+  Widget _tabHeader() => glassCard(
         Container(
           decoration: _pill(),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -455,10 +577,58 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
       );
 
   Widget _listHeader() {
+    if (widget.onlyBookmarks) {
+      // Bookmark_screen.zip floating capsule header.
+      return glassCard(
+        Container(
+          decoration: _zipCapsule(),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(children: [
+            InkWell(
+              onTap: _back,
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: _zipSubtle(),
+                child: const Icon(Icons.arrow_back_rounded,
+                    color: _onSurface, size: 15),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text('Bookmarks',
+                  style: TextStyle(
+                      color: _onSurface,
+                      fontSize: 15,
+                      height: 20 / 15,
+                      letterSpacing: -0.1,
+                      fontWeight: FontWeight.w600)),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: _surfaceHighest.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(999),
+                border:
+                    Border.all(color: _outlineVariant.withValues(alpha: 0.4)),
+              ),
+              child: Text('$_baseCount QUESTIONS',
+                  style: const TextStyle(
+                      color: _variant,
+                      fontSize: 12,
+                      letterSpacing: 0.6,
+                      fontWeight: FontWeight.w500)),
+            ),
+          ]),
+        ),
+        999,
+      );
+    }
     final title = _sectionId != null
         ? placementSections[int.parse(_sectionId!)].name
         : widget.title;
-    return _blurred(
+    return glassCard(
       Container(
         decoration: _pill(),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -480,7 +650,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: Text('${_baseQuestions.length} QUESTIONS',
+            child: Text('${_baseCount} QUESTIONS',
                 style: const TextStyle(
                     color: _onSurface,
                     fontSize: 12,
@@ -520,13 +690,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                     Border.all(color: _outlineVariant.withValues(alpha: 0.6)),
                 image: DecorationImage(
                   fit: BoxFit.cover,
-                  image: photo != null
-                      ? MemoryImage(base64Decode(photo))
-                      : AssetImage(switch (avatar) {
-                          'fox' => 'assets/profile-fox.jpg',
-                          'owl' => 'assets/profile-owl.jpg',
-                          _ => 'assets/profile-cat.jpg',
-                        }) as ImageProvider,
+                  image: avatarProvider(photo, avatar, 36),
                 ),
               ),
             ),
@@ -579,12 +743,16 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
       );
 
   // ---- Search pill (zip) + scope chips mapped into the zip chip style.
-  Widget _searchBar() => _blurred(
+  Widget _searchBar() => glassCard(
         Container(
-          decoration: _glass(radius: 999, subtle: true),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: widget.onlyBookmarks
+              ? _zipSubtle()
+              : _glass(radius: 999, subtle: true),
+          padding: EdgeInsets.symmetric(
+              horizontal: 12, vertical: widget.onlyBookmarks ? 4 : 0),
           child: Row(children: [
-            const Icon(Icons.search_rounded, color: _variant, size: 18),
+            Icon(Icons.search_rounded,
+                color: _variant, size: widget.onlyBookmarks ? 15 : 18),
             const SizedBox(width: 8),
             Expanded(
               child: TextField(
@@ -601,6 +769,16 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                 ),
               ),
             ),
+            if (widget.onlyBookmarks && _query.isNotEmpty)
+              InkWell(
+                onTap: () => _searchController.clear(),
+                borderRadius: BorderRadius.circular(999),
+                child: const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: Icon(Icons.close_rounded, color: _variant, size: 14),
+                ),
+              ),
           ]),
         ),
         999,
@@ -610,8 +788,11 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          decoration: active ? _pill() : _glass(radius: 999, subtle: true),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: widget.onlyBookmarks
+              ? (active ? _zipChipActive() : _zipSubtle())
+              : (active ? _pill() : _glass(radius: 999, subtle: true)),
+          padding: EdgeInsets.symmetric(
+              horizontal: 12, vertical: widget.onlyBookmarks ? 6 : 4),
           child: Text(label,
               style: TextStyle(
                   color: active ? Colors.white : _variant,
@@ -638,7 +819,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   Widget _difficultyChips() => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: EdgeInsets.symmetric(vertical: widget.onlyBookmarks ? 0 : 4),
           child: Row(children: [
             for (final (value, label) in [
               ('all', 'All levels'),
@@ -646,7 +827,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
               ('medium', 'Medium'),
               ('hard', 'Hard'),
             ]) ...[
-              if (value != 'all') const SizedBox(width: 8),
+              if (value != 'all') SizedBox(width: widget.onlyBookmarks ? 4 : 8),
               _chip(label, _difficulty == value,
                   () => setState(() => _difficulty = value)),
             ],
@@ -654,35 +835,50 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
         ),
       );
 
-  // ---- Sections grid (Question_screen.zip).
-  Widget _sectionsGrid() {
+  // ---- Sections grid (Question_screen.zip). Lazy sliver rows:
+  // only visible rows build; IntrinsicHeight keeps paired cards
+  // equal-height exactly as the eager Column did.
+  Widget _sectionsGrid(double bottomPad) {
     final matches = _matchingSections;
     if (matches.isEmpty) {
-      return const _EmptyState(
-          title: 'No matching sections', body: 'Try clearing the search.');
-    }
-    return Column(children: [
-      for (var row = 0; row < matches.length; row += 2) ...[
-        if (row > 0) const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: _sectionCard(matches[row])),
-            const SizedBox(width: 12),
-            Expanded(
-              child: row + 1 < matches.length
-                  ? _sectionCard(matches[row + 1])
-                  : const SizedBox.shrink(),
-            ),
-          ]),
+      return SliverPadding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPad),
+        sliver: const SliverToBoxAdapter(
+          child: _EmptyState(
+              title: 'No matching sections', body: 'Try clearing the search.'),
         ),
-      ],
-    ]);
+      );
+    }
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPad),
+      sliver: SliverList.separated(
+        itemCount: (matches.length + 1) ~/ 2,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (_, rowIndex) {
+          final row = rowIndex * 2;
+          return IntrinsicHeight(
+            child:
+                Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(
+                  child: RevealOnScroll(child: _sectionCard(matches[row]))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: row + 1 < matches.length
+                    ? RevealOnScroll(
+                        delayMs: 50, child: _sectionCard(matches[row + 1]))
+                    : const SizedBox.shrink(),
+              ),
+            ]),
+          );
+        },
+      ),
+    );
   }
 
   Widget _sectionCard(int index) {
     final section = placementSections[index];
-    final count = _all.where((q) => q.section == '$index').length;
-    return _blurred(
+    final count = _sectionCount(index);
+    return glassCard(
       Material(
         color: Colors.transparent,
         child: InkWell(
@@ -745,6 +941,16 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   Widget _questionList(double bottomPad) {
     final questions = _questions;
     if (questions.isEmpty) {
+      if (widget.onlyBookmarks) {
+        // Bookmark zip empty state, vertically centred.
+        return SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Center(child: _bookmarkEmptyCard()),
+          ),
+        );
+      }
       return SliverPadding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPad),
         sliver: const SliverToBoxAdapter(
@@ -764,9 +970,91 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
     );
   }
 
+  Widget _bookmarkEmptyCard() => glassCard(
+        Container(
+          decoration: _zipCard(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: _zipSubtle(),
+              child: const Icon(Icons.search_off_rounded,
+                  color: _primary, size: 22),
+            ),
+            const SizedBox(height: 12),
+            const Text('No matching questions',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: _onSurface,
+                    fontSize: 15,
+                    height: 20 / 15,
+                    letterSpacing: -0.1,
+                    fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            const Text('Try clearing the search or switching difficulty.',
+                textAlign: TextAlign.center,
+                style:
+                    TextStyle(color: _variant, fontSize: 12, height: 16 / 12)),
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                InkWell(
+                  onTap: () => setState(() {
+                    _searchController.clear();
+                    _difficulty = 'all';
+                  }),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    decoration: _zipSubtle(),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.refresh_rounded, color: _primary, size: 14),
+                      SizedBox(width: 6),
+                      Text('Reset filters',
+                          style: TextStyle(
+                              color: _onSurface,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500)),
+                    ]),
+                  ),
+                ),
+                InkWell(
+                  onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'question_bank'),
+                          builder: (_) => const QuestionBankScreen())),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    decoration: _zipChipActive(),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.explore_rounded,
+                          color: Colors.white, size: 14),
+                      SizedBox(width: 6),
+                      Text('Browse questions',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500)),
+                    ]),
+                  ),
+                ),
+              ],
+            ),
+          ]),
+        ),
+        24,
+      );
+
   Widget _questionRow(PlacementQuestion question) {
     final done = _store.done.contains(question.id);
-    return _blurred(
+    return glassCard(
       Material(
         color: Colors.transparent,
         child: InkWell(
@@ -848,7 +1136,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (_, index) {
           final company = companies[index];
-          return _blurred(
+          return glassCard(
             Material(
               color: Colors.transparent,
               child: InkWell(
@@ -917,6 +1205,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   // ---- Sheets.
   Future<void> _sheet(Widget child) => showModalBottomSheet<void>(
         context: context,
+        sheetAnimationStyle: fynnSheetAnimation,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         barrierColor: Colors.black.withValues(alpha: 0.6),
@@ -926,7 +1215,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
         ),
       );
 
-  Widget _sheetCard(Widget child) => _blurred(
+  Widget _sheetCard(Widget child) => blurredSheet(
         Container(
           decoration: _glass(),
           padding: const EdgeInsets.all(20),
@@ -1022,136 +1311,9 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
 
   // Notifications sheet: same shell element + real data as Home's.
   void _showNotificationsSheet() {
-    final question = questionOfTheDay();
-    var unread = _notifUnread ? 2 : 0;
-    _sheet(_sheetCard(StatefulBuilder(
-      builder: (context, setSheetState) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(children: [
-            const Text('Notifications',
-                style: TextStyle(
-                    color: _onSurface,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600)),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: _surfaceHighest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(unread > 0 ? '$unread new' : 'All read',
-                  style: const TextStyle(color: _primary, fontSize: 12)),
-            ),
-            const Spacer(),
-            InkWell(
-              onTap: () {
-                setSheetState(() => unread = 0);
-                setState(() => _notifUnread = false);
-                _toast(context, 'All caught up');
-              },
-              child: const Text('Mark all read',
-                  style: TextStyle(color: _primary, fontSize: 12)),
-            ),
-            const SizedBox(width: 12),
-            InkWell(
-              onTap: () => Navigator.of(context).pop(),
-              child: const Icon(Icons.close_rounded, color: _variant, size: 18),
-            ),
-          ]),
-          const SizedBox(height: 16),
-          _notifItem(
-            icon: Icons.campaign_rounded,
-            color: _primary,
-            title: 'Question of the Day',
-            time: 'Today',
-            body: question.question,
-            unread: unread > 0,
-            onTap: () =>
-                setSheetState(() => unread = unread > 0 ? unread - 1 : 0),
-          ),
-          const SizedBox(height: 8),
-          _notifItem(
-            icon: Icons.local_fire_department_rounded,
-            color: _secondary,
-            title: 'Keep your streak alive',
-            time: 'Today',
-            body: 'Solve 1 Question of the Day to earn +25 XP.',
-            unread: unread > 1,
-            onTap: () =>
-                setSheetState(() => unread = unread > 0 ? unread - 1 : 0),
-          ),
-          const SizedBox(height: 8),
-          _notifItem(
-            icon: Icons.quiz_rounded,
-            color: _tertiary,
-            title: 'Interview questions',
-            time: 'Offline',
-            body: '${placementQuestions.length} questions ready on your phone.',
-            unread: false,
-            onTap: () {},
-          ),
-        ],
-      ),
-    )));
+    setState(() => _notifUnread = false);
+    showNotificationsSheet(context);
   }
-
-  Widget _notifItem(
-          {required IconData icon,
-          required Color color,
-          required String title,
-          required String time,
-          required String body,
-          required bool unread,
-          required VoidCallback onTap}) =>
-      InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          decoration: _glass(subtle: true),
-          padding: const EdgeInsets.all(12),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon, color: color, size: 18),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text(title,
-                            style: const TextStyle(
-                                color: _onSurface,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500)),
-                      ),
-                      Text(time,
-                          style:
-                              const TextStyle(color: _variant, fontSize: 12)),
-                    ]),
-                    const SizedBox(height: 2),
-                    Text(body,
-                        style: const TextStyle(color: _variant, fontSize: 12)),
-                  ]),
-            ),
-            if (unread) ...[
-              const SizedBox(width: 8),
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      color: _primaryContainer, shape: BoxShape.circle),
-                  child: SizedBox(width: 8, height: 8),
-                ),
-              ),
-            ],
-          ]),
-        ),
-      );
 }
 
 class _EmptyState extends StatelessWidget {
@@ -1160,7 +1322,7 @@ class _EmptyState extends StatelessWidget {
   final String body;
 
   @override
-  Widget build(BuildContext context) => _blurred(
+  Widget build(BuildContext context) => glassCard(
         Container(
           decoration: _glass(subtle: true),
           padding: const EdgeInsets.all(20),
@@ -1232,7 +1394,7 @@ class _QuestionAnswerCardState extends State<_QuestionAnswerCard> {
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
-      child: _blurred(
+      child: blurredSheet(
         Container(
           decoration: _glass(),
           padding: const EdgeInsets.all(20),
@@ -1251,17 +1413,8 @@ class _QuestionAnswerCardState extends State<_QuestionAnswerCard> {
                             letterSpacing: 0.6,
                             fontWeight: FontWeight.w500)),
                   ),
-                  // Share mapped into the sheet header row.
-                  InkWell(
-                    onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                            settings:
-                                const RouteSettings(name: 'share_question'),
-                            builder: (_) =>
-                                ShareQuestionScreen(question: question))),
-                    child: const Icon(Icons.share_rounded,
-                        color: _variant, size: 15),
-                  ),
+                  // All actions live in the 3-dots GlassMenu.
+                  GlassMenuButton(items: _menuItems(question)),
                   const SizedBox(width: 12),
                   InkWell(
                     onTap: widget.onClose,
@@ -1298,24 +1451,6 @@ class _QuestionAnswerCardState extends State<_QuestionAnswerCard> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(child: _bookmarkButton(question)),
-                  const SizedBox(width: 8),
-                  Expanded(child: _doneButton(question)),
-                ]),
-                const SizedBox(height: 8),
-                // Revise + Remind me mapped into a second pill row in
-                // the same design language.
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: _reviseButton(question)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: RemindMePopover(
-                        questionId: question.id,
-                        questionText: question.question),
-                  ),
-                ]),
               ],
             ),
           ),
@@ -1408,86 +1543,124 @@ class _QuestionAnswerCardState extends State<_QuestionAnswerCard> {
         ),
       );
 
-  Widget _sheetButton({
-    required IconData icon,
-    required String label,
-    required bool cta,
-    required VoidCallback onTap,
-  }) =>
-      InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: onTap,
-        child: Container(
-          key: ValueKey('detail-button-$label'),
-          height: 36,
-          decoration: cta ? _cta() : _glass(radius: 999, subtle: true),
-          alignment: Alignment.center,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: cta ? Colors.white : _onSurface, size: 15),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: cta ? Colors.white : _onSurface,
-                      fontSize: 15,
-                      height: 20 / 15,
-                      fontWeight: FontWeight.w600)),
-            ),
-          ]),
-        ),
-      );
-
-  Widget _bookmarkButton(PlacementQuestion question) {
+  List<GlassMenuItem> _menuItems(PlacementQuestion question) {
     final saved = _store.bookmarks.contains(question.id);
-    return _sheetButton(
-      icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-      label: saved ? 'Bookmarked' : 'Bookmark',
-      cta: false,
-      onTap: () async {
-        await _store.toggleBookmark(question.id);
-        if (mounted) {
-          _toast(
-              context, saved ? 'Removed from bookmarks' : 'Saved to bookmarks');
-        }
-      },
-    );
-  }
-
-  Widget _doneButton(PlacementQuestion question) {
     final done = _store.done.contains(question.id);
-    return _sheetButton(
-      icon: Icons.check_circle_rounded,
-      label: done ? 'Completed' : 'Mark done',
-      cta: true,
-      onTap: () async {
-        await _store.toggleDone(question.id);
-        if (!mounted) return;
-        if (done) {
-          _toast(context, 'Marked as not done');
-        } else {
-          // Zip: mark done closes the sheet with the +10 XP toast
-          // (real XP rule: done x 10).
-          widget.onClose();
-          _toast(context, 'Marked as completed · +10 XP');
-        }
-      },
-    );
+    final revise = _store.revise.contains(question.id);
+    return [
+      GlassMenuItem(
+        saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+        saved ? 'Bookmarked' : 'Bookmark',
+        () async {
+          await _store.toggleBookmark(question.id);
+          if (mounted) {
+            _toast(context,
+                saved ? 'Removed from bookmarks' : 'Saved to bookmarks');
+          }
+        },
+      ),
+      GlassMenuItem(
+        Icons.check_circle_rounded,
+        done ? 'Completed' : 'Mark done',
+        () async {
+          await _store.toggleDone(question.id);
+          if (!mounted) return;
+          if (done) {
+            _toast(context, 'Marked as not done');
+          } else {
+            widget.onClose();
+            _toast(context, 'Marked as completed · +10 XP');
+          }
+        },
+      ),
+      GlassMenuItem(
+        revise ? Icons.bookmark_added_rounded : Icons.replay_rounded,
+        revise ? 'In revise' : 'Revise later',
+        () async {
+          await _store.toggleRevise(question.id);
+          if (mounted) {
+            _toast(context, revise ? 'Removed from revise' : 'Saved to revise');
+          }
+        },
+      ),
+      GlassMenuItem(
+        Icons.alarm_rounded,
+        'Remind me',
+        () => _remindDialog(question),
+      ),
+      GlassMenuItem(
+        Icons.share_rounded,
+        'Share',
+        () => Navigator.of(context).push(MaterialPageRoute<void>(
+            settings: const RouteSettings(name: 'share_question'),
+            builder: (_) => ShareQuestionScreen(question: question))),
+      ),
+    ];
   }
 
-  Widget _reviseButton(PlacementQuestion question) {
-    final saved = _store.revise.contains(question.id);
-    return _sheetButton(
-      icon: saved ? Icons.bookmark_added_rounded : Icons.replay_rounded,
-      label: saved ? 'In revise' : 'Revise later',
-      cta: false,
-      onTap: () async {
-        await _store.toggleRevise(question.id);
-        if (mounted) {
-          _toast(context, saved ? 'Removed from revise' : 'Saved to revise');
-        }
-      },
+  void _remindDialog(PlacementQuestion question) {
+    showModalBottomSheet<void>(
+      context: context,
+      sheetAnimationStyle: fynnSheetAnimation,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: blurredSheet(
+          Container(
+            decoration: _glass(),
+            padding: const EdgeInsets.all(20),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Remind me',
+                    style: TextStyle(
+                        color: _onSurface,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(height: 12),
+              for (final (choice, label, icon) in [
+                (RemindChoice.inAnHour, 'In an hour', Icons.alarm_rounded),
+                (RemindChoice.tonight, 'Tonight at 8', Icons.nightlight_round),
+                (
+                  RemindChoice.tomorrowMorning,
+                  'Tomorrow morning',
+                  Icons.wb_sunny_outlined
+                ),
+              ])
+                InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () async {
+                    final ok = await scheduleQuestionReminder(
+                      questionId: question.id,
+                      questionText: question.question,
+                      choice: choice,
+                    );
+                    if (!sheetContext.mounted) return;
+                    Navigator.of(sheetContext).pop();
+                    _toast(
+                        context,
+                        ok
+                            ? 'Reminder set: $label'
+                            : 'Notifications are off. Turn them on in Settings first.');
+                  },
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(children: [
+                      Icon(icon, color: _onSurface, size: 18),
+                      const SizedBox(width: 12),
+                      Text(label,
+                          style:
+                              const TextStyle(color: _onSurface, fontSize: 15)),
+                    ]),
+                  ),
+                ),
+            ]),
+          ),
+          24,
+        ),
+      ),
     );
   }
 }

@@ -95,7 +95,7 @@ void main() {
         duration: const Duration(seconds: 5),
         modelAnswer: 'Databases store records in tables with indexes.',
       );
-      expect(feedback.verdict, contains('chhota'));
+      expect(feedback.verdict, contains('very short'));
     });
 
     test('verdict praises a clean, on-point answer', () {

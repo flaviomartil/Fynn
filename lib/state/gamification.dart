@@ -1,12 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'mock_results.dart';
+import 'user_data.dart';
 import 'practice_store.dart';
 
 /// Gamification: XP, levels and badges — all computed from stored state,
 /// never incremented on tap, so nothing can be double-counted.
 ///
-/// XP formula: questions done x 10 + quizzes finished x 20 + mocks done x 30.
+/// XP formula: questions done x 10 + quizzes finished x 20 + mocks done x 30
+/// + 50 per streak milestone claimed (3/7/14/30/50/100 days, once each).
 /// Levels: 1 Beginner (0-99), 2 Learner (100-299), 3 Achiever (300-599),
 /// 4 Pro (600-999), 5 Legend (1000+).
 class Gamification {
@@ -14,6 +17,27 @@ class Gamification {
 
   static const _quizzesDoneKey = 'fynn_quiz_done_v1';
   static const _bestKey = 'fynn_aptitude_best_v1';
+  static const milestonesKey = 'fynn_streak_milestones_v1';
+  static const streakMilestones = <int>[3, 7, 14, 30, 50, 100];
+  static const milestoneXp = 50;
+
+  /// Single live XP source for every screen (Home, Profile, My Journey,
+  /// share card, level). Earn XP anywhere -> refreshXp() -> all update.
+  static final ValueNotifier<int> xpNotifier = ValueNotifier<int>(0);
+  static bool _hooked = false;
+
+  static void _hookStore() {
+    if (_hooked) return;
+    _hooked = true;
+    PracticeStore.instance.addListener(() => refreshXp());
+  }
+
+  static Future<int> refreshXp() async {
+    _hookStore();
+    final xp = await _computeXp();
+    if (xpNotifier.value != xp) xpNotifier.value = xp;
+    return xp;
+  }
 
   // XP at which each level starts (index = level - 1).
   static const _levelStarts = <int>[0, 100, 300, 600, 1000];
@@ -31,11 +55,36 @@ class Gamification {
 
   static Future<int> mocksDone() => MockResults.lifetimeMocksDone();
 
-  static Future<int> totalXp() async {
+  /// Claim every streak milestone the user has reached (longest streak,
+  /// so a milestone earned before a reset is never lost). Each milestone
+  /// pays [milestoneXp] exactly once — claimed ones persist and are
+  /// DataGuard-protected, so re-opening can never double-claim.
+  /// Returns total milestone XP claimed so far.
+  static Future<int> claimStreakMilestones() async {
+    final prefs = await SharedPreferences.getInstance();
+    final claimed = (prefs.getStringList(milestonesKey) ?? const [])
+        .map(int.tryParse)
+        .whereType<int>()
+        .toSet();
+    final longest = PracticeStore.instance.longestStreak;
+    final before = claimed.length;
+    claimed.addAll(streakMilestones.where((m) => longest >= m));
+    if (claimed.length != before) {
+      await prefs.setStringList(
+          milestonesKey, claimed.map((m) => '$m').toList()..sort());
+      await DataGuard.writeBackup();
+    }
+    return claimed.length * milestoneXp;
+  }
+
+  static Future<int> totalXp() => refreshXp();
+
+  static Future<int> _computeXp() async {
     final done = PracticeStore.instance.done.length;
     final quizzes = await quizzesDone();
     final mocks = await mocksDone();
-    return done * 10 + quizzes * 20 + mocks * 30;
+    final milestone = await claimStreakMilestones();
+    return done * 10 + quizzes * 20 + mocks * 30 + milestone;
   }
 
   static int levelForXp(int xp) {

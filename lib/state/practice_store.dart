@@ -67,7 +67,10 @@ class PracticeStore extends ChangeNotifier {
           .where(validIds.contains));
     activityDays
       ..clear()
-      ..addAll(prefs.getStringList(_activityKey) ?? const []);
+      // Only real yyyy-MM-dd calendar dates count; corrupt keys can
+      // never inflate the streak.
+      ..addAll((prefs.getStringList(_activityKey) ?? const [])
+          .where((k) => parseKey(k) != null && dateKey(parseKey(k)!) == k));
     _doneTodayRaw = prefs.getString(_doneTodayKey) ?? '';
     revisionQueue.clear();
     final rawRevision = prefs.getString(_revisionKey);
@@ -86,6 +89,9 @@ class PracticeStore extends ChangeNotifier {
         revisionQueue.clear();
       }
     }
+    // Cloud restore reloads the store mid-session; screens listening
+    // to the store must repaint with the merged streak/progress.
+    notifyListeners();
   }
 
   Future<void> _saveRevision() async {
@@ -238,9 +244,15 @@ class PracticeStore extends ChangeNotifier {
   }
 
   /// Consecutive-day streak ending today (or yesterday, when today is not opened yet).
-  int get currentStreak {
+  int get currentStreak => streakOn(DateTime.now());
+
+  /// Accurate streak as of [now] (local calendar days): consecutive
+  /// active days ending today, or yesterday when today is not active
+  /// yet. A missed day resets it; future-dated activity (clock moved)
+  /// never counts. Calendar-date steps, so DST/timezone shifts and
+  /// month/year boundaries cannot skip or double a day.
+  int streakOn(DateTime now) {
     var streak = 0;
-    final now = DateTime.now();
     // Calendar-date steps, not 24h steps, so DST can never skip a date.
     var day = DateTime(now.year, now.month, now.day);
     if (!openedOn(day)) day = DateTime(day.year, day.month, day.day - 1);
@@ -265,7 +277,13 @@ class PracticeStore extends ChangeNotifier {
     var best = 0, run = 0;
     DateTime? prev;
     for (final day in days) {
-      run = (prev != null && day.difference(prev).inDays == 1) ? run + 1 : 1;
+      run = (prev != null &&
+              DateTime.utc(day.year, day.month, day.day)
+                      .difference(DateTime.utc(prev.year, prev.month, prev.day))
+                      .inDays ==
+                  1)
+          ? run + 1
+          : 1;
       if (run > best) best = run;
       prev = day;
     }
@@ -319,6 +337,7 @@ class PracticeStore extends ChangeNotifier {
     await prefs.remove(_revisionKey);
     // XP counters reset with progress, else level survives a "reset".
     await prefs.remove('fynn_quiz_done_v1');
+    await prefs.remove('fynn_streak_milestones_v1');
     await MockResults.clearAll();
   }
 }

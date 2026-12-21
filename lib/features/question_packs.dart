@@ -16,6 +16,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,6 +70,13 @@ PackData parsePack(String json, {Set<String> existingIds = const {}}) {
     questions: _parseRows(rows, existingIds),
   );
 }
+
+/// [parsePack] on a background isolate: pack JSON can be large, and
+/// decoding + validating it must never block a frame. The sync
+/// [parsePack] stays for tests and tiny payloads.
+Future<PackData> parsePackAsync(String json,
+        {Set<String> existingIds = const {}}) =>
+    Isolate.run(() => parsePack(json, existingIds: existingIds));
 
 List<PlacementQuestion> _parseRows(
     List<dynamic> rows, Set<String> existingIds) {
@@ -211,13 +219,13 @@ class QuestionPackStore {
     final raw = prefs.getString(questionsKey);
     if (raw == null || raw.isEmpty) return;
     try {
-      final rows = jsonDecode(raw);
-      if (rows is List) {
-        _questions = _parseRows(
-          rows,
-          placementQuestions.map((q) => q.id).toSet(),
-        );
-      }
+      final existingIds = placementQuestions.map((q) => q.id).toSet();
+      _questions = await Isolate.run(() {
+        final rows = jsonDecode(raw);
+        return rows is List
+            ? _parseRows(rows, existingIds)
+            : const <PlacementQuestion>[];
+      });
     } on FormatException {
       _questions = const [];
     }
@@ -232,7 +240,7 @@ class QuestionPackStore {
       final body = await (httpGet ?? _defaultHttpGet)(
         Uri.parse(questionPackUrl),
       );
-      pack = parsePack(
+      pack = await parsePackAsync(
         body,
         existingIds: placementQuestions.map((q) => q.id).toSet(),
       );

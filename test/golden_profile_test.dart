@@ -96,4 +96,46 @@ void main() {
     expect(prefs.getString(UserProfile.collegeKey), 'GLA University');
     expect(prefs.getString(UserProfile.githubKey), 'github.com/rishabh');
   });
+
+  testWidgets('profile avatars 5 selectable + persist', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      UserProfile.usernameKey: 'Rishabh',
+      UserProfile.memberSinceKey: '2026-12-01T00:00:00.000',
+    });
+    await UserProfile.load();
+    await PracticeStore.instance.load();
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ProfileScreen(),
+      ));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tapAt(const Offset(76, 150));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    expect(find.text('Choose your avatar'), findsOneWidget);
+    for (final label in [
+      'Cool Cat',
+      'Coder Fox',
+      'Grad Owl',
+      'Green Cat',
+      'Legend Cat'
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/profile-avatars-2209.png'));
+    await tester.tap(find.text('Legend Cat'));
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(UserProfile.avatarKey), 'cat5');
+    expect(UserProfile.avatar.value, 'cat5');
+  });
 }

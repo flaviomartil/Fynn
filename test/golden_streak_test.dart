@@ -43,6 +43,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(fontFamily: 'Roboto', brightness: Brightness.dark),
       home: screen,
     ));
@@ -52,6 +53,8 @@ void main() {
   }
 
   testWidgets('golden streak', (t) => shot(t, const StreakCelebrationScreen(), 'streak'));
-  testWidgets('golden quests', (t) => shot(t, const QuestsScreen(), 'quests'));
+  testWidgets('golden quests', (t) => shot(t, const QuestsScreen(), 'goals-clean-2311'));
+  testWidgets('golden journey level card',
+      (t) => shot(t, const QuestsScreen(), 'journey-card-2312'));
   testWidgets('golden share', (t) => shot(t, const ShareProgressPage(), 'share-reverted-1022'));
 }

@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -9,16 +10,19 @@ import 'data/question_bank.dart';
 import 'screens/companies_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/question_bank_screen.dart';
+import 'screens/roadmap_screen.dart';
 import 'screens/streak_screens.dart';
 import 'screens/tools_screen.dart';
 import 'screens/username_screen.dart';
 import 'features/question_packs.dart';
 import 'features/app_update.dart';
+import 'state/cloud_backup.dart';
+import 'state/notification_router.dart';
 import 'state/notifications.dart';
+import 'state/gamification.dart';
 import 'state/practice_store.dart';
 import 'state/question_of_day.dart';
 import 'state/user_data.dart';
-import 'widgets/glass_switch.dart';
 import 'widgets/glass_button.dart';
 
 const _background = Color(0xFF050505);
@@ -38,6 +42,7 @@ class PlacementPrepApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+        navigatorKey: fynnNavigatorKey,
         title: 'Fynn',
         debugShowCheckedModeBanner: false,
         navigatorObservers: [
@@ -77,7 +82,29 @@ class _FynnExperienceState extends State<_FynnExperience>
     _controller = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 2600))
       ..forward();
+    Gamification.refreshXp();
     _maybeAskUsername();
+  }
+
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    // Decode splash logo + header avatar at display size before
+    // first paint needs them (no full-res decode on the UI thread).
+    precacheImage(
+        const ResizeImage(AssetImage('assets/fynn-logo.webp'),
+            width: 264, height: 264),
+        context);
+    precacheImage(
+        ResizeImage(
+            AssetImage(UserProfile.avatarAsset(UserProfile.avatar.value)),
+            width: 72,
+            height: 72),
+        context);
   }
 
   // Username first: new users on first launch, existing users once
@@ -127,6 +154,10 @@ class _FynnExperienceState extends State<_FynnExperience>
       PracticeStore.instance.recordAppOpen();
       DataGuard.writeBackup();
       scheduleQuestionOfDayNotifications();
+    }
+    if (state == AppLifecycleState.paused) {
+      // Optional cloud backup; no-op when signed out or offline.
+      CloudBackup.backupSoon();
     }
   }
 
@@ -189,7 +220,11 @@ class _SplashScreen extends StatelessWidget {
                   child: ClipRRect(
                       borderRadius: BorderRadius.circular(28),
                       child: Image.asset('assets/fynn-logo.webp',
-                          width: 132, height: 132, fit: BoxFit.cover)))),
+                          width: 132,
+                          height: 132,
+                          cacheWidth: 264,
+                          cacheHeight: 264,
+                          fit: BoxFit.cover)))),
           const SizedBox(height: 17),
           FadeTransition(
               opacity: word,
@@ -220,15 +255,20 @@ class _MainShellState extends State<_MainShell> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFF0B0E14),
         extendBody: true,
+        // IndexedStack keeps every tab's State (and scroll offset)
+        // alive across switches; PageStorageKeys also restore
+        // scroll if a tab is ever rebuilt from scratch.
         body: IndexedStack(
           index: _tab,
           children: [
             HomeScreen(
+                key: const PageStorageKey('tab-home'),
                 onSettings: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                         settings: const RouteSettings(name: 'settings'),
                         builder: (_) => const _SettingsScreen()))),
             QuestionBankScreen(
+                key: const PageStorageKey('tab-questions'),
                 title: 'Questions',
                 showBackButton: false,
                 showSections: true,
@@ -236,97 +276,120 @@ class _MainShellState extends State<_MainShell> {
                     MaterialPageRoute<void>(
                         settings: const RouteSettings(name: 'settings'),
                         builder: (_) => const _SettingsScreen()))),
-            const CompaniesScreen(),
+            RoadmapScreen(
+                key: const PageStorageKey('tab-roadmap'),
+                onSettings: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        settings: const RouteSettings(name: 'settings'),
+                        builder: (_) => const _SettingsScreen()))),
+            CompaniesScreen(
+                key: const PageStorageKey('tab-company'),
+                onSettings: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        settings: const RouteSettings(name: 'settings'),
+                        builder: (_) => const _SettingsScreen()))),
             ToolsScreen(
+                key: const PageStorageKey('tab-tools'),
                 onSettings: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                         settings: const RouteSettings(name: 'settings'),
                         builder: (_) => const _SettingsScreen()))),
           ],
         ),
-        bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.transparent,
-                Color(0xCC0B0E14),
-                Color(0xFF0B0E14)
-              ],
-            ),
-          ),
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: SafeArea(
-            top: false,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: const Alignment(-0.6, -1),
-                  end: const Alignment(0.6, 1),
-                  colors: [
-                    Colors.white.withValues(alpha: 0.13),
-                    Colors.white.withValues(alpha: 0.04),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
-                boxShadow: const [
-                  BoxShadow(
-                      color: Color(0x5C000000),
-                      blurRadius: 36,
-                      offset: Offset(0, 16)),
+        bottomNavigationBar: RepaintBoundary(
+          child: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Color(0xCC0B0E14),
+                  Color(0xFF0B0E14)
                 ],
               ),
-              padding: const EdgeInsets.all(4),
-              child: Row(children: [
-                for (final (index, icon, label) in [
-                  (0, Icons.home_rounded, 'Home'),
-                  (1, Icons.quiz_rounded, 'Questions'),
-                  (2, Icons.business_rounded, 'Company'),
-                  (3, Icons.grid_view_rounded, 'Tools'),
-                ])
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => setState(() => _tab = index),
-                      borderRadius: BorderRadius.circular(999),
-                      child: Container(
-                        decoration: _tab == index
-                            ? BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.20),
-                                    Colors.white.withValues(alpha: 0.08),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.28)),
-                              )
-                            : null,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(icon,
-                              size: 18,
-                              color: _tab == index
-                                  ? Colors.white
-                                  : const Color(0xFFC1C6D7)),
-                          const SizedBox(height: 2),
-                          Text(label,
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: _tab == index
-                                      ? Colors.white
-                                      : const Color(0xFFC1C6D7))),
-                        ]),
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: SafeArea(
+              top: false,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: const Alignment(-0.6, -1),
+                    end: const Alignment(0.6, 1),
+                    colors: [
+                      Colors.white.withValues(alpha: 0.13),
+                      Colors.white.withValues(alpha: 0.04),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(999),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                  boxShadow: const [
+                    BoxShadow(
+                        color: Color(0x5C000000),
+                        blurRadius: 36,
+                        offset: Offset(0, 16)),
+                  ],
+                ),
+                padding: const EdgeInsets.all(4),
+                child: Row(children: [
+                  for (final (index, icon, label) in [
+                    (0, Icons.home_rounded, 'Home'),
+                    (1, Icons.quiz_rounded, 'Questions'),
+                    (2, Icons.route_rounded, 'Roadmap'),
+                    (3, Icons.apartment_rounded, 'Company'),
+                    (4, Icons.grid_view_rounded, 'Tools'),
+                  ])
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => setState(() => _tab = index),
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          decoration: _tab == index
+                              ? BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.20),
+                                      Colors.white.withValues(alpha: 0.08),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.28)),
+                                )
+                              : null,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child:
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(icon,
+                                size: 18,
+                                color: _tab == index
+                                    ? Colors.white
+                                    : const Color(0xFFC1C6D7)),
+                            const SizedBox(height: 2),
+                            // 5 tabs: long labels scale down a touch
+                            // instead of wrapping to a second line.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(label,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: _tab == index
+                                          ? Colors.white
+                                          : const Color(0xFFC1C6D7))),
+                            ),
+                          ]),
+                        ),
                       ),
                     ),
-                  ),
-              ]),
+                ]),
+              ),
             ),
           ),
         ),
@@ -605,134 +668,320 @@ class _MockScorecardScreen extends StatelessWidget {
   }
 }
 
+/// Settings, exact design from setting_screen.zip — every metric,
+/// colour and row copied from the zip HTML: ambient canvas, capsule
+/// header, APP PREFERENCES / PROGRESS / ABOUT, icon circles, daily
+/// reminder time, backup export/import, tap-again reset, grouped
+/// About card, mono footer. Nothing added that the zip does not
+/// have; every row is real.
 class _SettingsScreen extends StatelessWidget {
   const _SettingsScreen();
+
+  static const _bg = Color(0xFF111318);
+  static const _onSurface = Color(0xFFE2E2E9);
+  static const _variant = Color(0xFFC1C6D7);
+  static const _outline = Color(0xFF8B90A0);
+  static const _primary = Color(0xFFADC6FF);
+  static const _secondary = Color(0xFF47E266);
+  static const _error = Color(0xFFFFB4AB);
+  static const _accent = Color(0xFF007AFF);
+
+  /// .liquid-glass-card
+  static BoxDecoration _glass([double radius = 24]) => BoxDecoration(
+        gradient: LinearGradient(
+          begin: const Alignment(-0.6, -1),
+          end: const Alignment(0.6, 1),
+          colors: [
+            Colors.white.withValues(alpha: 0.07),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: _primary.withValues(alpha: 0.18)),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.32),
+              blurRadius: 36,
+              offset: const Offset(0, 16)),
+        ],
+      );
+
+  /// .liquid-glass-subtle
+  static BoxDecoration _subtle([double radius = 999]) => BoxDecoration(
+        gradient: LinearGradient(
+          begin: const Alignment(-0.6, -1),
+          end: const Alignment(0.6, 1),
+          colors: [
+            Colors.white.withValues(alpha: 0.09),
+            Colors.white.withValues(alpha: 0.03),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.24),
+              blurRadius: 16,
+              offset: const Offset(0, 6)),
+        ],
+      );
+
+  /// .liquid-glass-chip-active
+  static BoxDecoration _chipActive() => BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xEB0058BC), Color(0xFA004493)],
+        ),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: _primary.withValues(alpha: 0.50)),
+        boxShadow: [
+          BoxShadow(
+              color: const Color(0xFF004493).withValues(alpha: 0.38),
+              blurRadius: 18,
+              offset: const Offset(0, 6)),
+        ],
+      );
+
+  static Widget _section(String label) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(label,
+            style: const TextStyle(
+                color: _variant,
+                fontSize: 12,
+                height: 16 / 12,
+                letterSpacing: 0.6,
+                fontWeight: FontWeight.w500)),
+      );
+
+  /// 36px glass icon circle, 15px icon (zip w-9 h-9 / text-title-md).
+  static Widget _iconCircle(IconData icon, [Color color = _primary]) =>
+      Container(
+        width: 36,
+        height: 36,
+        decoration: _subtle(),
+        child: Icon(icon, color: color, size: 15),
+      );
+
+  static const _rowText = TextStyle(color: _onSurface, fontSize: 14, height: 20 / 14);
+
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(title: const Text('Settings')),
-      body: Padding(
-          padding: const EdgeInsets.all(16),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('APP PREFERENCES',
-                style: TextStyle(
-                    color: _muted,
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                    color: _surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: _border)),
-                child: const Row(children: [
-                  Icon(Icons.cloud_off_outlined, color: _silver, size: 20),
-                  SizedBox(width: 8),
-                  Expanded(
-                      child: Text('Questions available offline',
-                          style: TextStyle(color: _white, fontSize: 14)))
-                ])),
-            const SizedBox(height: 12),
-            const _NotificationSettings(),
-            const SizedBox(height: 12),
-            const _PackUpdateSettings(),
-            const SizedBox(height: 24),
-            const Text('PROGRESS',
-                style: TextStyle(
-                    color: _muted,
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-                onPressed: () => _confirmReset(context),
-                icon: const Icon(Icons.restart_alt_rounded),
-                label: const Text('Reset completed and revise marks'),
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: _silver,
-                    side: const BorderSide(color: _border),
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)))),
-            const SizedBox(height: 24),
-            const Text('ABOUT',
-                style: TextStyle(
-                    color: _muted,
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            _SettingsRow(
-                icon: Icons.share_outlined,
-                label: 'Share Fynn',
-                onTap: () => Share.share(
-                    'Preparing for placement interviews? Try Fynn — 882 interview questions with simple English + Hinglish answers, works offline. Download: https://fynn.r1shabh.me')),
-            const SizedBox(height: 12),
-            _SettingsRow(
-                icon: Icons.lock_outline_rounded,
-                label: 'Privacy Policy',
-                onTap: () => launchUrl(
-                    Uri.parse('https://fynn.r1shabh.me/privacy'),
-                    mode: LaunchMode.externalApplication)),
-            const SizedBox(height: 12),
-            // Keep in sync with pubspec version.
-            const Text('Fynn v1.6.0',
-                style: TextStyle(color: _muted, fontSize: 12)),
-          ])));
+        backgroundColor: _bg,
+        body: Stack(children: [
+          // .ambient-canvas
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, -1.1),
+                  radius: 1.1,
+                  colors: [Color(0x24007AFF), Colors.transparent],
+                  stops: [0, 0.6],
+                ),
+              ),
+            ),
+          ),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(-0.6, 0.9),
+                  radius: 0.9,
+                  colors: [Color(0x1447E266), Colors.transparent],
+                  stops: [0, 0.5],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Floating capsule header.
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: const Alignment(-0.6, -1),
+                      end: const Alignment(0.6, 1),
+                      colors: [
+                        Colors.white.withValues(alpha: 0.10),
+                        Colors.white.withValues(alpha: 0.03),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                    border:
+                        Border.all(color: _primary.withValues(alpha: 0.20)),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.30),
+                          blurRadius: 28,
+                          offset: const Offset(0, 12)),
+                    ],
+                  ),
+                  child: Row(children: [
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: _subtle(),
+                        child: const Icon(Icons.arrow_back,
+                            color: _onSurface, size: 15),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text('Settings',
+                          style: TextStyle(
+                              color: _onSurface,
+                              fontSize: 15,
+                              height: 20 / 15,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.1)),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF33353A).withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                            color: const Color(0xFF414755)
+                                .withValues(alpha: 0.4)),
+                      ),
+                      // Keep in sync with pubspec version.
+                      child: const Text('v1.7.0',
+                          style: TextStyle(
+                              color: _variant,
+                              fontSize: 12,
+                              height: 16 / 12,
+                              letterSpacing: 0.6,
+                              fontWeight: FontWeight.w500)),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+                _section('APP PREFERENCES'),
+                const SizedBox(height: 8),
+                // Offline status row.
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  decoration: _glass(),
+                  child: Row(children: [
+                    _iconCircle(Icons.cloud_off_outlined, _secondary),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                        child: Text('Questions available offline',
+                            style: _rowText)),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _secondary.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                            color: _secondary.withValues(alpha: 0.35)),
+                      ),
+                      child: const Text('READY',
+                          style: TextStyle(
+                              color: _secondary,
+                              fontSize: 12,
+                              height: 16 / 12,
+                              fontWeight: FontWeight.w500)),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+                const _NotificationSettings(),
+                const SizedBox(height: 8),
+                const _DailyGoalSettings(),
+                const SizedBox(height: 8),
+                const _VoiceLanguageSettings(),
+                const SizedBox(height: 8),
+                const _PackUpdateSettings(),
+                const SizedBox(height: 16),
+                _section('PROGRESS'),
+                const SizedBox(height: 8),
+                const _BackupSettings(),
+                const SizedBox(height: 8),
+                const _ResetSettings(),
+                const SizedBox(height: 16),
+                _section('ABOUT'),
+                const SizedBox(height: 8),
+                // Grouped card, divided rows.
+                Container(
+                  decoration: _glass(),
+                  child: Column(children: [
+                    _aboutRow(Icons.share_outlined, 'Share Fynn', () {
+                      Share.share(
+                          'Preparing for placement interviews? Try Fynn — 882 interview questions with simple English + Hinglish answers, works offline. Download: https://fynn.r1shabh.me');
+                    }),
+                    _divider(),
+                    _aboutRow(Icons.flag_outlined, 'Report a question', () {
+                      Share.share(
+                          'Report a question in Fynn: (write the question and what is wrong)');
+                    }),
+                    _divider(),
+                    _aboutRow(Icons.lock_outline_rounded, 'Privacy Policy',
+                        () {
+                      launchUrl(Uri.parse('https://fynn.r1shabh.me/privacy'),
+                          mode: LaunchMode.externalApplication);
+                    }),
+                  ]),
+                ),
+                // Version footer.
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(4, 20, 4, 20),
+                  child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Fynn v1.7.0',
+                            style: TextStyle(
+                                color: _variant,
+                                fontSize: 12,
+                                height: 16 / 12,
+                                fontWeight: FontWeight.w500)),
+                        Text('fynn.r1shabh.me',
+                            style: TextStyle(
+                                color: _outline,
+                                fontSize: 12,
+                                height: 16 / 12,
+                                fontWeight: FontWeight.w500)),
+                      ]),
+                ),
+              ],
+            ),
+          ),
+        ]),
+      );
 
-  Future<void> _confirmReset(BuildContext context) async {
-    final confirm = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-                backgroundColor: _surface,
-                title: const Text('Reset progress?'),
-                content: const Text(
-                    'Completed and revise marks will be cleared from this device.'),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel')),
-                  TextButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Reset'))
-                ]));
-    if (confirm == true) await PracticeStore.instance.resetProgress();
-  }
-}
+  static Widget _divider() => Container(
+      height: 1, color: const Color(0xFF414755).withValues(alpha: 0.3));
 
-class _SettingsRow extends StatelessWidget {
-  const _SettingsRow(
-      {required this.icon, required this.label, required this.onTap});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-              color: _surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: _border)),
+  static Widget _aboutRow(IconData icon, String label, VoidCallback onTap) =>
+      InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(children: [
-            Icon(icon, color: _silver, size: 20),
+            Icon(icon, color: _primary, size: 15),
+            const SizedBox(width: 12),
+            Expanded(child: Text(label, style: _rowText)),
             const SizedBox(width: 8),
-            Expanded(
-                child: Text(label,
-                    style: const TextStyle(color: _white, fontSize: 14))),
-            const Icon(Icons.chevron_right_rounded, color: _muted, size: 18)
-          ])));
+            const Icon(Icons.chevron_right_rounded,
+                color: _variant, size: 15),
+          ]),
+        ),
+      );
 }
 
-/// Notifications on/off glass switch. Max 2/day, quiet hours
-/// 11pm-7am — the copy says so, so the user trusts the switch.
+/// Notifications switch + daily reminder time, one zip card.
+/// Reminder row hides when notifications are off (zip behaviour).
 class _NotificationSettings extends StatefulWidget {
   const _NotificationSettings();
   @override
@@ -740,41 +989,250 @@ class _NotificationSettings extends StatefulWidget {
 }
 
 class _NotificationSettingsState extends State<_NotificationSettings> {
-  bool? _enabled;
+  bool _enabled = true;
+  int _hour = 20;
+  int _minute = 0;
+
   @override
   void initState() {
     super.initState();
     notificationsEnabled().then((v) {
       if (mounted) setState(() => _enabled = v);
     });
+    reminderTime().then(((int, int) t) {
+      if (mounted) {
+        setState(() {
+          _hour = t.$1;
+          _minute = t.$2;
+        });
+      }
+    });
+  }
+
+  String get _timeLabel =>
+      '${_hour.toString().padLeft(2, '0')}:${_minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: _SettingsScreen._glass(),
+        child: Column(children: [
+          Row(children: [
+            _SettingsScreen._iconCircle(Icons.notifications_outlined),
+            const SizedBox(width: 12),
+            const Expanded(
+                child: Text('Notifications', style: _SettingsScreen._rowText)),
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: () async {
+                final v = !_enabled;
+                setState(() => _enabled = v);
+                await setNotificationsEnabled(v);
+                if (v) {
+                  await requestNotificationPermission();
+                  await scheduleQuestionOfDayNotifications();
+                  await scheduleEngagementNotifications();
+                }
+              },
+              child: Container(
+                width: 48,
+                height: 28,
+                padding: const EdgeInsets.all(4),
+                alignment:
+                    _enabled ? Alignment.centerRight : Alignment.centerLeft,
+                decoration: BoxDecoration(
+                  color: _enabled
+                      ? _SettingsScreen._accent
+                      : const Color(0xFF33353A),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                      color: _enabled
+                          ? _SettingsScreen._primary.withValues(alpha: 0.4)
+                          : const Color(0xFF414755)),
+                ),
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(color: Colors.black26, blurRadius: 2)
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ]),
+          if (_enabled) ...[
+            const SizedBox(height: 12),
+            Container(
+                height: 1,
+                color: const Color(0xFF414755).withValues(alpha: 0.3)),
+            const SizedBox(height: 8),
+            Row(children: [
+              const Icon(Icons.schedule_outlined,
+                  color: _SettingsScreen._variant, size: 14),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('Daily reminder',
+                    style: TextStyle(
+                        color: _SettingsScreen._variant,
+                        fontSize: 12,
+                        height: 16 / 12)),
+              ),
+              GestureDetector(
+                onTap: () async {
+                  final picked = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay(hour: _hour, minute: _minute),
+                  );
+                  if (picked == null) return;
+                  setState(() {
+                    _hour = picked.hour;
+                    _minute = picked.minute;
+                  });
+                  await setReminderTime(picked.hour, picked.minute);
+                  await scheduleEngagementNotifications();
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: _SettingsScreen._subtle(),
+                  child: Text(_timeLabel,
+                      style: const TextStyle(
+                          color: _SettingsScreen._onSurface,
+                          fontSize: 12,
+                          height: 16 / 12,
+                          fontWeight: FontWeight.w500)),
+                ),
+              ),
+            ]),
+          ],
+        ]),
+      );
+}
+
+/// Daily question goal chips (zip 5/10/15), persisted to the same
+/// key My Journey uses.
+class _DailyGoalSettings extends StatefulWidget {
+  const _DailyGoalSettings();
+  @override
+  State<_DailyGoalSettings> createState() => _DailyGoalSettingsState();
+}
+
+class _DailyGoalSettingsState extends State<_DailyGoalSettings> {
+  int _goal = 5;
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) {
+        setState(() => _goal = p.getInt('fynn_daily_goal_v1') ?? 5);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-            color: _surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _border)),
-        child: Center(
-            child: GlassSwitch(
-          value: _enabled ?? true,
-          label: 'Notifications',
-          onChanged: (v) async {
-            setState(() => _enabled = v);
-            await setNotificationsEnabled(v);
-            if (v) {
-              await requestNotificationPermission();
-              await scheduleQuestionOfDayNotifications();
-              await scheduleEngagementNotifications();
-            }
-          },
-        )),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: _SettingsScreen._glass(),
+        child: Row(children: [
+          _SettingsScreen._iconCircle(Icons.track_changes_outlined),
+          const SizedBox(width: 12),
+          const Expanded(
+              child: Text('Daily goal', style: _SettingsScreen._rowText)),
+          const SizedBox(width: 8),
+          for (final value in const [5, 10, 15]) ...[
+            if (value != 5) const SizedBox(width: 4),
+            GestureDetector(
+              onTap: () async {
+                setState(() => _goal = value);
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setInt('fynn_daily_goal_v1', value);
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: _goal == value
+                    ? _SettingsScreen._chipActive()
+                    : _SettingsScreen._subtle(),
+                child: Text('$value',
+                    style: TextStyle(
+                        color: _goal == value
+                            ? Colors.white
+                            : _SettingsScreen._variant,
+                        fontSize: 12,
+                        height: 16 / 12,
+                        fontWeight: FontWeight.w500)),
+              ),
+            ),
+          ],
+        ]),
       );
 }
 
-/// Manual question-pack check. Internet is used only when tapped.
+/// Voice mock answer language (zip Hinglish/English chips),
+/// persisted; voice mock reads it on open.
+class _VoiceLanguageSettings extends StatefulWidget {
+  const _VoiceLanguageSettings();
+  @override
+  State<_VoiceLanguageSettings> createState() => _VoiceLanguageSettingsState();
+}
+
+class _VoiceLanguageSettingsState extends State<_VoiceLanguageSettings> {
+  bool _hinglish = false;
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) {
+        setState(
+            () => _hinglish = p.getBool('fynn_voice_hinglish_v1') ?? false);
+      }
+    });
+  }
+
+  Widget _chip(String label, bool selected) => GestureDetector(
+        onTap: () async {
+          setState(() => _hinglish = label == 'Hinglish');
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool('fynn_voice_hinglish_v1', _hinglish);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: selected
+              ? _SettingsScreen._chipActive()
+              : _SettingsScreen._subtle(),
+          child: Text(label,
+              style: TextStyle(
+                  color:
+                      selected ? Colors.white : _SettingsScreen._variant,
+                  fontSize: 12,
+                  height: 16 / 12,
+                  fontWeight: FontWeight.w500)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: _SettingsScreen._glass(),
+        child: Row(children: [
+          _SettingsScreen._iconCircle(Icons.mic_none_rounded),
+          const SizedBox(width: 12),
+          const Expanded(
+              child: Text('Voice mock', style: _SettingsScreen._rowText)),
+          const SizedBox(width: 8),
+          _chip('Hinglish', _hinglish),
+          const SizedBox(width: 4),
+          _chip('English', !_hinglish),
+        ]),
+      );
+}
+
+/// Updates card (zip). Internet is used only when tapped; the
+/// status line updates in place, like the zip script.
 class _PackUpdateSettings extends StatefulWidget {
   const _PackUpdateSettings();
   @override
@@ -785,75 +1243,252 @@ class _PackUpdateSettingsState extends State<_PackUpdateSettings> {
   bool _checking = false;
   AppUpdateInfo? _update;
   String? _status;
+
+  String get _desc =>
+      _status ??
+      'Pack v${QuestionPackStore.instance.version} installed. Tap below to get new questions. Internet is used only when you tap.';
+
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-            color: _surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _border)),
+        padding: const EdgeInsets.all(12),
+        decoration: _SettingsScreen._glass(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [
-            Icon(Icons.system_update_outlined, color: _silver, size: 20),
-            SizedBox(width: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _SettingsScreen._iconCircle(Icons.system_update_outlined),
+            const SizedBox(width: 12),
             Expanded(
-                child: Text('Updates',
-                    style: TextStyle(color: _white, fontSize: 14)))
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Updates',
+                        style: TextStyle(
+                            color: _SettingsScreen._onSurface,
+                            fontSize: 15,
+                            height: 20 / 15,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.1)),
+                    const SizedBox(height: 4),
+                    Text(_desc,
+                        style: const TextStyle(
+                            color: _SettingsScreen._variant,
+                            fontSize: 12,
+                            height: 16 / 12)),
+                  ]),
+            ),
           ]),
           const SizedBox(height: 12),
-          Text(
-              'Pack v${QuestionPackStore.instance.version} installed. Tap below to get new questions. Internet is used only when you tap.',
-              style:
-                  const TextStyle(color: _muted, fontSize: 11, height: 1.45)),
-          const SizedBox(height: 12),
-          GlassButton.icon(
-            height: 40,
-            fontSize: 13,
-            horizontalPadding: 14,
-            onPressed: _checking
-                ? null
-                : () async {
-                    setState(() {
-                      _checking = true;
-                      _status = null;
-                    });
-                    final update = await checkAppUpdate();
-                    final outcome =
-                        await QuestionPackStore.instance.checkForUpdates();
-                    if (!mounted) return;
-                    setState(() {
-                      _checking = false;
-                      _update = (update != null && update.updateAvailable)
-                          ? update
-                          : null;
-                      _status = update == null
-                          ? 'Could not check for updates. ${outcome.message}'
-                          : update.updateAvailable
-                              ? 'Version ${update.latestVersion} is available. ${outcome.message}'
-                              : 'You are on the latest version. ${outcome.message}';
-                    });
-                  },
-            icon: const Icon(Icons.refresh_rounded, size: 15),
-            label: Text(_checking ? 'Checking…' : 'Check for update'),
-          ),
-          if (_status != null) ...[
-            const SizedBox(height: 12),
-            Text(_status!,
-                style:
-                    const TextStyle(color: _muted, fontSize: 11, height: 1.45)),
-          ],
-          if (_update != null) ...[
-            const SizedBox(height: 12),
-            GlassButton.icon(
-              height: 40,
-              fontSize: 13,
-              horizontalPadding: 14,
-              onPressed: () => launchUrl(Uri.parse(_update!.downloadUrl),
-                  mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.download_rounded, size: 15),
-              label: Text('Update to v${_update!.latestVersion}'),
+          Row(children: [
+            GestureDetector(
+              onTap: _checking
+                  ? null
+                  : () async {
+                      setState(() {
+                        _checking = true;
+                        _status = null;
+                      });
+                      final update = await checkAppUpdate();
+                      final outcome =
+                          await QuestionPackStore.instance.checkForUpdates();
+                      if (!mounted) return;
+                      setState(() {
+                        _checking = false;
+                        _update = (update != null && update.updateAvailable)
+                            ? update
+                            : null;
+                        _status = update == null
+                            ? 'Could not check for updates. ${outcome.message}'
+                            : update.updateAvailable
+                                ? 'Version ${update.latestVersion} is available. ${outcome.message}'
+                                : 'You are on the latest version. ${outcome.message}';
+                      });
+                    },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: _SettingsScreen._subtle(),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.refresh_rounded,
+                      color: _SettingsScreen._primary, size: 14),
+                  const SizedBox(width: 8),
+                  Text(_checking ? 'Checking…' : 'Check for update',
+                      style: const TextStyle(
+                          color: _SettingsScreen._onSurface,
+                          fontSize: 12,
+                          height: 16 / 12,
+                          fontWeight: FontWeight.w500)),
+                ]),
+              ),
             ),
-          ],
+            if (_update != null) ...[
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () => launchUrl(Uri.parse(_update!.downloadUrl),
+                    mode: LaunchMode.externalApplication),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: _SettingsScreen._chipActive(),
+                  child: Text('Update to v${_update!.latestVersion}',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          height: 16 / 12,
+                          fontWeight: FontWeight.w500)),
+                ),
+              ),
+            ],
+          ]),
         ]),
+      );
+}
+
+/// Backup & restore (zip): local JSON progress file. Export shares
+/// the file, Import reads a pasted backup back in.
+class _BackupSettings extends StatefulWidget {
+  const _BackupSettings();
+  @override
+  State<_BackupSettings> createState() => _BackupSettingsState();
+}
+
+class _BackupSettingsState extends State<_BackupSettings> {
+  String _status = 'Local JSON progress file';
+
+  Widget _button(String label, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: _SettingsScreen._subtle(),
+          child: Text(label,
+              style: const TextStyle(
+                  color: _SettingsScreen._onSurface,
+                  fontSize: 12,
+                  height: 16 / 12,
+                  fontWeight: FontWeight.w500)),
+        ),
+      );
+
+  Future<void> _export() async {
+    final json = await DataGuard.exportJson();
+    if (!mounted) return;
+    setState(() => _status = 'Backup JSON ready');
+    await Share.shareXFiles(
+      [XFile.fromData(Uint8List.fromList(json.codeUnits), name: 'fynn-backup.json', mimeType: 'application/json')],
+      text: 'Fynn progress backup',
+    );
+  }
+
+  Future<void> _import() async {
+    setState(() => _status = 'Select a Fynn backup JSON');
+    final controller = TextEditingController();
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: _surface,
+        title: const Text('Import backup'),
+        content: TextField(
+          controller: controller,
+          maxLines: 6,
+          decoration: const InputDecoration(
+              hintText: 'Paste your Fynn backup JSON here'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: const Text('Import')),
+        ],
+      ),
+    );
+    if (raw == null || raw.trim().isEmpty || !mounted) return;
+    final restored = await DataGuard.importJson(raw.trim());
+    if (!mounted) return;
+    if (restored > 0) {
+      await PracticeStore.instance.load();
+      await UserProfile.load();
+    }
+    if (!mounted) return;
+    setState(() => _status = restored > 0
+        ? 'Backup restored'
+        : 'That is not a valid Fynn backup');
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: _SettingsScreen._glass(),
+        child: Row(children: [
+          _SettingsScreen._iconCircle(Icons.save_alt_outlined),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Backup & restore',
+                      style: _SettingsScreen._rowText),
+                  Text(_status,
+                      style: const TextStyle(
+                          color: _SettingsScreen._variant,
+                          fontSize: 12,
+                          height: 16 / 12)),
+                ]),
+          ),
+          const SizedBox(width: 8),
+          _button('Export', _export),
+          const SizedBox(width: 6),
+          _button('Import', _import),
+        ]),
+      );
+}
+
+/// Reset (zip): centred red row, tap again to confirm.
+class _ResetSettings extends StatefulWidget {
+  const _ResetSettings();
+  @override
+  State<_ResetSettings> createState() => _ResetSettingsState();
+}
+
+class _ResetSettingsState extends State<_ResetSettings> {
+  bool _confirmPending = false;
+  bool _cleared = false;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () async {
+          if (!_confirmPending) {
+            setState(() {
+              _confirmPending = true;
+              _cleared = false;
+            });
+          } else {
+            await PracticeStore.instance.resetProgress();
+            if (!mounted) return;
+            setState(() {
+              _confirmPending = false;
+              _cleared = true;
+            });
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          decoration: _SettingsScreen._glass(),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.restart_alt_rounded,
+                color: _SettingsScreen._error, size: 15),
+            const SizedBox(width: 8),
+            Text(
+                _cleared
+                    ? 'Marks cleared'
+                    : _confirmPending
+                        ? 'Tap again to confirm reset'
+                        : 'Reset completed and revise marks',
+                style: const TextStyle(
+                    color: _SettingsScreen._error,
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: FontWeight.w500)),
+          ]),
+        ),
       );
 }

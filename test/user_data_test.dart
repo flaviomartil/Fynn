@@ -32,6 +32,7 @@ void main() {
   group('username validation', () {
     test('accepts sensible names, rejects junk', () {
       expect(UserProfile.validate('Rishabh'), isNull);
+      expect(UserProfile.validate('rishabh_hx'), isNull);
       expect(UserProfile.validate('  ab  '), isNull);
       expect(UserProfile.validate('a'), isNotNull);
       expect(UserProfile.validate(''), isNotNull);

@@ -1,8 +1,8 @@
-import 'dart:convert';
 import 'dart:math';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
+
+import '../widgets/perf_glass.dart';
 
 import '../data/question_bank.dart';
 import '../state/gamification.dart';
@@ -10,10 +10,14 @@ import '../state/practice_store.dart';
 import '../state/question_of_day.dart';
 import '../state/study_plan.dart';
 import '../state/user_data.dart';
+import '../widgets/answer_check.dart';
+import '../widgets/notifications_sheet.dart';
+import '../widgets/scroll_reveal.dart';
 import 'gamification_screen.dart';
 import 'plan_screen.dart';
 import 'profile_screen.dart';
 import 'question_bank_screen.dart';
+import 'streak_screens.dart';
 
 // Exact recreation of Rishabh's Home_Screen.zip (Fynn Home —
 // LiquidGlass): floating glass pill header (profile corner, bell,
@@ -84,14 +88,6 @@ BoxDecoration _cta({double radius = 999}) => BoxDecoration(
       ],
     );
 
-Widget _blurred(Widget child, double radius) => ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: child,
-      ),
-    );
-
 /// Ambient blue/sky/green glow background from the zip, shared by
 /// the home body and the shell's floating tab bar area.
 class HomeAmbientBackground extends StatelessWidget {
@@ -143,7 +139,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _search = TextEditingController();
   bool _notifUnread = true;
   bool _streakLabel = false;
-  DateTime? _selectedDay;
 
   @override
   void dispose() {
@@ -197,19 +192,22 @@ class _HomeScreenState extends State<HomeScreen> {
               // floating nav with no dead space; taller content (small
               // screens) still scrolls with the same 12px gaps.
               builder: (context, _) => CustomScrollView(
+                key: const PageStorageKey('home-scroll'),
+                physics: const SmoothScrollPhysics(),
                 slivers: [
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     sliver: SliverFillRemaining(
                       hasScrollBody: false,
                       child: Column(children: [
-                        _header(),
+                        RepaintBoundary(child: _header()),
                         const Spacer(),
                         const SizedBox(height: 12),
                         _searchBar(),
                         const Spacer(),
                         const SizedBox(height: 12),
-                        _preparationCard(),
+                        RevealOnScroll(
+                            child: RepaintBoundary(child: _preparationCard())),
                         const Spacer(),
                         const SizedBox(height: 12),
                         Row(children: [
@@ -231,21 +229,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         ]),
                         const Spacer(),
                         const SizedBox(height: 12),
-                        _qotdCard(),
+                        RevealOnScroll(delayMs: 60, child: _qotdCard()),
                         const Spacer(),
                         const SizedBox(height: 12),
-                        _quickMockCard(),
+                        RevealOnScroll(delayMs: 90, child: _quickMockCard()),
                         const Spacer(),
                         const SizedBox(height: 12),
-                        _driveContinueStrip(),
+                        RevealOnScroll(
+                            delayMs: 120, child: _driveContinueStrip()),
                         const Spacer(),
                         const SizedBox(height: 12),
-                        _activityCard(),
+                        RevealOnScroll(delayMs: 150, child: _activityCard()),
                         // Small clearance inside the fill so the card
                         // ends right above the floating nav.
                         SizedBox(
-                            height:
-                                16 + MediaQuery.paddingOf(context).bottom),
+                            height: 16 + MediaQuery.paddingOf(context).bottom),
                       ]),
                     ),
                   ),
@@ -257,7 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
   // ---- Header: floating glass pill, profile corner + bell + tune.
-  Widget _header() => _blurred(
+  Widget _header() => glassCard(
         Container(
           decoration: _pill(),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -265,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(999),
-                onTap: _showProfileSheet,
+                onTap: _openProfile,
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Row(children: [
@@ -289,6 +287,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            _headerIcon(
+              icon: Icons.share_rounded,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  settings: const RouteSettings(name: 'share_progress'),
+                  builder: (_) => const ShareProgressPage())),
+            ),
+            const SizedBox(width: 4),
             _headerIcon(
               icon: Icons.notifications_rounded,
               dot: _notifUnread,
@@ -315,13 +320,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Border.all(color: _outlineVariant.withValues(alpha: 0.6)),
                 image: DecorationImage(
                   fit: BoxFit.cover,
-                  image: photo != null
-                      ? MemoryImage(base64Decode(photo))
-                      : AssetImage(switch (avatar) {
-                          'fox' => 'assets/profile-fox.jpg',
-                          'owl' => 'assets/profile-owl.jpg',
-                          _ => 'assets/profile-cat.jpg',
-                        }) as ImageProvider,
+                  image: avatarProvider(photo, avatar, size),
                 ),
               ),
             ),
@@ -375,7 +374,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
   // ---- Search pill.
-  Widget _searchBar() => _blurred(
+  Widget _searchBar() => glassCard(
         Container(
           decoration: _glass(radius: 999, subtle: true),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -406,7 +405,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final done = _store.done.length;
     final total = placementQuestions.length;
     final progress = total == 0 ? 0.0 : done / total;
-    return _blurred(
+    return glassCard(
       Container(
         decoration: _glass(),
         padding: const EdgeInsets.all(16),
@@ -420,10 +419,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w500)),
             ),
-            FutureBuilder<int>(
-              future: Gamification.totalXp(),
-              builder: (context, snapshot) {
-                final xp = snapshot.data ?? 0;
+            ValueListenableBuilder<int>(
+              valueListenable: Gamification.xpNotifier,
+              builder: (context, xp, _) {
                 return InkWell(
                   borderRadius: BorderRadius.circular(999),
                   onTap: () => Navigator.of(context).push(
@@ -503,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
           required String label,
           required int count,
           required VoidCallback onTap}) =>
-      _blurred(
+      glassCard(
         Material(
           color: Colors.transparent,
           child: InkWell(
@@ -534,7 +532,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---- QUESTION OF THE DAY card.
   Widget _qotdCard() {
     final question = questionOfTheDay();
-    return _blurred(
+    return glassCard(
       Material(
         color: Colors.transparent,
         child: InkWell(
@@ -604,7 +602,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ---- Quick mock card.
-  Widget _quickMockCard() => _blurred(
+  Widget _quickMockCard() => glassCard(
         Container(
           decoration: _glass(),
           padding: const EdgeInsets.all(16),
@@ -676,9 +674,8 @@ class _HomeScreenState extends State<HomeScreen> {
         sectionTotal = qs.length;
       }
     }
-    final sectionName = placementSections[section]
-        .name
-        .replaceAll('& Introduction', '& Intro');
+    final sectionName =
+        placementSections[section].name.replaceAll('& Introduction', '& Intro');
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
@@ -698,10 +695,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     : 'Set drive date',
                 icon: Icons.event_rounded,
                 iconColor: _tertiary,
-                onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                        settings: const RouteSettings(name: 'drive_plan'),
-                        builder: (_) => const DrivePlanScreen())),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: 'drive_plan'),
+                    builder: (_) => const DrivePlanScreen())),
               );
             },
           ),
@@ -732,7 +728,7 @@ class _HomeScreenState extends State<HomeScreen> {
           required IconData icon,
           required Color iconColor,
           required VoidCallback onTap}) =>
-      _blurred(
+      glassCard(
         Material(
           color: Colors.transparent,
           child: InkWell(
@@ -740,8 +736,7 @@ class _HomeScreenState extends State<HomeScreen> {
             borderRadius: BorderRadius.circular(24),
             child: Container(
               decoration: _glass(subtle: true, radius: 24),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(children: [
                 Expanded(
                   child: Column(
@@ -783,9 +778,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
     final days = [for (var i = 0; i < 7; i++) monday.add(Duration(days: i))];
     final opened = days.where(_store.openedOn).length;
-    final selected = _selectedDay ?? DateTime(now.year, now.month, now.day);
+    final today = DateTime(now.year, now.month, now.day);
     const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    return _blurred(
+    return glassCard(
       Container(
         decoration: _glass(),
         padding: const EdgeInsets.all(16),
@@ -834,8 +829,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(24),
+                  // Tap only shows the date — activity is real data,
+                  // clicking never marks a day active.
                   onTap: () {
-                    setState(() => _selectedDay = days[i]);
                     const months = [
                       'Jan',
                       'Feb',
@@ -854,25 +850,31 @@ class _HomeScreenState extends State<HomeScreen> {
                         '${months[days[i].month - 1]} ${days[i].day}, ${days[i].year}');
                   },
                   child: Container(
-                    decoration: days[i] == selected
-                        ? _cta(radius: 24)
-                        : BoxDecoration(
-                            color: _surfaceHighest.withValues(alpha: 0.4),
-                            borderRadius: BorderRadius.circular(24),
-                          ),
+                    decoration:
+                        (_store.openedOn(days[i]) && !days[i].isAfter(today))
+                            ? _cta(radius: 24)
+                            : BoxDecoration(
+                                color: _surfaceHighest.withValues(alpha: 0.4),
+                                borderRadius: BorderRadius.circular(24),
+                              ),
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Column(children: [
                       Text(letters[i],
                           style: TextStyle(
-                              color:
-                                  days[i] == selected ? Colors.white : _variant,
+                              color: (_store.openedOn(days[i]) &&
+                                      !days[i].isAfter(today))
+                                  ? Colors.white
+                                  : _variant,
                               fontSize: 12)),
                       const SizedBox(height: 2),
                       Text('${days[i].day}',
                           style: TextStyle(
-                              color: days[i] == selected
+                              color: (_store.openedOn(days[i]) &&
+                                      !days[i].isAfter(today))
                                   ? Colors.white
-                                  : _onSurface,
+                                  : (days[i].isAfter(today)
+                                      ? _variant
+                                      : _onSurface),
                               fontSize: 12,
                               fontWeight: FontWeight.w500)),
                     ]),
@@ -890,11 +892,13 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---- Sheets (zip layout, real data).
   Future<void> _sheet(Widget child) => showModalBottomSheet<void>(
         context: context,
+        sheetAnimationStyle: fynnSheetAnimation,
+        isScrollControlled: true,
         backgroundColor: Colors.transparent,
         barrierColor: Colors.black.withValues(alpha: 0.6),
         builder: (_) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: _blurred(
+          child: blurredSheet(
             Container(
               decoration: _glass(),
               padding: const EdgeInsets.all(20),
@@ -920,6 +924,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ]);
 
+  // Teacher flow: question first, type answer + submit for a keyword
+  // score (English/Hinglish dono), reveal anytime, correct answer with
+  // English/Hinglish toggle. Answer never opens directly.
   void _showQotdSheet(PlacementQuestion question) {
     _sheet(Column(
       mainAxisSize: MainAxisSize.min,
@@ -933,9 +940,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontSize: 17,
                 height: 1.3,
                 fontWeight: FontWeight.w600)),
-        const SizedBox(height: 12),
-        Text(question.answerEnglish,
-            style: const TextStyle(color: _variant, fontSize: 12, height: 1.5)),
+        const SizedBox(height: 8),
+        Text(placementSections[int.parse(question.section)].name,
+            style: const TextStyle(color: _variant, fontSize: 12)),
+        const SizedBox(height: 16),
+        TypedAnswerCheck(
+          question: question,
+          onScored: (percent) async {
+            if (percent >= 0 &&
+                percent < 50 &&
+                !_store.revise.contains(question.id)) {
+              await _store.toggleRevise(question.id);
+            }
+          },
+        ),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(
@@ -969,14 +987,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
                 if (mounted) {
                   Navigator.of(context).pop();
-                  _toast('+25 XP earned');
+                  _toast('+10 XP earned');
                 }
               },
               child: Container(
                 decoration: _cta(),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 alignment: Alignment.center,
-                child: const Text('Mark done (+25 XP)',
+                child: const Text('Mark done (+10 XP)',
                     style: TextStyle(color: Colors.white, fontSize: 12)),
               ),
             ),
@@ -990,6 +1008,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final pool = placementQuestions.toList()..shuffle(Random());
     final questions = pool.take(min(5, pool.length)).toList();
     var index = 0;
+    final scores = <int>[];
     _sheet(StatefulBuilder(
       builder: (context, setSheetState) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -1004,254 +1023,89 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 1.3,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),
+          TypedAnswerCheck(
+            key: ValueKey('mock-${questions[index].id}-$index'),
+            question: questions[index],
+            onScored: (percent) async {
+              if (percent >= 0) scores.add(percent);
+              if ((percent < 50) &&
+                  !_store.revise.contains(questions[index].id)) {
+                await _store.toggleRevise(questions[index].id);
+              }
+            },
+          ),
+          const SizedBox(height: 16),
           Row(children: [
-            for (final (label, decoration, color) in [
-              ('Nailed it', _cta(), Colors.white),
-              ('Review', _pill(), _onSurface),
-              ('Skip', _glass(radius: 999, subtle: true), _variant),
-            ]) ...[
-              if (label != 'Nailed it') const SizedBox(width: 8),
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: () async {
-                    if (label != 'Nailed it' &&
-                        !_store.revise.contains(questions[index].id)) {
-                      await _store.toggleRevise(questions[index].id);
-                    }
-                    if (!context.mounted) return;
-                    if (index + 1 >= questions.length) {
-                      Navigator.of(context).pop();
-                      _toast('Mock session complete');
-                    } else {
-                      setSheetState(() => index++);
-                    }
-                  },
-                  child: Container(
-                    decoration: decoration,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    alignment: Alignment.center,
-                    child: Text(label,
-                        style: TextStyle(color: color, fontSize: 12)),
-                  ),
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () async {
+                  if (!_store.revise.contains(questions[index].id)) {
+                    await _store.toggleRevise(questions[index].id);
+                  }
+                  if (!context.mounted) return;
+                  if (index + 1 >= questions.length) {
+                    Navigator.of(context).pop();
+                    _toast(scores.isEmpty
+                        ? 'Mock session complete'
+                        : 'Mock complete · avg score ${(scores.reduce((a, b) => a + b) / scores.length).round()}%');
+                  } else {
+                    setSheetState(() => index++);
+                  }
+                },
+                child: Container(
+                  decoration: _pill(),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  alignment: Alignment.center,
+                  child: const Text('Skip',
+                      style: TextStyle(color: _onSurface, fontSize: 14)),
                 ),
               ),
-            ],
-          ]),
-        ],
-      ),
-    ));
-  }
-
-  void _showProfileSheet() {
-    final name = UserProfile.username.value;
-    final detail = [
-      UserProfile.college.value,
-      UserProfile.branch.value,
-      UserProfile.year.value,
-    ].where((v) => v != null && v.isNotEmpty).join(' · ');
-    _sheet(Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [
-        Expanded(
-          child: InkWell(
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute<void>(
-                  settings: const RouteSettings(name: 'profile'),
-                  builder: (_) => const ProfileScreen()));
-            },
-            child: Row(children: [
-              _avatar(48),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text((name == null || name.isEmpty) ? 'Rishabh' : name,
-                          style: const TextStyle(
-                              color: _onSurface,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600)),
-                      if (detail.isNotEmpty)
-                        Text(detail,
-                            style:
-                                const TextStyle(color: _variant, fontSize: 12)),
-                    ]),
-              ),
-            ]),
-          ),
-        ),
-        InkWell(
-          onTap: () => Navigator.of(context).pop(),
-          child: const Icon(Icons.close_rounded, color: _variant, size: 18),
-        ),
-      ]),
-      const SizedBox(height: 16),
-      Container(
-        decoration: BoxDecoration(
-          color: _surfaceHighest.withValues(alpha: 0.45),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(children: [
-          Text(UserProfile.status.value ?? 'Open to Internships',
-              style: const TextStyle(color: _secondary, fontSize: 12)),
-          const Spacer(),
-          FutureBuilder<int>(
-            future: Gamification.totalXp(),
-            builder: (_, snapshot) {
-              final xp = snapshot.data ?? 0;
-              return Text('Lvl ${Gamification.levelForXp(xp)} · $xp XP',
-                  style: const TextStyle(color: _onSurface, fontSize: 12));
-            },
-          ),
-        ]),
-      ),
-      const SizedBox(height: 16),
-      InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => Navigator.of(context).pop(),
-        child: Container(
-          decoration: _cta(),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          alignment: Alignment.center,
-          child: const Text('Done',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600)),
-        ),
-      ),
-    ]));
-  }
-
-  void _showNotificationsSheet() {
-    final question = questionOfTheDay();
-    var unread = _notifUnread ? 2 : 0;
-    _sheet(StatefulBuilder(
-      builder: (context, setSheetState) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(children: [
-            const Text('Notifications',
-                style: TextStyle(
-                    color: _onSurface,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600)),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: _surfaceHighest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(unread > 0 ? '$unread new' : 'All read',
-                  style: const TextStyle(color: _primary, fontSize: 12)),
-            ),
-            const Spacer(),
-            InkWell(
-              onTap: () {
-                setSheetState(() => unread = 0);
-                setState(() => _notifUnread = false);
-                _toast('All caught up');
-              },
-              child: const Text('Mark all read',
-                  style: TextStyle(color: _primary, fontSize: 12)),
-            ),
-            const SizedBox(width: 12),
-            InkWell(
-              onTap: () => Navigator.of(context).pop(),
-              child: const Icon(Icons.close_rounded, color: _variant, size: 18),
-            ),
-          ]),
-          const SizedBox(height: 16),
-          _notifItem(
-            icon: Icons.campaign_rounded,
-            color: _primary,
-            title: 'Question of the Day',
-            time: 'Today',
-            body: question.question,
-            unread: unread > 0,
-            onTap: () => setSheetState(() => unread = max(0, unread - 1)),
-          ),
-          const SizedBox(height: 8),
-          _notifItem(
-            icon: Icons.local_fire_department_rounded,
-            color: _secondary,
-            title: 'Keep your streak alive',
-            time: 'Today',
-            body: 'Solve 1 Question of the Day to earn +25 XP.',
-            unread: unread > 1,
-            onTap: () => setSheetState(() => unread = max(0, unread - 1)),
-          ),
-          const SizedBox(height: 8),
-          _notifItem(
-            icon: Icons.quiz_rounded,
-            color: _tertiary,
-            title: 'Interview questions',
-            time: 'Offline',
-            body: '${placementQuestions.length} questions ready on your phone.',
-            unread: false,
-            onTap: () {},
-          ),
-        ],
-      ),
-    ));
-  }
-
-  Widget _notifItem(
-          {required IconData icon,
-          required Color color,
-          required String title,
-          required String time,
-          required String body,
-          required bool unread,
-          required VoidCallback onTap}) =>
-      InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          decoration: _glass(subtle: true),
-          padding: const EdgeInsets.all(12),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon, color: color, size: 18),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text(title,
-                            style: const TextStyle(
-                                color: _onSurface,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500)),
-                      ),
-                      Text(time,
-                          style:
-                              const TextStyle(color: _variant, fontSize: 12)),
-                    ]),
-                    const SizedBox(height: 2),
-                    Text(body,
-                        style: const TextStyle(color: _variant, fontSize: 12)),
-                  ]),
-            ),
-            if (unread) ...[
-              const SizedBox(width: 8),
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      color: _primaryContainer, shape: BoxShape.circle),
-                  child: SizedBox(width: 8, height: 8),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () {
+                  if (index + 1 >= questions.length) {
+                    Navigator.of(context).pop();
+                    _toast(scores.isEmpty
+                        ? 'Mock session complete'
+                        : 'Mock complete · avg score ${(scores.reduce((a, b) => a + b) / scores.length).round()}%');
+                  } else {
+                    setSheetState(() => index++);
+                  }
+                },
+                child: Container(
+                  decoration: _cta(),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  alignment: Alignment.center,
+                  child: Text(
+                      index + 1 >= questions.length
+                          ? 'Finish'
+                          : 'Next question',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600)),
                 ),
               ),
-            ],
+            ),
           ]),
-        ),
-      );
+        ],
+      ),
+    ));
+  }
+
+  void _openProfile() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'profile'),
+        builder: (_) => const ProfileScreen()));
+  }
+
+  void _showNotificationsSheet() {
+    setState(() => _notifUnread = false);
+    showNotificationsSheet(context,
+        onOpenQod: () => _showQotdSheet(questionOfTheDay()));
+  }
 }

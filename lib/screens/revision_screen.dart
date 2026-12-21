@@ -125,7 +125,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Again wale kal wapas. Good wale 3, 7, phir 14 din baad. Easy wale seedha aage.',
+              'Again comes back tomorrow. Good returns after 3, 7, then 14 days. Easy moves straight ahead.',
               style: TextStyle(color: _muted, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 24),

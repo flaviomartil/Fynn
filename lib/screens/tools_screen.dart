@@ -1,11 +1,11 @@
-import 'dart:convert';
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
+import '../widgets/perf_glass.dart';
+
 import '../data/resume_checklist.dart';
-import '../state/question_of_day.dart';
 import '../state/user_data.dart';
+import '../widgets/scroll_reveal.dart';
+import '../widgets/notifications_sheet.dart';
 import 'aptitude_screen.dart';
 import 'experiences_screen.dart';
 import 'gamification_screen.dart';
@@ -20,7 +20,7 @@ import 'test_patterns_screen.dart';
 import 'voice_mock_screen.dart';
 
 // Exact recreation of Rishabh's Tools_Screen.zip (Fynn Tools —
-// LiquidGlass): floating glass pill header, Tools / 10 TOOLS title,
+// LiquidGlass): floating glass pill header, Tools / 11 TOOLS title,
 // PRACTICE / CAREER / TRACK sections of 2-column glass tool cards
 // (Drive plan and Resume viva full-width). Real tools wired into
 // every card; nothing added beyond the design.
@@ -67,14 +67,6 @@ BoxDecoration _pill() => BoxDecoration(
       ],
     );
 
-Widget _blurred(Widget child, double radius) => ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: child,
-      ),
-    );
-
 /// Tools tab: the 10 tools from the zip, grouped Practice / Career /
 /// Track.
 class ToolsScreen extends StatefulWidget {
@@ -99,10 +91,12 @@ class _ToolsScreenState extends State<ToolsScreen> {
           child: SafeArea(
             bottom: false,
             child: ListView(
+              key: const PageStorageKey('tools-scroll'),
+              physics: const SmoothScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
                   16, 8, 16, 104 + MediaQuery.paddingOf(context).bottom),
               children: [
-                _header(),
+                RepaintBoundary(child: _header()),
                 const SizedBox(height: 16),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4),
@@ -119,18 +113,17 @@ class _ToolsScreenState extends State<ToolsScreen> {
                                   letterSpacing: -0.3,
                                   fontWeight: FontWeight.w600)),
                         ),
-                        Text('10 TOOLS',
+                        Text('11 TOOLS',
                             style: TextStyle(
                                 color: _variant,
                                 fontSize: 12,
                                 letterSpacing: 0.8,
-                                fontFeatures: [
-                                  FontFeature.tabularFigures()
-                                ])),
+                                fontFeatures: [FontFeature.tabularFigures()])),
                       ]),
                 ),
                 const SizedBox(height: 16),
-                _section('PRACTICE', [
+                RevealOnScroll(
+                    child: _section('PRACTICE', [
                   _Tool(
                       icon: Icons.timer_rounded,
                       color: _primary,
@@ -142,7 +135,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
                       icon: Icons.mic_rounded,
                       color: _secondary,
                       title: 'Voice mock',
-                      subtitle: 'Bolke jawab do · filler feedback',
+                      subtitle: 'Answer out loud · filler feedback',
                       onTap: () =>
                           _push('voice_mock', const VoiceMockScreen())),
                   _Tool(
@@ -150,64 +143,83 @@ class _ToolsScreenState extends State<ToolsScreen> {
                       color: _tertiary,
                       title: 'Aptitude quiz',
                       subtitle: 'Quants, logical & verbal',
-                      onTap: () =>
-                          _push('aptitude', const AptitudeScreen())),
+                      onTap: () => _push('aptitude', const AptitudeScreen())),
                   _Tool(
                       icon: Icons.assignment_rounded,
                       color: _primary,
                       title: 'Test patterns',
                       subtitle: 'Company written test formats',
-                      onTap: () => _push(
-                          'test_patterns', const TestPatternsScreen())),
-                ]),
-                const SizedBox(height: 8),
-                _wideTool(
-                    icon: Icons.calendar_month_rounded,
-                    color: _secondary,
-                    title: 'Drive plan',
-                    subtitle: 'Company + date chun, din-wise plan ready',
-                    onTap: () => _push('drive_plan', const DrivePlanScreen())),
-                const SizedBox(height: 16),
-                _section('CAREER', [
-                  _Tool(
-                      icon: Icons.work_rounded,
-                      color: _primary,
-                      title: 'Interview experiences',
-                      subtitle: 'How hiring rounds work',
                       onTap: () =>
-                          _push('experiences', const ExperiencesScreen())),
-                  _Tool(
-                      icon: Icons.description_rounded,
-                      color: _secondary,
-                      title: 'Resume checklist',
-                      subtitle:
-                          '${resumeChecklistItems.length} checks · resume score',
-                      onTap: () => _push('resume', const ResumeScreen())),
-                ]),
+                          _push('test_patterns', const TestPatternsScreen())),
+                ])),
                 const SizedBox(height: 8),
-                _wideTool(
-                    icon: Icons.record_voice_over_rounded,
-                    color: _tertiary,
-                    title: 'Resume viva',
-                    subtitle: 'Resume paste karo, tumhare projects par sawal',
-                    onTap: () =>
-                        _push('resume_viva', const ResumeVivaScreen())),
+                RevealOnScroll(
+                    delayMs: 60,
+                    child: _wideTool(
+                        icon: Icons.calendar_month_rounded,
+                        color: _secondary,
+                        title: 'Drive plan',
+                        subtitle: 'Choose company + date, day-wise plan ready',
+                        onTap: () =>
+                            _push('drive_plan', const DrivePlanScreen()))),
                 const SizedBox(height: 16),
-                _section('TRACK', [
-                  _Tool(
-                      icon: Icons.emoji_events_rounded,
-                      color: _tertiary,
-                      title: 'Your level',
-                      subtitle: 'XP, levels & badges',
-                      onTap: () =>
-                          _push('gamification', const GamificationScreen())),
-                  _Tool(
-                      icon: Icons.local_fire_department_rounded,
-                      color: _secondary,
-                      title: 'Goals & streak',
-                      subtitle: 'Daily target & streak',
-                      onTap: () => _push('quests', const QuestsScreen())),
-                ]),
+                RevealOnScroll(
+                    delayMs: 90,
+                    child: _section('CAREER', [
+                      _Tool(
+                          icon: Icons.work_rounded,
+                          color: _primary,
+                          title: 'Interview experiences',
+                          subtitle: 'How hiring rounds work',
+                          onTap: () =>
+                              _push('experiences', const ExperiencesScreen())),
+                      _Tool(
+                          icon: Icons.description_rounded,
+                          color: _secondary,
+                          title: 'Resume checklist',
+                          subtitle:
+                              '${resumeChecklistItems.length} checks · resume score',
+                          onTap: () => _push('resume', const ResumeScreen())),
+                    ])),
+                const SizedBox(height: 8),
+                RevealOnScroll(
+                    delayMs: 120,
+                    child: _wideTool(
+                        icon: Icons.record_voice_over_rounded,
+                        color: _tertiary,
+                        title: 'Resume viva',
+                        subtitle:
+                            'Paste your resume, questions on your projects',
+                        onTap: () =>
+                            _push('resume_viva', const ResumeVivaScreen()))),
+                const SizedBox(height: 16),
+                RevealOnScroll(
+                    delayMs: 150,
+                    child: _section('TRACK', [
+                      _Tool(
+                          icon: Icons.emoji_events_rounded,
+                          color: _tertiary,
+                          title: 'Your level',
+                          subtitle: 'XP, levels & badges',
+                          onTap: () => _push(
+                              'gamification', const GamificationScreen())),
+                      _Tool(
+                          icon: Icons.local_fire_department_rounded,
+                          color: _secondary,
+                          title: 'My Journey',
+                          subtitle: 'Quests, daily target & streak',
+                          onTap: () => _push('quests', const QuestsScreen())),
+                    ])),
+                const SizedBox(height: 8),
+                RevealOnScroll(
+                    delayMs: 180,
+                    child: _wideTool(
+                        icon: Icons.share_rounded,
+                        color: _primary,
+                        title: 'Share progress',
+                        subtitle: 'Your level card · 5 levels',
+                        onTap: () => _push(
+                            'share_progress', const ShareProgressPage()))),
               ],
             ),
           ),
@@ -215,7 +227,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       );
 
   // ---- Header: floating glass pill, profile corner + bell + tune.
-  Widget _header() => _blurred(
+  Widget _header() => glassCard(
         Container(
           decoration: _pill(),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -273,13 +285,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
                     Border.all(color: _outlineVariant.withValues(alpha: 0.6)),
                 image: DecorationImage(
                   fit: BoxFit.cover,
-                  image: photo != null
-                      ? MemoryImage(base64Decode(photo))
-                      : AssetImage(switch (avatar) {
-                          'fox' => 'assets/profile-fox.jpg',
-                          'owl' => 'assets/profile-owl.jpg',
-                          _ => 'assets/profile-cat.jpg',
-                        }) as ImageProvider,
+                  image: avatarProvider(photo, avatar, 36),
                 ),
               ),
             ),
@@ -331,62 +337,8 @@ class _ToolsScreenState extends State<ToolsScreen> {
       );
 
   void _showNotificationsSheet() {
-    final qotd = questionOfTheDay();
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => _blurred(
-        Container(
-          margin: const EdgeInsets.all(16),
-          decoration: _glass(),
-          padding: const EdgeInsets.all(20),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              const Expanded(
-                child: Text('Notifications',
-                    style: TextStyle(
-                        color: _onSurface,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600)),
-              ),
-              InkWell(
-                borderRadius: BorderRadius.circular(999),
-                onTap: () {
-                  setState(() => _notifUnread = false);
-                  Navigator.of(sheetContext).pop();
-                },
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.close_rounded, color: _variant, size: 20),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.lightbulb_outline_rounded,
-                  color: _primary, size: 20),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Question of the Day',
-                          style: TextStyle(
-                              color: _onSurface,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 2),
-                      Text(qotd.question,
-                          style:
-                              const TextStyle(color: _variant, fontSize: 12)),
-                    ]),
-              ),
-            ]),
-          ]),
-        ),
-        24,
-      ),
-    );
+    setState(() => _notifUnread = false);
+    showNotificationsSheet(context);
   }
 
   // ---- Section: label + 2-column card grid.
@@ -429,7 +381,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
         child: Icon(icon, color: color, size: 20),
       );
 
-  Widget _toolCard(_Tool tool) => _blurred(
+  Widget _toolCard(_Tool tool) => glassCard(
         Material(
           color: Colors.transparent,
           child: InkWell(
@@ -480,7 +432,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
           required String title,
           required String subtitle,
           required VoidCallback onTap}) =>
-      _blurred(
+      glassCard(
         Material(
           color: Colors.transparent,
           child: InkWell(
@@ -512,8 +464,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
                       ]),
                 ),
                 const SizedBox(width: 12),
-                const Icon(Icons.north_east_rounded,
-                    color: _variant, size: 16),
+                const Icon(Icons.north_east_rounded, color: _variant, size: 16),
               ]),
             ),
           ),

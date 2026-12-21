@@ -28,19 +28,27 @@
 
 ---
 
-## Take a look
+## Launch video
 
 <p align="center">
-  <img src="docs/screenshots/fynn-tour.gif" width="250" alt="Fynn app tour — Home, question list, answer, diagram, company prep, mock interview" />
+  <a href="https://youtu.be/2J-Nx1nKj5Y">
+    <img src="https://img.youtube.com/vi/2J-Nx1nKj5Y/maxresdefault.jpg" width="640" alt="Watch the Fynn launch video on YouTube" />
+  </a>
 </p>
 
-| Home | Question list | Bilingual answers |
-| --- | --- | --- |
-| <img src="docs/screenshots/01-home.png" width="250" alt="Fynn Home screen — preparation progress, bookmarks, revise, quick mock, tools" /> | <img src="docs/screenshots/02-questions.png" width="250" alt="Data Structures & Algorithms question list with search and difficulty filters" /> | <img src="docs/screenshots/03-answer.png" width="250" alt="Question detail — expanded sample answer with English / Hinglish toggle" /> |
+<p align="center">
+  ▶ <a href="https://youtu.be/2J-Nx1nKj5Y"><b>Watch the Fynn launch video</b></a> — placement interview prep in plain English, offline-first and free.
+</p>
 
-| Hand-drawn diagrams | Prepare by company | Full mock interview |
-| --- | --- | --- |
-| <img src="docs/screenshots/04-diagram.png" width="250" alt="Hand-drawn Floyd's cycle detection diagram with Mark complete and Revise later" /> | <img src="docs/screenshots/05-companies.png" width="250" alt="Prepare by company — TCS, Infosys, Wipro, Accenture, Cognizant, 15 questions each" /> | <img src="docs/screenshots/06-mock.png" width="250" alt="Full mock interview setup — 10 questions, 90 seconds each, mixed or by section" /> |
+## Take a look
+
+| Home | Questions | Company | Roadmap |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/01-home.jpg" width="200" alt="Fynn Home screen — preparation progress, Question of the Day, quick mock, daily activity" /> | <img src="docs/screenshots/02-questions.jpg" width="200" alt="Fynn Questions screen — 16 sections as glass cards with real question counts" /> | <img src="docs/screenshots/03-company.jpg" width="200" alt="Fynn Company screen — prepare by company for 20 companies" /> | <img src="docs/screenshots/04-roadmap.jpg" width="200" alt="Fynn Roadmap screen — structured preparation tracks, coming soon" /> |
+
+| Tools | Profile | Daily streak | My Journey |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/05-tools.jpg" width="200" alt="Fynn Tools screen — mock interviews, aptitude, drive plan, resume tools" /> | <img src="docs/screenshots/06-profile.jpg" width="200" alt="Fynn Profile screen — photo, college, branch, year, LinkedIn and GitHub" /> | <img src="docs/screenshots/07-streak.jpg" width="200" alt="Fynn daily streak screen — real active days, next badge, share my streak" /> | <img src="docs/screenshots/08-my-journey.jpg" width="200" alt="Fynn My Journey screen — quests and your level progress card" /> |
 
 All screenshots are real captures of the app — no mockups.
 
@@ -74,6 +82,7 @@ All screenshots are real captures of the app — no mockups.
 - **Voice mock** — speak your answer; get feedback on speed, filler words, and missing key points. Optional feature: speech recognition may need internet; everything else stays offline.
 - **Question-pack updates** — check for new question packs from the landing site and merge them in without reinstalling (append-only, bookmarks safe).
 - **Share a question** — turn any question into a branded card image and share it with friends.
+- **Roadmap tab** — center tab in the 5-tab bottom navigation (Home / Questions / Roadmap / Company / Tools) with search and category chips (All / Core CS / DSA & Dev / AI & ML) over 12 structured tracks. Card content is coming soon — tapping a card says so.
 - **Tools tab** — a dedicated tab in the bottom navigation: 10 tools in Practice / Career / Track glass cards (full mock, voice mock, aptitude, test patterns, drive plan, interview experiences, resume checklist, resume viva, your level, goals & streak). Home shows today's done count (Today x/5), your target drive countdown, and a continue-practice card for the section you are working through.
 - **Share your progress** — your preparation %, streak, and activity as a clean card image, ready to post.
 - **Streak & quests** — opening the app shows a once-a-day streak celebration (real streak, week view, share/continue); the Quests screen tracks a monthly open-days challenge and a solo question quest from your real progress, and the share page shows level, longest streak, total XP, and questions done. No login, so no friends list — quests are you vs your best.
@@ -144,6 +153,12 @@ Version 1.4.0 (19 December 2026) also includes: package name is now `com.rishabh
 
 ## Changelog
 
+- **22 Dec 2026 — v1.7.0:** Drive plan rebuilt exact from drive_screen.zip down to the smallest detail (ambient canvas, capsule header with 7/3/1 ALERTS / PLAN ACTIVE pill, one glass card holding the zip company select row + date row, weak-topic chips, empty-state card, day-wise plan card with reminder pill and expandable real plan days) with English-only copy. Settings rebuilt exact from setting_screen.zip down to the smallest detail (ambient canvas, capsule header, icon circles, notifications + daily reminder time picker that really reschedules the streak nudge, daily-goal and voice-language chips persisted, updates card, local JSON backup Export/Import, tap-again-to-confirm reset, grouped About card with Share/Report/Privacy, mono version footer — no rows the zip does not have). Profile icon now opens the Profile screen directly, no popup. Share-progress page now fits the whole card + social row on short screens (scales down, nothing cut). All five level share cards are now the exact zip designs (static zip gradients, holo sheen, per-level poster-grid/matrix-rings/prism-beams/sunburst-rays, zip cat images; only the logo is the new black logo) with no animated motif or tilt. Bookmarks screen rebuilt exact from Bookmark_screen.zip (capsule header with real count, glass search with clear, difficulty chips, centred empty-state card with Reset filters / Browse questions) over real bookmark data. Voice mock rebuilt exact from Voice_Mock_screen.zip (ambient canvas, online notice, question card, timer pill, acoustic rings + blue/red mic orb, 9-bar waveform, reveal model answer) with the real speech-recognition flow, transcript, feedback and English/Hinglish answer wired in.
+- **22 Dec 2026 — v1.7.0:** level share cards get premium interactive backgrounds, a different animated motif per level (L1 sunrise arcs + embers, L2 light beams + waves, L3 pulse rings + rising particles, L4 nebula + starfield + orbits, L5 gold rays + gold dust), with pointer tilt + background parallax and a shimmer sweep. Pure CustomPaint inside a RepaintBoundary — no backdrop blur; reduced-motion turns it off.
+- **22 Dec 2026 — v1.7.0:** optional Firebase cloud backup — Google sign-in (skip keeps the app fully offline), unique username claimed in Firestore, profile/photo/streak/XP/progress/bookmarks backed up and merge-restored on a new install (lists union, XP never goes backwards, local edits never overwritten); graceful offline when Firebase config is absent. Setup steps: `docs/FIREBASE_SETUP.md`, security rules: `firestore.rules`. Share cards now show plain `@username` with a green verified badge.
+- **22 Dec 2026 — v1.7.0:** Roadmap tab (zip-exact shell, empty cards, Coming soon on tap) + performance pass: no backdrop blur on scrolling cards (sheets/menus keep it), lazy sliver lists/grids, images decoded at display size with logo/avatar precache, question-pack JSON parsed on a background isolate, precomputed search indexes, repaint boundaries on header/nav/prep card, and easeOutCubic sheet animation.
+
 - **20 Dec 2026:** Landing page redesigned in portfolio style (paper/serif/red, GSAP + Lenis, phone mockups, interactive sections) at https://fynn.r1shabh.me — new og-image, Cloudflare Web Analytics active.
 - **21 Dec 2026 — v1.5.0:** streak/quests/share screens, liquid-glass buttons, switch, checkboxes, search and Remind me popover; Home, Questions and Settings rebuilt on one spacing scale; Settings About with Share Fynn and Privacy Policy.
+- **22 Dec 2026 — v1.7.0:** zip-exact Company screen with the real 20 companies, smooth scroll + reveal animation on main screens, 5 profile avatar options, teacher-style Question of the Day and Quick mock (type your answer, timer, reveal, honest keyword score in English or Hinglish), English-only UI (Hinglish only in answers), Daily Activity shows real active days only, notifications sheet with Clear all + swipe dismiss + tap-to-open routing, question detail actions in a 3-dots glass menu, GlassSelect company picker in Drive plan, Share progress entry back in Tools/Profile/Home, zip-exact streak screen with accurate consecutive-day streak (missed day resets, future dates never count), and an end-to-end data audit test (882 questions / 16 sections / 20 companies, profile photo persistence).
 - **21 Dec 2026 — v1.6.0:** new Home, Questions, question detail, Tools and Profile screens (liquid-glass design), username on first open with editable profile (photo, email, college, branch, year, LinkedIn, GitHub), 5 level share cards with per-level cats, new black logo everywhere, update data-loss guard so streak/XP/progress survive updates, and a redesigned landing page.

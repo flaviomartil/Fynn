@@ -4,9 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Privacy policy — Fynn</title>
-    <meta name="description" content="Fynn privacy policy: offline placement-prep app, no login, progress stays on your device, anonymous Firebase Analytics usage counts only." />
-    <link rel="icon" href="assets/fynn-logo.png" />
+    <meta name="description" content="Fynn privacy policy: core app works offline with zero login and progress stays on your device. Optional voice mock and optional cloud backup need internet. Anonymous Firebase Analytics usage counts only." />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href="https://fynn.r1shabh.me/privacy" />
+    <link rel="icon" type="image/webp" href="assets/fynn-logo.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
     <style>
+      :root { color-scheme: light; }
       body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f8f5ee; color: #14161b; line-height: 1.65; }
       main { max-width: 720px; margin: 0 auto; padding: 48px 20px 72px; }
       h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 6px; }
@@ -14,35 +19,41 @@
       p, li { font-size: 16px; color: rgba(20,22,27,0.82); }
       .meta { color: rgba(20,22,27,0.55); font-size: 14px; margin: 0 0 8px; }
       a { color: #14161b; font-weight: 600; }
-      .back { display: inline-block; margin-bottom: 28px; text-decoration: none; }
+      a:focus-visible { outline: 2px solid #14161b; outline-offset: 3px; border-radius: 4px; }
+      .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 16px; text-decoration: none; }
+      footer { max-width: 720px; margin: 0 auto; padding: 0 20px 48px; font-size: 14px; color: rgba(20,22,27,0.6); }
+      footer a { display: inline-flex; align-items: center; min-height: 44px; }
     </style>
   </head>
   <body>
-    <main>
+    <main id="main">
       <a class="back" href="/">← Back to Fynn</a>
       <h1>Privacy policy</h1>
-      <p class="meta">Fynn — placement interview prep · Last updated 19 December 2026</p>
+      <p class="meta">Fynn — placement interview prep · Last updated 22 December 2026</p>
 
       <p>Fynn is a free, offline-first Android app for placement interview preparation, built by Rishabh Sharma. This page explains, in plain words, what data the app does and does not handle.</p>
 
-      <h2>No account, no login</h2>
-      <p>Fynn has no sign-up and no login. You do not give us your name, email, phone number, or any personal details to use the app.</p>
+      <h2>Core app: zero login, works offline</h2>
+      <p>The core app has no sign-up and no login. You do not give us your name, email, phone number, or any personal details to use it, and the full question bank works offline, including in airplane mode.</p>
 
       <h2>Your progress stays on your phone</h2>
-      <p>Bookmarks, XP, streaks, revision lists and mock scores are stored only on your device. They are not uploaded to any server, and uninstalling the app removes them. The full question bank works offline, including in airplane mode.</p>
+      <p>By default, bookmarks, XP, streaks, revision lists and mock scores are stored only on your device. They are not uploaded anywhere, and uninstalling the app removes them.</p>
+
+      <h2>Optional cloud backup (needs internet)</h2>
+      <p>Cloud backup is optional and off unless you turn it on. If you choose to sign in with Google for backup, your username, profile and progress are stored in Firebase (a Google service) so they can be restored after a reinstall or on a new phone. This needs an internet connection. If you never turn it on, nothing is backed up and the core app still works fully offline with zero login.</p>
 
       <h2>Anonymous usage counts (Firebase Analytics)</h2>
       <p>So we can see which sections students actually use, Fynn uses Firebase Analytics (a Google service). When your phone is online, it sends anonymous usage events — for example that the app was opened and which screens were viewed. Firebase may use your device's advertising ID for this measurement, which is why the app carries the advertising ID permission. These counts are aggregated statistics; they do not include your name, your answers, or anything you type, and we cannot identify you from them. Google's handling of this data is covered by Google's own privacy policy.</p>
 
       <h2>What we never do</h2>
       <ul>
-        <li>We do not sell or share personal data — we do not collect any in the first place.</li>
+        <li>We do not sell personal data.</li>
         <li>We do not show ads in the app.</li>
         <li>We do not track your location.</li>
         <li>We do not read your contacts, messages, photos, or files.</li>
       </ul>
 
-      <h2>Optional voice mock</h2>
+      <h2>Optional voice mock (needs internet)</h2>
       <p>The voice mock interview is optional. If you use it, your phone's speech-recognition service (usually Google's) turns your spoken answer into text so the app can give feedback on speed, filler words and missing points. That service may send the audio to Google's servers and may need an internet connection. The rest of Fynn works fully offline, and nothing is recorded or sent unless you start a voice mock.</p>
 
       <h2>Question-pack updates</h2>
@@ -58,7 +69,12 @@
       <p>If this policy changes, the updated version will be posted on this page with a new date.</p>
 
       <h2>Contact</h2>
-      <p>Questions about privacy? Reach the developer through the <a href="/">Fynn home page</a>.</p>
+      <p>Questions about privacy? Contact the developer, Rishabh Sharma, through GitHub: <a href="https://github.com/r1shabhsharma05" rel="noopener">github.com/r1shabhsharma05</a>.</p>
     </main>
+    <footer>
+      <span>© 2026 Rishabh Sharma · Fynn</span> ·
+      <a href="/">Home</a> ·
+      <a href="https://github.com/r1shabhsharma05" rel="noopener">Contact</a>
+    </footer>
   </body>
 </html>

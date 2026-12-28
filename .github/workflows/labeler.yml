@@ -1,0 +1,22 @@
+name: Label pull requests
+
+# Auto-labels PRs by changed paths so review is routed at a glance.
+# pull_request_target only reads PR metadata; it never checks out or
+# runs contributor code.
+
+permissions:
+  contents: read
+  pull-requests: write
+
+on:
+  pull_request_target:
+
+jobs:
+  label:
+    name: Apply path labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/labeler@v5
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}

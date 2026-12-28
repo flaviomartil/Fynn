@@ -1,0 +1,15 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'docs/**']
+content:
+  - changed-files:
+      - any-glob-to-any-file: ['lib/data/**']
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ['test/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'tool/**']
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['pubspec.yaml', 'pubspec.lock']

@@ -13,15 +13,15 @@ void main() {
   setUpAll(() async {
     final roboto = FontLoader('Roboto')
       ..addFont(Future.value(ByteData.sublistView(File(
-              '${Platform.environment['HOME']}/workspace/flutter-sdk/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf')
+              '${Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/workspace/flutter-sdk'}/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf')
           .readAsBytesSync())))
       ..addFont(Future.value(ByteData.sublistView(File(
-              '${Platform.environment['HOME']}/workspace/flutter-sdk/bin/cache/artifacts/material_fonts/Roboto-Bold.ttf')
+              '${Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/workspace/flutter-sdk'}/bin/cache/artifacts/material_fonts/Roboto-Bold.ttf')
           .readAsBytesSync())));
     await roboto.load();
     final icons = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(File(
-              '${Platform.environment['HOME']}/workspace/flutter-sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
+              '${Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/workspace/flutter-sdk'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
           .readAsBytesSync())));
     await icons.load();
   });

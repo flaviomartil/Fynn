@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Website and APK download
+    url: https://fynn.r1shabh.me
+    about: Try Fynn before reporting a bug.
+  - name: Contributing guide
+    url: https://github.com/r1shabhsharma05/Fynn/blob/main/CONTRIBUTING.md
+    about: Setup, rules and the pull request workflow.

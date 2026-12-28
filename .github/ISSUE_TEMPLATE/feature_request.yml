@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an improvement for Fynn
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Who has this problem and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: offline
+    attributes:
+      label: Offline and login impact
+      description: Core prep must work offline with no login needed. Does this feature need internet or an account?
+    validations:
+      required: true

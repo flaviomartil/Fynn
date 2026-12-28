@@ -1,0 +1,77 @@
+name: Release
+
+# Manual only. The release APK is built and published ONLY when the
+# maintainer explicitly starts this workflow from the Actions tab.
+# Pushes and pull requests never publish a release.
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish the APK to the GitHub Release (apk-1)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  release:
+    name: Build and publish release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Generate Android platform files
+        run: flutter create --platforms=android .
+      - name: Apply Android patches
+        run: python3 tool/ci/prepare_android.py
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Generate app launcher icon
+        run: dart run flutter_launcher_icons
+      - name: Analyze Dart source
+        run: flutter analyze lib --no-pub --no-fatal-infos
+      - name: Run tests
+        run: flutter test --no-pub
+      - name: Build release APK (split per ABI)
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: >-
+          flutter build apk --release --split-per-abi --no-pub
+          --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY"
+          --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID"
+          --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID"
+          --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+          --dart-define=FIREBASE_STORAGE_BUCKET="$FIREBASE_STORAGE_BUCKET"
+          --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
+      - name: Upload release APK (arm64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynn-release-apk
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish GitHub Release (apk-1)
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-1
+          name: Fynn apk-1
+          files: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

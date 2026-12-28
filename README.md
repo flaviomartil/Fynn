@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml"><img src="https://github.com/r1shabhsharma05/Fynn/actions/workflows/flutter-build.yml/badge.svg" alt="Build status" /></a>
+  <a href="https://github.com/r1shabhsharma05/Fynn/actions/workflows/ci.yml"><img src="https://github.com/r1shabhsharma05/Fynn/actions/workflows/ci.yml/badge.svg" alt="Build status" /></a>
   <img src="https://img.shields.io/badge/version-1.7.0-22C55E" alt="Version 1.7.0" />
   <img src="https://img.shields.io/badge/Flutter-3.50.2-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50.2" />
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white" alt="Android" />
@@ -167,7 +167,7 @@ flutter test
 flutter analyze
 ```
 
-CI builds the Android APK on every push and pull request and refreshes the release asset on `main`.
+CI runs on every pull request and push to `main` — analysis, tests and a debug APK build. It never publishes anything: the release APK is built and published only when the maintainer manually starts the release workflow.
 
 ## Project structure
 
@@ -208,7 +208,7 @@ Without Firebase configuration the app still builds and runs; sign-in and backup
 
 ## Contributing
 
-Contributions are welcome — question quality, accessibility, tests and documentation are all useful.
+Contributions are welcome — question quality, accessibility, tests and documentation are all useful. Read the **[contributing guide](CONTRIBUTING.md)** first: setup, ground rules, question-bank format and the pull request workflow all live there. New here? Pick a [good first issue](https://github.com/r1shabhsharma05/Fynn/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 1. Browse the [open issues](https://github.com/r1shabhsharma05/Fynn/issues) and comment on one before starting, so work is not duplicated.
 2. Fork the repository and create a branch from `main`.

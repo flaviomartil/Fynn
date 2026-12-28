@@ -1,0 +1,29 @@
+name: Question correction
+description: A question or answer is wrong, unclear or outdated
+title: "[Question] "
+labels: ["documentation"]
+body:
+  - type: input
+    id: question
+    attributes:
+      label: Question title or section
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction
+      description: Simple English, with an example and an interview line if you can.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: Required for company patterns and hiring-process claims.

@@ -1,0 +1,72 @@
+name: CI
+
+# Runs on every pull request and every push to main.
+# CI only verifies: it never publishes a release or an APK.
+# Releases are manual, see release.yml.
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  quality:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Generate Android platform files
+        run: flutter create --platforms=android .
+      - name: Apply Android patches
+        run: python3 tool/ci/prepare_android.py
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze Dart source
+        run: flutter analyze lib --no-pub --no-fatal-infos
+      - name: Run tests
+        run: flutter test --no-pub
+
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Generate Android platform files
+        run: flutter create --platforms=android .
+      - name: Apply Android patches
+        run: python3 tool/ci/prepare_android.py
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Generate app launcher icon
+        run: dart run flutter_launcher_icons
+      # Debug build without Firebase secrets: proves the app compiles for
+      # every contributor, including fork pull requests.
+      - name: Build debug APK
+        run: flutter build apk --debug --no-pub
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynn-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

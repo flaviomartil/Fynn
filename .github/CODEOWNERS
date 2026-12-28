@@ -1,0 +1,9 @@
+# Every pull request needs maintainer review before merge.
+* @r1shabhsharma05
+
+# Sensitive areas: CI, releases and data safety.
+.github/ @r1shabhsharma05
+tool/ @r1shabhsharma05
+lib/data/ @r1shabhsharma05
+lib/state/ @r1shabhsharma05
+firestore.rules @r1shabhsharma05

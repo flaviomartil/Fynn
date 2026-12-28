@@ -99,6 +99,13 @@ flutter analyze
 flutter test
 ```
 
+Golden screenshot tests (`test/golden_*_test.dart`) compare exact pixels, so
+their result depends on the machine that renders them. CI runs them in a
+separate non-blocking job and uploads diff images on failure; the required
+CI check runs every other test. Run the golden tests locally before any UI
+change and update goldens only when the design change is intentional:
+`flutter test --update-goldens test/golden_*_test.dart`.
+
 New logic needs a test. Bug fixes need a test that fails before the fix and
 passes after it, where that is practical.
 

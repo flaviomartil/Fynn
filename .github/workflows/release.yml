@@ -44,7 +44,7 @@ jobs:
       - name: Analyze Dart source
         run: flutter analyze lib --no-pub --no-fatal-infos
       - name: Run tests
-        run: flutter test --no-pub
+        run: flutter test --no-pub $(ls test/*_test.dart | grep -v '/golden_')
       - name: Build release APK (split per ABI)
         env:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}

@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/questions-882-22C55E" alt="882 questions" />
   <img src="https://img.shields.io/badge/sections-16-E8E8EC" alt="16 sections" />
   <img src="https://img.shields.io/badge/companies-20-E8E8EC" alt="20 companies" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0 license" /></a>
 </p>
 
 <p align="center">
@@ -234,7 +235,9 @@ Found a wrong answer or a broken screen? [Open an issue](https://github.com/r1sh
 
 ## License
 
-No license has been added yet, so default copyright applies. Please open an issue before reusing the code or question bank outside personal study.
+Licensed under the [Apache License 2.0](LICENSE). You may use, modify and distribute this project, including commercially, as long as you keep the copyright and license notices. The license does not grant permission to use the Fynn name or logo.
+
+Copyright 2026 Rishabh Sharma
 
 ---
 

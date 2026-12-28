@@ -1,0 +1,61 @@
+name: Question bank contribution
+description: Propose new questions or answer improvements for the question bank
+title: "[content] "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for improving the question bank. Every answer needs simple
+        English, an `Example:`, an `Interview line:`, and a Hinglish version.
+        See CONTRIBUTING.md for the full format rules.
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options:
+        - HR & Introduction
+        - Projects & Resume
+        - Programming Basics
+        - Programming Languages & OOP
+        - Data Structures & Algorithms
+        - Coding Problems
+        - DBMS & SQL
+        - Operating Systems
+        - Computer Networks
+        - Web Development & APIs
+        - Cybersecurity Basics
+        - System Design
+        - Aptitude & Puzzles
+        - Behavioral & Situational
+        - Questions for the Interviewer
+        - AI & Machine Learning
+        - Aptitude bank
+        - Company pattern
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you want to add or change?
+      description: List the questions, or describe the answer fix. Search the bank first so nothing duplicates.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public source link
+      description: A public source that verifies the facts (docs, official page, standard reference).
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the question bank and these are not duplicates
+          required: true
+        - label: I will follow the simple English plus Hinglish answer format
+          required: true
+        - label: I will append rows without reordering existing questions
+          required: true

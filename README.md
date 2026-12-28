@@ -43,6 +43,7 @@
 - [Optional Firebase cloud backup](#optional-firebase-cloud-backup)
 - [Privacy and offline behaviour](#privacy-and-offline-behaviour)
 - [Contributing](#contributing)
+- [Contributors](#contributors)
 - [Roadmap](#roadmap)
 - [Changelog](#changelog)
 - [License](#license)
@@ -217,6 +218,15 @@ Contributions are welcome — question quality, accessibility, tests and documen
 5. Never commit secrets, keystores, `google-services.json` or `.env` files.
 
 Found a wrong answer or a broken screen? [Open an issue](https://github.com/r1shabhsharma05/Fynn/issues/new) with the question or screen name and what you expected.
+
+## Contributors
+
+Fynn is built and maintained by [Rishabh Sharma](https://github.com/r1shabhsharma05).
+Every merged pull request earns a place here and in the
+[contributors graph](https://github.com/r1shabhsharma05/Fynn/graphs/contributors) —
+question writers, testers, docs and code contributors all count.
+Pick a [good first issue](https://github.com/r1shabhsharma05/Fynn/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+and your name could be next.
 
 ## Roadmap
 

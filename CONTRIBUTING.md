@@ -133,8 +133,9 @@ The question bank lives in `lib/data/question_bank.dart`. Every answer must:
   `Example:` → `Interview line:` (one line the student can say).
 - Include the **Hinglish version** where the section already has one. UI text
   stays English; Hinglish lives only inside answers.
-- Be factually correct. Company patterns and hiring rounds need a public
-  source link in the pull request.
+- Be factually correct. Every new or changed question, company pattern
+  and hiring round needs a public source link in the pull request
+  description so reviewers can verify the facts.
 - Not duplicate an existing question — search the bank first.
 
 If you add questions, update the section counts in `README.md` in the same
